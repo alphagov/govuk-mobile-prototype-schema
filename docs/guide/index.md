@@ -26,7 +26,7 @@ What the app does, such as going to a screen, presenting a sheet or switching ta
 
 It has no functions, no recursion and no arithmetic, so a prototype always finishes, can be checked against the schema, and is safe to open, whoever wrote it.
 
-Each page here covers one part, with examples taken from [the app prototype](/prototypes/), which recreates the component library’s own examples.
+Each page here covers one part, with examples taken from [the app prototype](/examples/), which recreates the component library’s own examples.
 
 - [Screens](/guide/screens/): what goes on a screen, and how the library’s components are written in a prototype.
 - [Moving between screens](/guide/moving/): buttons, the back button, sheets and tabs.

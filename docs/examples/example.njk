@@ -1,0 +1,42 @@
+---
+pagination:
+  data: prototypes
+  size: 1
+  alias: example
+  # Every example's page, not only the first, so each is in the sidebar.
+  addAllPagesToCollections: true
+permalink: "/examples/{{ example.id }}/"
+layout: example
+sectionKey: Examples
+eleventyNavigation:
+  parent: Examples
+eleventyComputed:
+  title: "{{ example.title }}"
+  description: "The prototype, as JSON, screen by screen, and running in the viewer."
+---
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+<div class="govuk-button-group">
+  {{ govukButton({ text: "See it in action", href: "/viewer/?prototype=" + example.id, isStartButton: true }) }}
+  <a class="govuk-link" href="/prototypes/{{ example.id }}.json">The whole of <code>prototypes/{{ example.id }}.json</code></a>
+</div>
+
+<h2 class="govuk-heading-l">The prototype</h2>
+<p class="govuk-body">What it says about the whole journey: its title, the screen it starts on{% if example.uses.length %}, the data bank tables it uses{% endif %}{% if example.json.derived %}, and the values it works out{% endif %}. See the <a class="govuk-link" href="/reference/#prototype">reference</a>.</p>
+{{ ("```json\n" + example.settings + "\n```") | markdown | safe }}
+
+<h2 class="govuk-heading-l">Its screens</h2>
+<p class="govuk-body">Each of its {{ example.screens.length }} screens, as written, and in action in the viewer, opened on that screen.</p>
+{#- Each screen's JSON in a details element of our own markup: GOV.UK
+    Frontend's macros indent the HTML they're given, which would indent the
+    code inside it. -#}
+{% for screen in example.screenJson %}
+<h3 class="govuk-heading-m" id="{{ screen.name }}">{{ screen.name }}{% if screen.name == example.start %} <span class="govuk-caption-m">where it starts</span>{% endif %}</h3>
+<p class="govuk-body"><a class="govuk-link" href="/viewer/?prototype={{ example.id }}&amp;screen={{ screen.name }}">See this screen in action</a></p>
+<details class="govuk-details">
+<summary class="govuk-details__summary"><span class="govuk-details__summary-text">Show the JSON</span></summary>
+<div class="govuk-details__text">
+{{ ("```json\n" + screen.json + "\n```") | markdown | safe }}
+</div>
+</details>
+{% endfor %}

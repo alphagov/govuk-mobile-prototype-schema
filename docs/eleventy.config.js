@@ -18,7 +18,7 @@ export default async function (eleventyConfig) {
         { text: 'Get started', href: '/get-started/' },
         { text: 'Guide', href: '/guide/' },
         { text: 'Reference', href: '/reference/' },
-        { text: 'Prototypes', href: '/prototypes/' }
+        { text: 'Examples', href: '/examples/' }
       ]
     },
     markdown: {

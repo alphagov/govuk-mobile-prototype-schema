@@ -1,0 +1,9 @@
+{#- An example's page: the sub-navigation layout, without the "(page 2 of 3)"
+    the base layout adds to a paginated page's title, as each example's page
+    stands on its own. -#}
+{% extends "layouts/sub-navigation.njk" %}
+
+{% block pageTitle %}
+  {{- title -}}
+  {{- " - " + options.titleSuffix if options.titleSuffix -}}
+{% endblock %}

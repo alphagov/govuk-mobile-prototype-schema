@@ -1,13 +1,25 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 // Every prototype in prototypes/, with its screens, each of which the viewer
-// can open on with ?screen=.
+// can open on with ?screen=. Each example's page shows its JSON in parts: what
+// it says about the whole prototype, then each screen's, as written.
 export default function () {
+  const json = value => JSON.stringify(value, null, 2)
   return readdirSync('prototypes')
     .filter(file => file.endsWith('.json'))
     .sort()
     .map(file => {
-      const json = JSON.parse(readFileSync(`prototypes/${file}`, 'utf8'))
-      return { id: json.id, title: json.title, start: json.start, uses: Object.keys(json.uses ?? {}), screens: Object.keys(json.screens), json }
+      const prototype = JSON.parse(readFileSync(`prototypes/${file}`, 'utf8'))
+      const { screens, ...settings } = prototype
+      return {
+        id: prototype.id,
+        title: prototype.title,
+        start: prototype.start,
+        uses: Object.keys(prototype.uses ?? {}),
+        screens: Object.keys(screens),
+        settings: json(settings),
+        screenJson: Object.entries(screens).map(([name, screen]) => ({ name, json: json(screen) })),
+        json: prototype,
+      }
     })
 }

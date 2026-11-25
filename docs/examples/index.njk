@@ -1,0 +1,16 @@
+---
+layout: sub-navigation
+title: Examples
+description: "Example prototypes: the JSON each is written in, and each running in the viewer."
+sectionKey: Examples
+order: 5
+---
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% for prototype in prototypes %}
+<h2 class="govuk-heading-l">{{ prototype.title }}</h2>
+<p class="govuk-body">{{ prototype.screens.length }} screens{% if prototype.uses.length %}, using the data bank’s {{ prototype.uses | join(", ") }}{% endif %}.</p>
+<div class="govuk-button-group">
+  {{ govukButton({ text: "See its schema", href: "/examples/" + prototype.id + "/" }) }}
+  {{ govukButton({ text: "See it in action", href: "/viewer/?prototype=" + prototype.id, classes: "govuk-button--secondary" }) }}
+</div>
+{% endfor %}
