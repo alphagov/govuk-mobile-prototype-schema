@@ -116,7 +116,8 @@ npm run deploy # the docs site, with the viewer, to GitHub Pages; see below
 
 `npm run deploy` builds the docs site, which has the viewer in it, and
 commits it to the `gh-pages` branch, which GitHub Pages serves as it is,
-privately, to people with access to this repository, at PAGES_URL. It's built
+privately, to people with access to this repository, at
+<https://turbo-adventure-1g15rnz.pages.github.io/>. It's built
 on your machine, not by GitHub Actions, as installing the component library
 needs your own access to its private repository. Run it from a clean checkout
 of `main`: it refuses to deploy uncommitted changes, so what's live is always a

@@ -35,8 +35,9 @@ npm run docs     # the docs site, at http://localhost:8001/
 ```
 
 The docs site explains how to write a prototype, with a reference for every
-part of the schema. It's published, with the viewer, to the repository's
-GitHub Pages, for people with access to this repository.
+part of the schema. It's published, with the viewer, at
+<https://turbo-adventure-1g15rnz.pages.github.io/>, for people with access to
+this repository.
 
 [`AGENTS.md`](AGENTS.md) says how the code is built, and the rules for
 working on it.
