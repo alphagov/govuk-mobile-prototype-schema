@@ -1,8 +1,6 @@
 # Working on this repository
 
-How the code is built, and the rules we've agreed while building it. Where a
-rule exists because something went wrong, the reason is written with it: a
-rule whose cost is forgotten gets dropped.
+How the code is built, and the rules we've agreed while building it.
 
 ## What it is
 
@@ -13,44 +11,6 @@ screen with the GOV.UK app component library,
 The app prototype, `prototypes/app.json`, recreates the library's own
 examples (Home, Settings, Driving and Chat), and each screen must match its
 hand-written example.
-
-## Working here
-
-- **One pull request at a time, onto `main`.** Each is one change, reviewed
-  and merged before the next starts, never stacked on another's branch.
-- **Run the full local gate before calling anything done:** `npm test`, and
-  `npm run compare` if anything drawn could have changed. Say plainly what
-  failed, if anything did.
-
-## Guardrails
-
-These are the conditions this work exists under. Breaking one is a reason to
-stop and raise it.
-
-- **Every line must be understandable by the engineer who owns it.** That's
-  GDS policy. It rules out code that can't be read and audited, including
-  dependencies whose behaviour can't be inspected.
-- **Prototypes carry synthetic data only.** Never real personal data, in a
-  prototype, the bank, a test or an example. It should still look plausible:
-  a tester distracted by obviously fake content isn't testing the journey.
-- **A prototype may become the real thing.** Prototypes are published and
-  shared, so the security and architecture rules apply as they would to a
-  release. "It's only a prototype" isn't a reason to skip any of them.
-- **Hosted prototypes aren't public.** A page that looks like GOV.UK, with
-  fields to fill in, on an address that isn't gov.uk, is what phishing looks
-  like, and Google Safe Browsing flagged an earlier public copy of this site
-  as deceptive within hours. It's served by private GitHub Pages, to people
-  with access to this repository.
-- **The schema is the contract.** A prototype is data, and every consumer, the
-  viewer, an editor, an agent, reads and writes the one validated format. Logic
-  is declarative data, never anything executable: no embedded expressions, no
-  code evaluated at runtime. A prototype says which version of the schema it's
-  written to. If an agent given only the schema can't write a valid
-  prototype, the schema isn't finished.
-- **The people writing prototypes are designers,** who think in screens,
-  journeys and content, not code. A prototype should be quick to make, change
-  and throw away, easy to share as a link that opens on a phone, and keep the
-  illusion of the real app.
 
 ## Principles
 
@@ -75,6 +35,11 @@ stop and raise it.
   feature and more than one journey needs it. It stays declarative, with no
   functions, recursion or arithmetic, so a prototype always finishes, is
   checked by the schema, and is safe to open.
+- **Hosted prototypes are private.** A page that looks like GOV.UK, with
+  fields to fill in, on an address that isn't gov.uk, is what phishing looks
+  like: Google Safe Browsing flagged an earlier public copy of this site as
+  deceptive within hours. It's served by private GitHub Pages, to people with
+  access to this repository.
 - **Vanilla client-side JavaScript.** ES modules the browser loads as they are:
   no framework, no bundler, no build step for the viewer.
 
@@ -246,35 +211,6 @@ commit.
   it is: a prototype, a screen, a component of its type, or a `next`. An
   example that leaves something out with "…" isn't JSON, and isn't checked.
 - **Break a test on purpose, and see it fail,** before trusting it.
-
-## Code
-
-- **Standard library first,** then small code of our own, before a package.
-  Count a package's whole tree, and look at what's in it.
-- **Don't add abstractions speculatively.** Used once, inline it; extract on a
-  real second use. Prefer functions over classes, flat over nested, explicit
-  over clever.
-- **An instruction is not a guard.** A rule like "remember to update both"
-  will be broken without anyone noticing. If two things must agree, a test
-  compares them, or there's only one of them, which is better. A check derived
-  from a declaration, which starts failing when someone adds a case and
-  forgets the other half, keeps working after everyone has forgotten it.
-
-## Security
-
-What a prototype says was typed by a designer, or written by an agent, so it's
-untrusted.
-
-- **Nothing in a prototype is ever code,** and its values are only ever text:
-  never a tag's or an attribute's name. A component's type becomes an element
-  only if it's one the schema allows.
-- **Expect every field to be the wrong shape** until it's been validated.
-  Valid JSON says nothing about shape, so the viewer checks a prototype
-  against the schema before running it.
-- **A strict Content Security Policy,** in the viewer's page itself, so it
-  holds on any host. No inline script, no event-handler attribute and no
-  inline style: a style is set through the CSSOM, which the policy allows.
-  The browser drops a violation silently, so look for errors in the console.
 
 ## Known differences from the library's examples
 
