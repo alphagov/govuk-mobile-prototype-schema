@@ -1,0 +1,19 @@
+---
+layout: sub-navigation
+title: Prototypes
+description: Every prototype, to open in the viewer, on any of its screens.
+sectionKey: Prototypes
+order: 5
+---
+{% for prototype in prototypes %}
+<h2 class="govuk-heading-l">{{ prototype.title }}</h2>
+<p class="govuk-body"><code>prototypes/{{ prototype.id }}.json</code>{% if prototype.uses.length %}, using the data bank’s {{ prototype.uses | join(", ") }}{% endif %}.</p>
+<p class="govuk-body"><a class="govuk-button" href="/viewer/?prototype={{ prototype.id }}">Open it</a></p>
+<h3 class="govuk-heading-m">Its screens</h3>
+<p class="govuk-body">Open it on any of its {{ prototype.screens.length }} screens:</p>
+<ul class="govuk-list govuk-list--bullet">
+  {% for screen in prototype.screens %}
+  <li><a class="govuk-link" href="/viewer/?prototype={{ prototype.id }}&screen={{ screen }}">{{ screen }}</a>{% if screen == prototype.start %} (where it starts){% endif %}</li>
+  {% endfor %}
+</ul>
+{% endfor %}

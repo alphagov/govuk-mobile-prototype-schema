@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prototype-kit.invalid/schema/0/councils.schema.json",
+  "title": "Councils",
+  "description": "Which council serves a postcode, shaped like the GOV.UK app's local authority service response.",
+  "type": "object",
+  "properties": {
+    "version": { "const": "0" },
+    "description": { "type": "string" },
+    "entries": {
+      "description": "Keyed by postcode in upper case with no spaces, which is how a lookup normalises what was typed.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$" },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "required": ["version", "entries"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "entry": {
+      "description": "Either the one council for the postcode, or — when more than one council shares it — the councils and the addresses that decide between them.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": { "council": { "$ref": "#/$defs/council" } },
+          "required": ["council"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "councils": { "type": "array", "items": { "$ref": "#/$defs/council" }, "minItems": 2 },
+            "addresses": { "type": "array", "items": { "$ref": "#/$defs/address" }, "minItems": 1 }
+          },
+          "required": ["councils", "addresses"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "council": {
+      "description": "A council. A district council in a two-tier area has its county council as `parent`.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "parent": { "$ref": "#/$defs/council" }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "address": { "type": "string", "minLength": 1 },
+        "council": { "$ref": "#/$defs/council" }
+      },
+      "required": ["address", "council"],
+      "additionalProperties": false
+    }
+  }
+}

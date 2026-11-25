@@ -1,0 +1,27 @@
+{
+  "version": "0",
+  "description": "Which council serves a postcode. Keyed by postcode in upper case with no spaces, and shaped like the app's local authority service response: one council, or a list of councils and the addresses that decide between them.",
+  "entries": {
+    "RV12AB": {
+      "council": { "name": "Rivermouth City Council" }
+    },
+    "NM35QT": {
+      "council": {
+        "name": "Hollin District Council",
+        "parent": { "name": "Northmoor County Council" }
+      }
+    },
+    "WE79LP": {
+      "councils": [
+        { "name": "Westfield Borough Council" },
+        { "name": "Eastvale District Council" }
+      ],
+      "addresses": [
+        { "address": "1 Mill Lane, Westfield, WE7 9LP", "council": { "name": "Westfield Borough Council" } },
+        { "address": "2 Mill Lane, Eastvale, WE7 9LP",  "council": { "name": "Eastvale District Council" } },
+        { "address": "3 Mill Lane, Westfield, WE7 9LP", "council": { "name": "Westfield Borough Council" } },
+        { "address": "4 Mill Lane, Eastvale, WE7 9LP",  "council": { "name": "Eastvale District Council" } }
+      ]
+    }
+  }
+}

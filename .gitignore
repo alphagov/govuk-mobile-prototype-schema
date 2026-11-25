@@ -1,0 +1,5 @@
+node_modules/
+# What npm run compare writes
+.compare/
+# What npm run docs:build writes
+_site/

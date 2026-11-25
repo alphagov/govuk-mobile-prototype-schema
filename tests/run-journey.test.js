@@ -1,0 +1,120 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { runJourney } from '../src/use-cases/run-journey.js'
+
+// Running a prototype through a fake display, which keeps every screen it is
+// asked to show.
+
+function prototype(screens) {
+  return { version: '0', id: 't', title: 'T', start: Object.keys(screens)[0], screens }
+}
+
+const screens = {
+  one: { components: [{ type: 'grouped-list-row', text: 'Two', action: { go: 'two' } }] },
+  two: { components: [{ type: 'nav-bar', title: 'Two', back: true }, { type: 'text-field', name: 'a' }] },
+}
+
+function run() {
+  const shown = []
+  const journey = runJourney({ prototype: prototype(screens) }, { show: screen => shown.push(screen) })
+  return { journey, shown }
+}
+
+test('shows the first screen straight away', () => {
+  const { shown } = run()
+  assert.equal(shown.length, 1)
+  assert.equal(shown[0].screen, 'one')
+})
+
+test('pressing something with an action shows where it goes', () => {
+  const { journey, shown } = run()
+  journey.press({ go: 'two' })
+  assert.deepEqual(shown.map(screen => screen.screen), ['one', 'two'])
+  assert.equal(shown[1].canGoBack, true)
+})
+
+test('going back shows the screen before', () => {
+  const { journey, shown } = run()
+  journey.press({ go: 'two' })
+  journey.back()
+  assert.deepEqual(shown.map(screen => screen.screen), ['one', 'two', 'one'])
+})
+
+test('nothing is shown again when nothing it shows has changed', () => {
+  const { journey, shown } = run()
+  journey.back()
+  assert.equal(shown.length, 1)
+})
+
+test('what is typed is kept, without drawing the screen again', () => {
+  const { journey, shown } = run()
+  journey.press({ go: 'two' })
+  journey.change('a', 'typed')
+  assert.equal(shown.length, 2)
+  journey.press({ go: 'one' })
+  journey.back()
+  assert.equal(shown.at(-1).components[1].value, 'typed')
+})
+
+test('choosing one of several shows the screen again, with what goes with it', () => {
+  const shown = []
+  const journey = runJourney({ prototype: prototype({
+    home: { components: [
+      { type: 'segmented-control', children: [
+        { type: 'segmented-control-item', name: 'topics', attributes: { value: 'yours', selected: true }, chosen: { selected: true }, text: 'Yours' },
+        { type: 'segmented-control-item', name: 'topics', attributes: { value: 'all' }, chosen: { selected: true }, text: 'All' },
+      ] },
+      { type: 'text', text: 'Every topic', when: { is: { topics: 'all' } } },
+    ] },
+  }) }, { show: screen => shown.push(screen) })
+  journey.choose('topics', 'all')
+  assert.equal(shown.length, 2)
+  assert.equal(shown[1].components[1].text, 'Every topic')
+  journey.choose('topics', 'all')
+  assert.equal(shown.length, 2)
+})
+
+test('typing shows the screen again only when something besides the field changes, such as its submit button', () => {
+  const shown = []
+  const journey = runJourney({ prototype: prototype({
+    one: { components: [
+      { type: 'text-field', name: 'postcode', attributes: { label: 'Postcode' }, validation: [{ rule: 'required' }] },
+      { type: 'button', text: 'Confirm', action: 'submit' },
+    ], next: [{ go: 'one' }] },
+  }) }, { show: screen => shown.push(screen) })
+  assert.equal(shown[0].components[1].disabled, true)
+  journey.change('postcode', 'R')
+  assert.equal(shown.length, 2)
+  assert.equal(shown[1].components[1].disabled, false)
+  journey.change('postcode', 'RV')
+  assert.equal(shown.length, 2)
+})
+
+test('a screen with after goes on by itself, unless the person moves on first', () => {
+  const shown = []
+  const waiting = []
+  const later = (milliseconds, then) => {
+    const wait = { milliseconds, then, cancelled: false }
+    waiting.push(wait)
+    return () => { wait.cancelled = true }
+  }
+  const journey = runJourney({ prototype: prototype({
+    one: { components: [{ type: 'button', text: 'Ask', action: { go: 'thinking' } }] },
+    thinking: { after: { seconds: 1.5, go: 'answer', history: 'replace' }, components: [{ type: 'text-field', name: 'a', attributes: { label: 'A' } }, { type: 'text', text: '{{ a }}', when: { present: 'a' } }] },
+    answer: { components: [{ type: 'text', text: 'Answer' }] },
+  }) }, { show: screen => shown.push(screen), later })
+  journey.press({ go: 'thinking' })
+  assert.equal(waiting.length, 1)
+  assert.equal(waiting[0].milliseconds, 1500)
+  journey.change('a', 'typing')
+  assert.equal(waiting.length, 1, 'drawing the same screen again does not start its time again')
+  waiting[0].then()
+  assert.equal(shown.at(-1).screen, 'answer')
+  journey.back()
+  assert.equal(shown.at(-1).screen, 'one', 'replace left thinking behind')
+
+  journey.press({ go: 'thinking' })
+  journey.back()
+  assert.equal(waiting[1].cancelled, true)
+})

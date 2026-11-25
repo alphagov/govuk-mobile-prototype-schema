@@ -1,0 +1,47 @@
+{
+  "$schema": "../../node_modules/govuk-mobile-prototype-components/src/schemas/component.schema.json",
+  "name": "Chat remembered",
+  "element": "govuk-app-chat-remembered",
+  "purpose": "Tells the user, in GOV.UK Chat's conversation, that the app has picked something up from the chat and will remember it, with what it picked up and a link to all it has.",
+  "proposed": {
+    "design": "A researcher's mockup, as the component library's Chat example draws it (examples/chat/proposals/remembered.html)."
+  },
+  "origin": {
+    "kind": "govuk",
+    "notes": "Proposed, so not in the app. Drawn on GovKit's yellows with a dashed keyline, as the mockups have it, so it stands apart from Chat's answers."
+  },
+  "inputs": {
+    "attributes": {
+      "href": {
+        "type": "string",
+        "description": "Where its link to all the info picked up from chats goes."
+      }
+    },
+    "content": "What the app picked up, as a sentence, such as You live at 6 Market Street, Saxford, SX1 1CD.",
+    "contains": {
+      "text": true
+    }
+  },
+  "outputs": {
+    "events": [
+      {
+        "name": "click",
+        "description": "From its link."
+      }
+    ]
+  },
+  "rules": [
+    "Put it in GOV.UK Chat's conversation, after the question the app picked something up from, and before Chat's answer."
+  ],
+  "sources": {
+    "figma": [],
+    "ios": [],
+    "android": []
+  },
+  "examples": [
+    {
+      "name": "An address picked up",
+      "html": "<govuk-app-chat-remembered href=\"#\">You live at 6 Market Street, Saxford, SX1 1CD</govuk-app-chat-remembered>"
+    }
+  ]
+}

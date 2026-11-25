@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prototype-kit.invalid/schema/0/components.schema.json",
+  "title": "Components",
+  "description": "The building blocks a screen is made of: what every component may have, here, and each of the component library's elements, which tools/build.js adds from the library's own definitions. Every component has a `type`, which decides what else it may have, and may have a `when`, which decides whether it is shown.",
+  "$defs": {
+    "when": {
+      "description": "Show this component only while the condition holds. Without it, the component is always shown.",
+      "$ref": "common.schema.json#/$defs/condition"
+    },
+    "note": {
+      "$ref": "common.schema.json#/$defs/note"
+    },
+    "group": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "action": {
+      "description": "What pressing a button does. `submit` checks the screen's inputs and, if they are valid, follows the screen's `next`. `exit` leaves the prototype. `dismiss` closes the sheet the screen is in, however far into it, as Done at the end of a task does. `back` goes back a screen, as the navigation bar's back button does, and from a sheet's first screen closes the sheet, as its close button or Cancel does. An object with `go` goes straight to another screen without checking anything. An object with `set` keeps the values it gives, by name, and stays on the screen. An object with `tab` shows the tab that starts on that screen, where it was left, as the tab bar does; choosing the tab on show goes back to its first screen.",
+      "oneOf": [
+        {
+          "const": "submit"
+        },
+        {
+          "const": "exit"
+        },
+        {
+          "const": "back"
+        },
+        {
+          "const": "dismiss"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "go": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "history": {
+              "$ref": "#/$defs/history"
+            }
+          },
+          "required": [
+            "go"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "set": {
+              "description": "Values to keep, by name, staying on the screen, such as that something has been removed.",
+              "type": "object",
+              "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+              "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "boolean" }] },
+              "minProperties": 1
+            }
+          },
+          "required": ["set"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tab": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            }
+          },
+          "required": [
+            "tab"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "history": {
+      "description": "How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet, as signing out does.",
+      "enum": [
+        "push",
+        "present",
+        "replace",
+        "reset"
+      ],
+      "default": "push"
+    },
+    "validation": {
+      "description": "Checks made when the screen is submitted, in order. The first that fails shows its message and the person stays on the screen.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/validation-rule"
+      },
+      "minItems": 1
+    },
+    "validation-rule": {
+      "description": "One check. These match the checks the GOV.UK app makes on its own inputs.",
+      "type": "object",
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "rule": {
+          "enum": [
+            "required",
+            "pattern",
+            "min-length",
+            "max-length"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "const": "required"
+              }
+            }
+          },
+          "then": {
+            "description": "Something must be given. Without a `message` the screen does nothing, which is how the app behaves when no council is chosen.",
+            "properties": {
+              "rule": true,
+              "message": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "const": "pattern"
+              }
+            }
+          },
+          "then": {
+            "description": "What is given must match a regular expression, in JavaScript's dialect.",
+            "properties": {
+              "rule": true,
+              "value": {
+                "type": "string",
+                "format": "regex",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "message": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "value",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "min-length",
+                  "max-length"
+                ]
+              }
+            }
+          },
+          "then": {
+            "description": "What is given must have at least, or at most, this many characters.",
+            "properties": {
+              "rule": true,
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "message": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "value",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

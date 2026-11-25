@@ -1,0 +1,56 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { openPrototype } from '../src/use-cases/open-prototype.js'
+
+const settings = { id: 'settings' }
+const load = async id => {
+  if (id !== 'settings') throw new Error(`There's no prototype called "${id}"`)
+  return settings
+}
+
+test('a prototype that fits the schema is opened', async () => {
+  assert.deepEqual(await openPrototype('settings', { load, validate: () => [] }), { prototype: settings, tables: {} })
+})
+
+test('one that doesn\'t is not, and says where and what is wrong', async () => {
+  const validate = () => [{ at: '/screens/one/components/0/type', keyword: 'enum', message: 'expected one of …' }, { at: '', keyword: 'required', message: 'missing start' }]
+  assert.deepEqual(await openPrototype('settings', { load, validate }), {
+    errors: ['/screens/one/components/0/type: expected one of …', '/: missing start'],
+  })
+})
+
+test('one that can\'t be loaded says so', async () => {
+  assert.deepEqual(await openPrototype('nothing', { load, validate: () => [] }), { errors: ['There\'s no prototype called "nothing"'] })
+})
+
+const lookup = { id: 'lookup', uses: { councils: '0' } }
+const councils = { version: '0', entries: {} }
+const loadLookup = async () => lookup
+const loadTable = async name => {
+  if (name !== 'councils') throw new Error(`There's no table called "${name}" in the bank`)
+  return councils
+}
+
+test('the bank\'s tables a prototype uses are loaded with it', async () => {
+  assert.deepEqual(await openPrototype('lookup', { load: loadLookup, validate: () => [], loadTable, validateTable: () => [] }),
+    { prototype: lookup, tables: { councils } })
+})
+
+test('a table that doesn\'t fit its schema says where and what is wrong', async () => {
+  const validateTable = () => [{ at: '/entries/X', message: 'not a postcode' }]
+  assert.deepEqual(await openPrototype('lookup', { load: loadLookup, validate: () => [], loadTable, validateTable }),
+    { errors: ['bank/councils.json/entries/X: not a postcode'] })
+})
+
+test('a table of another version than the prototype uses says so', async () => {
+  const load = async () => ({ ...lookup, uses: { councils: '1' } })
+  assert.deepEqual(await openPrototype('lookup', { load, validate: () => [], loadTable, validateTable: () => [] }),
+    { errors: ['bank/councils.json: the prototype uses version 1, but the bank has version 0'] })
+})
+
+test('a table that isn\'t in the bank says so', async () => {
+  const load = async () => ({ ...lookup, uses: { weather: '0' } })
+  assert.deepEqual(await openPrototype('lookup', { load, validate: () => [], loadTable, validateTable: () => [] }),
+    { errors: ['There\'s no table called "weather" in the bank'] })
+})

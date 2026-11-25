@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Prototype viewer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- The library's iPhone, fitted to the window. On a window as narrow as a
+       phone's, the app fills it instead. -->
+  <!-- The room the phone has: the window, less the notes beside it when
+       they're on (viewer.css). -->
+  <div class="viewer-stage">
+    <govuk-prototype-frame>
+      <!-- highlight-actions: a tap that goes nowhere rings, for a moment,
+           everything in the prototype that does something. -->
+      <govuk-app id="app" highlight-actions></govuk-app>
+    </govuk-prototype-frame>
+  </div>
+  <p class="viewer-notice" id="notice" role="status" hidden></p>
+</body>
+</html>

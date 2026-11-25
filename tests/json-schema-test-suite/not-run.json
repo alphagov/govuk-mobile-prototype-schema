@@ -1,0 +1,257 @@
+[
+  {
+    "file": "additionalProperties.json",
+    "case": "additionalProperties being false does not allow other properties",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "additionalProperties.json",
+    "case": "non-ASCII pattern with additionalProperties",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "additionalProperties.json",
+    "case": "dependentSchemas with additionalProperties",
+    "reason": "unsupported keyword \"dependentSchemas\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "allOf.json",
+    "case": "allOf combined with anyOf, oneOf",
+    "reason": "unsupported keyword \"multipleOf\" at https://test-suite.invalid/schema.json#/allOf/0"
+  },
+  {
+    "file": "const.json",
+    "case": "characters with the same visual representation but different codepoint",
+    "reason": "unsupported keyword \"$comment\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "const.json",
+    "case": "characters with the same visual representation, but different number of codepoints",
+    "reason": "unsupported keyword \"$comment\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "ignore else without if",
+    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "if and then without else",
+    "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#/if"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "if and else without then",
+    "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#/if"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "validate against correct branch, then vs else",
+    "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#/if"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "non-interference across combined schemas",
+    "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#/allOf/0/if"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "if with boolean schema true",
+    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "if with boolean schema false",
+    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "if appears at the end when serialized (keyword processing sequence)",
+    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "if-then-else.json",
+    "case": "else: false fails when condition does not match",
+    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "a schema given for prefixItems",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "prefixItems with boolean schemas",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "items and subitems",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#/$defs/item"
+  },
+  {
+    "file": "items.json",
+    "case": "prefixItems with null instance elements",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "prefixItems with no additional items permitted",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "additional items are allowed by default",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "items does not look in applicators, valid case",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#/allOf/0"
+  },
+  {
+    "file": "items.json",
+    "case": "prefixItems validation adjusts the starting index for items",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "items.json",
+    "case": "prefixItems with heterogeneous array",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "maximum.json",
+    "case": "exclusiveMaximum validation",
+    "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "minimum.json",
+    "case": "exclusiveMinimum validation",
+    "reason": "unsupported keyword \"exclusiveMinimum\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/bignum.json",
+    "case": "float comparison with high precision",
+    "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/bignum.json",
+    "case": "float comparison with high precision on negative numbers",
+    "reason": "unsupported keyword \"exclusiveMinimum\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/bignum.json",
+    "case": "all integers are multiples of 0.5, if overflow is handled",
+    "reason": "unsupported keyword \"multipleOf\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/bignum.json",
+    "case": "multipleOf with integers above 2^53",
+    "reason": "unsupported keyword \"multipleOf\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/ecmascript-regex.json",
+    "case": "patterns always use unicode semantics with patternProperties",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/ecmascript-regex.json",
+    "case": "\\w in patternProperties matches [A-Za-z0-9_], not unicode letters",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/ecmascript-regex.json",
+    "case": "patternProperties with ASCII ranges",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/ecmascript-regex.json",
+    "case": "\\d in patternProperties matches [0-9], not unicode digits",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/ecmascript-regex.json",
+    "case": "patternProperties with non-ASCII digits",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/float-overflow.json",
+    "case": "all integers are multiples of 0.5, if overflow is handled",
+    "reason": "unsupported keyword \"multipleOf\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "optional/non-bmp-regex.json",
+    "case": "Proper UTF-16 surrogate pair handling: patternProperties",
+    "reason": "unsupported keyword \"patternProperties\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "properties.json",
+    "case": "properties, patternProperties, additionalProperties interaction",
+    "reason": "unsupported keyword \"maxItems\" at https://test-suite.invalid/schema.json#/properties/foo"
+  },
+  {
+    "file": "ref.json",
+    "case": "relative pointer ref to array",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "ref.json",
+    "case": "ref applies alongside sibling keywords",
+    "reason": "unsupported keyword \"maxItems\" at https://test-suite.invalid/schema.json#/properties/foo"
+  },
+  {
+    "file": "ref.json",
+    "case": "ref creates new scope when adjacent to keywords",
+    "reason": "unsupported keyword \"unevaluatedProperties\" at https://test-suite.invalid/schema.json#/$defs/A"
+  },
+  {
+    "file": "ref.json",
+    "case": "ref to else",
+    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "ref.json",
+    "case": "root ref in remote ref",
+    "reason": "unsupported keyword \"anyOf\" at http://localhost:1234/name-defs.json#/$defs/orNull"
+  },
+  {
+    "file": "type.json",
+    "case": "type as array with one item",
+    "reason": "unsupported type [\"string\"] at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "type.json",
+    "case": "multiple types can be specified in an array",
+    "reason": "unsupported type [\"integer\",\"string\"] at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "type.json",
+    "case": "type: array or object",
+    "reason": "unsupported type [\"array\",\"object\"] at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "type.json",
+    "case": "type: array, object or null",
+    "reason": "unsupported type [\"array\",\"object\",\"null\"] at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "uniqueItems.json",
+    "case": "uniqueItems with an array of items (prefixItems)",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "uniqueItems.json",
+    "case": "uniqueItems with prefixItems and items=false",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "uniqueItems.json",
+    "case": "uniqueItems=false with prefixItems",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  },
+  {
+    "file": "uniqueItems.json",
+    "case": "uniqueItems=false with prefixItems and items=false",
+    "reason": "unsupported keyword \"prefixItems\" at https://test-suite.invalid/schema.json#"
+  }
+]

@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prototype-kit.invalid/schema/0/prototype.schema.json",
+  "title": "Prototype",
+  "description": "A prototype of a journey through the GOV.UK app: the screens, what is on them, and how a person moves between them. A prototype carries no data of its own. It takes people and facts from the data bank, which it names in `uses`.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "Which version of this schema the prototype is written in.",
+      "const": "0"
+    },
+    "id": { "$ref": "common.schema.json#/$defs/identifier" },
+    "title": {
+      "description": "What the journey is called, for the people choosing which prototype to open. Not shown inside the prototype.",
+      "type": "string",
+      "minLength": 1
+    },
+    "start": {
+      "description": "The screen the journey begins on.",
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "presentation": {
+      "description": "How the journey appears. `modal` opens it over the app. With `cancel`, the top bar has a control that leaves the journey from any screen.",
+      "type": "object",
+      "properties": {
+        "style": { "enum": ["modal"] },
+        "cancel": {
+          "description": "Whether there is a cancel control. Its appearance is the platform's, not the prototype's: from iOS 26 the app uses the system's own cancel control, and before that a button labelled Cancel. So it takes no label.",
+          "type": "boolean"
+        }
+      },
+      "required": ["style", "cancel"],
+      "additionalProperties": false
+    },
+    "uses": {
+      "description": "The data bank datasets this prototype depends on, each with the version of its shape it was written against: `{ \"personas\": \"0\", \"councils\": \"0\" }`.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" }
+    },
+    "personas": {
+      "description": "The personas this prototype was written to be tried with. Each should take a different path through it.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/identifier" },
+      "uniqueItems": true
+    },
+    "derived": {
+      "description": "Values worked out from other values rather than typed by the person. Each is recalculated whenever what it depends on changes, and can be referred to by name like any other value.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/derivation" }
+    },
+    "screens": {
+      "description": "Every screen in the journey, by name.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/screen" },
+      "minProperties": 1
+    }
+  },
+  "required": ["version", "id", "title", "start", "screens"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "derivation": {
+      "description": "How a derived value is worked out: by looking it up in the data bank, by picking an item of a list, by whether a condition holds, or by the items of a list a condition holds for. Each is worked out the same wherever it is used.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": { "lookup": { "$ref": "#/$defs/lookup" } },
+          "required": ["lookup"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "pick": { "$ref": "#/$defs/pick" } },
+          "required": ["pick"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "condition": { "description": "Whether a condition holds: true or false. A condition written once, by name, for others to use: `{ \"is\": { \"about-passport\": true } }`.", "$ref": "common.schema.json#/$defs/condition" } },
+          "required": ["condition"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "filter": { "$ref": "#/$defs/filter" } },
+          "required": ["filter"],
+          "additionalProperties": false
+        }
+      ]
+    },
+
+    "filter": {
+      "description": "The items of the list at `from` that `where` holds for, in order. Inside `where`, `item` is the item and `index` its position, from 0. An empty list if none, which a `missing` condition can test for.",
+      "type": "object",
+      "properties": {
+        "from": { "$ref": "common.schema.json#/$defs/path" },
+        "where": { "$ref": "common.schema.json#/$defs/condition" }
+      },
+      "required": ["from", "where"],
+      "additionalProperties": false
+    },
+
+    "pick": {
+      "description": "The item of the list at `from` whose position, from 0, is the value at `at`, such as the council at the position of the row chosen in a group with `each`. Missing if there is no such item.",
+      "type": "object",
+      "properties": {
+        "from": { "$ref": "common.schema.json#/$defs/path" },
+        "at": { "$ref": "common.schema.json#/$defs/path" }
+      },
+      "required": ["from", "at"],
+      "additionalProperties": false
+    },
+
+    "lookup": {
+      "description": "Finds the entry in a data bank dataset whose key is the value at `key`. Missing if there is no such entry, which a `missing` condition can test for.",
+      "type": "object",
+      "properties": {
+        "table": {
+          "description": "The dataset to look in. Must also be named in `uses`.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "key": {
+          "description": "The path to the value to look up.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "normalise": {
+          "description": "Changes made to the value before it is looked up, in order. The value itself is left as it was typed.",
+          "type": "array",
+          "items": { "enum": ["uppercase", "remove-spaces"] },
+          "uniqueItems": true
+        }
+      },
+      "required": ["table", "key"],
+      "additionalProperties": false
+    },
+
+    "screen": {
+      "description": "One screen: what is on it, and where submitting it leads.",
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "description": "The screen's own attributes, as the component library defines them for its screen, such as `background`.",
+          "$ref": "components.schema.json#/$defs/screen/properties/attributes"
+        },
+        "scroll": {
+          "description": "`end` opens the screen scrolled to its end, as a Chat conversation opens at its newest message.",
+          "const": "end"
+        },
+        "after": {
+          "description": "Goes on by itself after a while, unless the person moves on first, as Chat's reply arrives after it has been generating: `{ \"seconds\": 2, \"go\": \"answer\", \"history\": \"replace\" }`.",
+          "type": "object",
+          "properties": {
+            "seconds": { "type": "number", "minimum": 0.1, "maximum": 60 },
+            "go": { "$ref": "common.schema.json#/$defs/identifier" },
+            "history": { "$ref": "components.schema.json#/$defs/history" }
+          },
+          "required": ["seconds", "go"],
+          "additionalProperties": false
+        },
+        "note": {
+          "description": "A note about the whole screen, shown first among its notes.",
+          "$ref": "common.schema.json#/$defs/note"
+        },
+        "status-bar": {
+          "description": "`light` for a white status bar, for a screen dark at its top, such as Home under its green header. Without it, the status bar is the system's, dark on a light screen and white in dark mode.",
+          "const": "light"
+        },
+        "components": {
+          "description": "What is on the screen, top to bottom.",
+          "type": "array",
+          "items": { "$ref": "components.schema.json#/$defs/component" },
+          "minItems": 1
+        },
+        "next": {
+          "description": "Where a `submit` button leads once the screen's inputs are valid. Tried in order; the first whose `when` holds — or that has no `when` — is followed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/transition" },
+          "minItems": 1
+        }
+      },
+      "required": ["components"],
+      "additionalProperties": false
+    },
+
+    "transition": {
+      "description": "One possible outcome of submitting a screen: either `go` to another screen, or stay and show an `error`.",
+      "type": "object",
+      "properties": {
+        "when": { "$ref": "common.schema.json#/$defs/condition" },
+        "set": {
+          "description": "Values to keep before going on, each copied from a path: `{ \"council\": \"match.council\" }`.",
+          "type": "object",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/path" },
+          "minProperties": 1
+        },
+        "go": { "$ref": "common.schema.json#/$defs/identifier" },
+        "history": { "$ref": "components.schema.json#/$defs/history" },
+        "error": {
+          "description": "Stay on this screen and show `message` against the input called `field`.",
+          "type": "object",
+          "properties": {
+            "field": { "$ref": "common.schema.json#/$defs/identifier" },
+            "message": { "$ref": "common.schema.json#/$defs/text" }
+          },
+          "required": ["field", "message"],
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        { "required": ["go"] },
+        { "required": ["error"] }
+      ],
+      "dependentRequired": {
+        "set": ["go"],
+        "history": ["go"]
+      },
+      "additionalProperties": false
+    }
+  }
+}

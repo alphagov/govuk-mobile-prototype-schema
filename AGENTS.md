@@ -1,0 +1,302 @@
+# Working on this repository
+
+How the code is built, and the rules we've agreed while building it. Where a
+rule exists because something went wrong, the reason is written with it: a
+rule whose cost is forgotten gets dropped.
+
+## What it is
+
+A way to prototype journeys through the GOV.UK app by writing them as JSON,
+to a schema. A PWA, the viewer, checks a prototype and runs it, drawing every
+screen with the GOV.UK app component library,
+[govuk-mobile-prototype-components](https://github.com/alphagov/govuk-mobile-prototype-components).
+The app prototype, `prototypes/app.json`, recreates the library's own
+examples (Home, Settings, Driving and Chat), and each screen must match its
+hand-written example.
+
+## Working here
+
+- **One pull request at a time, onto `main`.** Each is one change, reviewed
+  and merged before the next starts, never stacked on another's branch.
+- **Run the full local gate before calling anything done:** `npm test`, and
+  `npm run compare` if anything drawn could have changed. Say plainly what
+  failed, if anything did.
+
+## Guardrails
+
+These are the conditions this work exists under. Breaking one is a reason to
+stop and raise it.
+
+- **Every line must be understandable by the engineer who owns it.** That's
+  GDS policy. It rules out code that can't be read and audited, including
+  dependencies whose behaviour can't be inspected.
+- **Prototypes carry synthetic data only.** Never real personal data, in a
+  prototype, the bank, a test or an example. It should still look plausible:
+  a tester distracted by obviously fake content isn't testing the journey.
+- **A prototype may become the real thing.** Prototypes are published and
+  shared, so the security and architecture rules apply as they would to a
+  release. "It's only a prototype" isn't a reason to skip any of them.
+- **Hosted prototypes aren't public.** A page that looks like GOV.UK, with
+  fields to fill in, on an address that isn't gov.uk, is what phishing looks
+  like, and Google Safe Browsing flagged an earlier public copy of this site
+  as deceptive within hours. It's served by private GitHub Pages, to people
+  with access to this repository.
+- **The schema is the contract.** A prototype is data, and every consumer, the
+  viewer, an editor, an agent, reads and writes the one validated format. Logic
+  is declarative data, never anything executable: no embedded expressions, no
+  code evaluated at runtime. A prototype says which version of the schema it's
+  written to. If an agent given only the schema can't write a valid
+  prototype, the schema isn't finished.
+- **The people writing prototypes are designers,** who think in screens,
+  journeys and content, not code. A prototype should be quick to make, change
+  and throw away, easy to share as a link that opens on a phone, and keep the
+  illusion of the real app.
+
+## Principles
+
+- **Minimal dependencies.** The component library is the only one at runtime.
+  Use the platform, and small code of our own, before adding a package. A new
+  dependency is a decision for the owner, with the reason written down here.
+  The only ones for development build the docs site: Eleventy and the GOV.UK
+  Eleventy plugin, the same as the component library's site, so the two look
+  and work alike. Nothing the viewer loads, and nothing the tests run, uses
+  them.
+- **Hexagonal.** A pure domain at the centre, use cases around it, adapters at
+  the edges, and everything wired together in one place.
+- **The schema is a small, general language.** It's for prototypes no one
+  has thought of yet, so each construct is one most languages have:
+  variables (paths), string templates, `if` (`when`), first match (`next`),
+  loops (`each`), named values (`derived`), logic (`all`, `any`, `one`,
+  `not`, and comparisons such as `is` and `contains`) and lists (`lookup`,
+  `pick`, `filter`). Nothing in it is about one journey, such as Chat's
+  topics: build that from the general constructs instead. What the app does,
+  such as going to a screen or presenting a sheet, is the platform's, in
+  actions. A construct earns its place when it's a standard language
+  feature and more than one journey needs it. It stays declarative, with no
+  functions, recursion or arithmetic, so a prototype always finishes, is
+  checked by the schema, and is safe to open.
+- **Vanilla client-side JavaScript.** ES modules the browser loads as they are:
+  no framework, no bundler, no build step for the viewer.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/domain/` | The prototype format, validation and the journey: what each screen shows, and what pressing, typing and going back do. Pure: no DOM, no `fetch`, no storage, so it runs in node and the browser alike |
+| `src/use-cases/` | What the person can do: open a prototype, press, type, go back. They call the domain, and reach the outside only through the ports they're given |
+| `src/adapters/` | The edges: drawing a screen with the library's elements, loading a prototype, and the notes beside the phone, with a marker on each component they're about |
+| `schema/0/` | The prototype schema. `components.schema.json` is **generated** by `npm run build` from `schema/components.base.json` (what every component may have: `when`, actions, validation, groups) and the component library's own definitions. Edit those, never the generated file |
+| `prototypes/` | Prototypes, as JSON, each loaded by its id: `?prototype=app` |
+| `components/` | Components proposed for the library, which prototypes can use before they join it, such as Chat's saved details. Written as the library's are, with the library's foundation, and a definition marked `proposed`, so the schema includes them and they could join it as they are |
+| `bank/` | Synthetic data that prototypes take, such as which council serves a postcode, each table checked against its schema in `schema/0/` |
+| `viewer/` | The PWA: the page, with the library's frame around the phone, the service worker and manifest. `main.js` is the composition root, where adapters are made and handed to the use cases |
+| `tools/serve.js` | A static file server for local use and the tests, from node's built-ins |
+| `tools/build.js` | Builds what's generated: the components schema |
+| `tools/compare.js` | Screenshots each prototype screen beside the library's hand-written example of it, and says where they differ |
+| `tools/chrome.js` | Drives the installed Chrome over its DevTools protocol, for `compare.js` |
+| `docs/` | The docs site, built with Eleventy as the component library's is. It documents the schema, not the components, which the library's own site does: its reference is drawn from the hand-written schema, and the viewer is copied into it as it is, so each prototype opens from its page |
+| `tests/` | `node:test`, built into node |
+
+## Commands
+
+Run from the repository's root, with Node 22 or later.
+
+```
+npm install   # the component library, at its pinned tag
+npm test      # everything
+npm run build # after moving the library's pin: rebuilds the components schema
+npm start     # the viewer at http://localhost:8000/
+npm run compare # each screen against the library's example of it; see below
+npm run docs  # the docs site at http://localhost:8001/, rebuilt as you edit
+npm run docs:build # the docs site, to _site/
+npm run deploy # the docs site, with the viewer, to GitHub Pages; see below
+```
+
+## Deploying
+
+`npm run deploy` builds the docs site, which has the viewer in it, and
+commits it to the `gh-pages` branch, which GitHub Pages serves as it is,
+privately, to people with access to this repository, at PAGES_URL. It's built
+on your machine, not by GitHub Actions, as installing the component library
+needs your own access to its private repository. Run it from a clean checkout
+of `main`: it refuses to deploy uncommitted changes, so what's live is always a
+commit.
+
+## The component library
+
+- **It draws everything inside the phone.** A component of type `text-field`
+  becomes `<govuk-app-text-field>`. Its `attributes` are its element's
+  attributes, kept apart from the engine's own keys (`type`, `text`,
+  `children`, `action`, `when`, `validation`, `name`), as some of the library's
+  attributes have the same names, such as a row's `type`. Nothing here draws a component of its own
+  or styles a library class. A screen that needs something the library doesn't
+  have has found a gap in the library, to be filled there.
+- **Pinned to a tag,** installed from GitHub with npm, and recorded in the
+  lockfile. The version moves only on purpose. A test fails if it isn't pinned
+  to a tag, or if anything else is a dependency.
+- **Served from `node_modules`, and nothing else is.** The server hands out the
+  library's directory and the viewer's, nothing more.
+- **Offline.** The service worker's `FILES` lists every library file the viewer
+  loads. A test checks each exists.
+
+## The schema
+
+- **A prototype can only use what the library has,** as the library defines
+  it. Each of the library's elements becomes a schema: its attributes, with
+  their types and allowed values; `text` if it takes text; `children`, of the
+  elements it says may go inside it; `action` if it can be pressed (it reads
+  `href` or `name`); and `name` and `validation` if it can hold a value (it
+  reads `name`). A part, such as a grouped list's row, goes only inside its
+  component.
+- **A screen's own `attributes` are the library's screen's,** such as
+  `background`, checked against its definition like any component's.
+- **How a screen is reached is the engine's:** `history` on a button's
+  action pushes it, presents it in a sheet, replaces the current one or
+  resets everything behind it. `{ "tab": … }` shows the tab that starts on
+  that screen, each tab with its own history. A screen's `status-bar` is
+  given to the library's frame. The adapter draws a sheet as the library's
+  `<govuk-app-sheet>`, with the screen it was presented from behind it.
+- **A choice is a field with a `value` of its own,** such as a segment of a
+  segmented control: several share a `name`, and choosing one sets it to that
+  value. Its `chosen` attributes, such as `{ "selected": true }` or
+  `{ "icon": "check" }`, are among its attributes only while it's the one
+  chosen. The one written that way is where it starts. `when: { "is": { "topics": "all" } }` shows what goes
+  with a choice. Choosing one draws the screen again, keeping its place and
+  focus.
+- **A `name` is the engine's only on a control,** an element that also reads
+  a `value` or an `href`. On anything else, such as an address, `name` is an
+  attribute like any other: the person's name.
+- **Text can have the library's inline elements in it,** where the library
+  allows them: `"text": [{ "type": "strong", "text": "Expired" }, " 28 March 2026"]`.
+- **A group with `each`** shows its children once for each item of a list,
+  such as the councils a postcode finds, with `item` and `index`. A group can
+  go wherever its children could. A derived `pick` turns the `index` chosen
+  back into its item.
+- **`contains` finds words in text,** at the start of a word, whatever its
+  case. **A derived `condition`** names one, as true or false, and **a
+  derived `filter`** keeps the items of a list a condition holds for. Chat
+  names a condition for each topic, and `one` of them holding is a question
+  it understood. It keeps what was asked with `set`, so typing the next
+  question doesn't change the one on show. A derived value is worked out
+  without a group's `item`, so it's the same wherever it's used, and one
+  that refers to itself is missing.
+- **An empty list is missing,** as a search that found nothing is.
+- **A `note` is a comment,** for the people looking at the prototype, never
+  its user: on a component, a group or a screen. The engine passes it on with
+  its values filled in, and only with a component that's shown. It's apart
+  from a component's attributes, some of which are called `note`, such as a
+  Chat answer's. The display hands each screen's notes, with the elements
+  drawn for each, to the viewer's notes, which lists them beside the phone
+  and marks each component with a numbered flag beside the phone, or a dot
+  on it where the app fills the window, on a layer of its own, so nothing
+  styles the library's. They're off until switched on: with their button, by shaking the phone
+  where the app fills the window (`src/adapters/shake.js`, as the library's
+  examples tell a shake), or with `?notes=on`. A prototype with notes says
+  to shake when it opens on a phone. Where motion isn't coming and the
+  browser asks first, as an iPhone's does, it asks from a button on that
+  card, as iOS asks only in answer to a tap: never on whatever is tapped
+  first in the journey.
+- **The phone fills the viewer's stage, not the window.** The library's frame
+  is fixed to the window; the stage contains its layout, so the frame fits
+  the phone to the room the notes leave, without the viewer styling the
+  frame's classes.
+- **A button with a name and value of its own gives its value when it's
+  pressed,** before its action, as a form's submit button sends its own: a
+  Chat example question asks itself, with `submit`.
+- **`dismiss`** closes the sheet the screen is in, however far into it.
+- **`set`** keeps values and stays, such as that something has been removed.
+- **`when` can combine conditions** with `all` and `any`, and `is` can ask
+  whether a checkbox is true or false. A field holding true or false is drawn
+  `checked` from what's kept, so a toggle keeps its state when its screen is
+  drawn again.
+- **A screen's `after`** goes on by itself after a while, as Chat's replies
+  arrive, unless the person moves on first. **Its `scroll: "end"`** opens it
+  at its end, as a conversation does.
+- **Typing draws the screen again only when something else on it changes,**
+  such as a submit button no longer disabled, keeping focus and the cursor.
+- **`?screen=` opens a prototype on any screen,** such as one of several
+  states of a screen, to look at.
+- **The viewer checks a prototype before running it,** and says what's wrong
+  instead. The engine trusts what it's given.
+- **A test fails if the generated schema is stale,** so it can't drift from the
+  pinned library.
+
+## Testing
+
+- **The domain and use cases carry the logic,** so they're tested directly, in
+  node, against small prototypes written in the test. Use fake ports, not a
+  mocking library.
+- **The adapters stay thin,** so there's little in them a node test can't reach
+  through the use cases.
+- **In the browser,** there are no tests yet. `tools/chrome.js` drives the
+  installed Chrome over its DevTools protocol, with node's own `WebSocket`,
+  rather than a package; a browser test would use it too.
+- **Each prototype screen matches the library's example of it.** `npm run
+  compare` screenshots both, in light and dark, with the glass turned off,
+  and writes the two beside where they differ to `.compare/`. It needs the
+  viewer running, and the library's docs site from its own checkout, as the
+  examples aren't in its package. A screen is listed in `SCREENS` once its
+  prototype exists. A difference already known, such as a picture the
+  package doesn't have, is taken out of the example by a script that says
+  why, so the rest still shows. Chrome smooths a few edges differently
+  depending on where they fall, so a pixel only counts as different when its
+  colour is well apart, and a pixel next to it is too.
+- **The docs' JSON examples are checked against the schema,** each as what
+  it is: a prototype, a screen, a component of its type, or a `next`. An
+  example that leaves something out with "…" isn't JSON, and isn't checked.
+- **Break a test on purpose, and see it fail,** before trusting it.
+
+## Code
+
+- **Standard library first,** then small code of our own, before a package.
+  Count a package's whole tree, and look at what's in it.
+- **Don't add abstractions speculatively.** Used once, inline it; extract on a
+  real second use. Prefer functions over classes, flat over nested, explicit
+  over clever.
+- **An instruction is not a guard.** A rule like "remember to update both"
+  will be broken without anyone noticing. If two things must agree, a test
+  compares them, or there's only one of them, which is better. A check derived
+  from a declaration, which starts failing when someone adds a case and
+  forgets the other half, keeps working after everyone has forgotten it.
+
+## Security
+
+What a prototype says was typed by a designer, or written by an agent, so it's
+untrusted.
+
+- **Nothing in a prototype is ever code,** and its values are only ever text:
+  never a tag's or an attribute's name. A component's type becomes an element
+  only if it's one the schema allows.
+- **Expect every field to be the wrong shape** until it's been validated.
+  Valid JSON says nothing about shape, so the viewer checks a prototype
+  against the schema before running it.
+- **A strict Content Security Policy,** in the viewer's page itself, so it
+  holds on any host. No inline script, no event-handler attribute and no
+  inline style: a style is set through the CSSOM, which the policy allows.
+  The browser drops a violation silently, so look for errors in the console.
+
+## Known differences from the library's examples
+
+- **The One Login picture.** Settings' example shows the app's own image,
+  which isn't in the library's package, so the comparison takes it out of the
+  example.
+- **What shows behind a sheet.** The viewer draws the whole screen a sheet
+  was presented from, set back behind it. The example draws only its top,
+  which is all that shows. They match within the comparison's tolerance.
+- **Tabs keep their place, but it can't be seen yet.** Each tab has its own
+  history, but the app hides the tab bar on any screen pushed on top of a
+  tab's first, so there's no way to leave a tab partway through.
+- **Universal Credit's reply.** The example names the details chosen ("Use my
+  name and income"); the prototype says "Use my saved info", as the schema
+  can't make a sentence from a list.
+- **A new chat starts empty,** without the example's questions to try, which
+  it offers once it can't answer what's asked. The comparison takes them out
+  of the example.
+
+## Open questions
+
+- Should a prototype's vocabulary be exactly the library's, or a layer over
+  it?
+- Who decides when the library's pinned version moves, and what checks it?
+- Once a prototype matches its hand-written example, should the library's
+  examples be generated from prototypes, so there's one of each, not two?

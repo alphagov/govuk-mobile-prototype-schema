@@ -1,0 +1,5385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prototype-kit.invalid/schema/0/components.schema.json",
+  "title": "Components",
+  "description": "The building blocks a screen is made of: what every component may have, here, and each of the component library's elements, which tools/build.js adds from the library's own definitions. Every component has a `type`, which decides what else it may have, and may have a `when`, which decides whether it is shown.",
+  "$defs": {
+    "component": {
+      "description": "One building block on a screen, from the component library. `type` says which.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "address",
+            "banner",
+            "bulleted-list",
+            "button",
+            "button-stack",
+            "card-header",
+            "chat-answer",
+            "chat-example-questions",
+            "chat-input",
+            "chat-loading",
+            "chat-question",
+            "count",
+            "crown",
+            "full-screen-cover",
+            "grouped-list",
+            "heading",
+            "home-header",
+            "labelled-icon",
+            "link",
+            "link-card",
+            "menu-button",
+            "nav-bar",
+            "number-plate",
+            "screen",
+            "search-box",
+            "search-field",
+            "section",
+            "section-heading",
+            "segmented-control",
+            "sheet",
+            "stack",
+            "status",
+            "strong",
+            "summary-columns",
+            "tab-bar",
+            "text",
+            "text-field",
+            "toggle",
+            "chat-remembered",
+            "chat-saved-details",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "address"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/address"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "banner"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/banner"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "bulleted-list"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/bulleted-list"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "button"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/button"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "button-stack"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/button-stack"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "card-header"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/card-header"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-answer"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-answer"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-example-questions"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-example-questions"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-input"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-input"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-loading"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-loading"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-question"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-question"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "count"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/count"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "crown"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/crown"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "full-screen-cover"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/full-screen-cover"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "grouped-list"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/grouped-list"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "heading"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/heading"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "home-header"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/home-header"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "labelled-icon"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/labelled-icon"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "link"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "link-card"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/link-card"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "menu-button"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/menu-button"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "nav-bar"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/nav-bar"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "number-plate"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/number-plate"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "screen"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/screen"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "search-box"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/search-box"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "search-field"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/search-field"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "section"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "section-heading"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/section-heading"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "segmented-control"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/segmented-control"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "sheet"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/sheet"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "stack"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/stack"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "status"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/status"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "strong"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/strong"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "summary-columns"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/summary-columns"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "tab-bar"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/tab-bar"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "text-field"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text-field"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "toggle"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/toggle"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-remembered"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-remembered"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-saved-details"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-saved-details"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group"
+          }
+        }
+      ]
+    },
+    "address": {
+      "description": "Shows a person's name and postal address, such as who a vehicle is registered to, or who holds a driving licence.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "address"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The person's name, in bold above the address, such as Mrs Jane Bloggs. Leave it off for an address alone.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "banner": {
+      "description": "Tells the user something they should know now, on the screen it's about: an alert on Home, such as an emergency, or a warning, such as that driving without tax can invalidate their insurance. It can have a link to find out more, and can be closed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "banner"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "information: white, or blue in dark mode, with a pale blue border. local-emergency: teal. national-emergency: red. notable-death: black. warning, proposed: yellow, with an icon and smaller type, as the future driving designs' Stay insured.",
+              "enum": [
+                "information",
+                "local-emergency",
+                "national-emergency",
+                "notable-death",
+                "warning"
+              ]
+            },
+            "title": {
+              "description": "Its title, in bold, such as Emergency alerts. The app's banners can be without one.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h2 to h4.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ]
+            },
+            "dismissible": {
+              "description": "Shows a button to close it, which hides it. The app's national emergencies can't be closed.",
+              "type": "boolean"
+            },
+            "link": {
+              "description": "Text for a link below, such as More information.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Where the link goes.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "icon": {
+              "description": "For a warning, the name of a Material Symbol on its left, such as warning.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "information: white, or blue in dark mode, with a pale blue border. local-emergency: teal. national-emergency: red. notable-death: black. warning, proposed: yellow, with an icon and smaller type, as the future driving designs' Stay insured.",
+              "enum": [
+                "information",
+                "local-emergency",
+                "national-emergency",
+                "notable-death",
+                "warning"
+              ]
+            },
+            "title": {
+              "description": "Its title, in bold, such as Emergency alerts. The app's banners can be without one.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h2 to h4.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ]
+            },
+            "dismissible": {
+              "description": "Shows a button to close it, which hides it. The app's national emergencies can't be closed.",
+              "type": "boolean"
+            },
+            "link": {
+              "description": "Text for a link below, such as More information.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Where the link goes.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "icon": {
+              "description": "For a warning, the name of a Material Symbol on its left, such as warning.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "bulleted-list": {
+      "description": "Lists a few short points, each after a bullet, usually finishing a sentence that comes before it, such as what the app stores about the user or what sharing statistics shares.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "bulleted-list"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "spacing": {
+              "description": "regular: the text 16pt after the bullet, and the points 8pt apart. compact: 8pt and 4pt, for a short list closely following its sentence, as on Your app data.",
+              "enum": [
+                "regular",
+                "compact"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-bulleted-list"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "bulleted-list-item": {
+      "description": "One point in the list, as text, which may include a link or a few words in bold.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "bulleted-list-item"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "text": {
+          "description": "What goes between its tags: text, or a list of text and the elements that can go around a few words of it, such as strong.",
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/text"
+                  },
+                  {
+                    "description": "Inline in bulleted-list-item's text.",
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "strong",
+                          "link"
+                        ]
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "strong"
+                            }
+                          }
+                        },
+                        "then": {
+                          "$ref": "#/$defs/strong"
+                        }
+                      },
+                      {
+                        "if": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "link"
+                            }
+                          }
+                        },
+                        "then": {
+                          "$ref": "#/$defs/link"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "button": {
+      "description": "Lets the user take an action, such as continuing a journey, confirming a choice or removing something. It is the app's own button, in five variants: primary, secondary, grouped secondary, compact and destructive, and a sixth, black, for a green screen.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "button"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "variant": {
+              "description": "Which kind of button. black: the main action on a green screen. Anything else draws a primary button.",
+              "enum": [
+                "primary",
+                "secondary",
+                "grouped-secondary",
+                "compact",
+                "destructive",
+                "black"
+              ]
+            },
+            "type": {
+              "description": "submit: pressing it sends the form it's in, with what the user typed or chose, and its own name and value if it has them. button: it does nothing until a page listens for it.",
+              "enum": [
+                "button",
+                "submit"
+              ]
+            },
+            "disabled": {
+              "description": "Greys the button out, and stops it being pressed or focused.",
+              "type": "boolean"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several choices was pressed.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "variant": {
+              "description": "Which kind of button. black: the main action on a green screen. Anything else draws a primary button.",
+              "enum": [
+                "primary",
+                "secondary",
+                "grouped-secondary",
+                "compact",
+                "destructive",
+                "black"
+              ]
+            },
+            "type": {
+              "description": "submit: pressing it sends the form it's in, with what the user typed or chose, and its own name and value if it has them. button: it does nothing until a page listens for it.",
+              "enum": [
+                "button",
+                "submit"
+              ]
+            },
+            "disabled": {
+              "description": "Greys the button out, and stops it being pressed or focused.",
+              "type": "boolean"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several choices was pressed.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "button-stack": {
+      "description": "Holds a screen's main action, and any way out of it, at the bottom of the screen under a divider, where they stay as the content scrolls. Used on screens that ask the user to do something, such as confirm, agree or continue.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "button-stack"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-button-stack"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "card-header": {
+      "description": "Shows at a glance how something on a card stands, when it needs attention: the top of the card in a colour for its state, holding its title, such as Disqualified, Revoked or Expired.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "card-header"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "tone": {
+              "description": "caution: pale yellow, as for an expired licence. warning: yellow, as for a revoked one. danger: red, as for a disqualified driver.",
+              "enum": [
+                "caution",
+                "warning",
+                "danger"
+              ]
+            },
+            "tall": {
+              "description": "Makes it at least 120pt tall, its content at the bottom, as the designs show a state that is the card's whole point, such as Disqualified.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-answer": {
+      "description": "Shows GOV.UK Chat's answer to a question, on a white card the width of the conversation, with the GOV.UK pages it used and a warning to check them. Also GOV.UK Chat's welcome message, at the start of a new chat.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-answer"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "note": {
+              "description": "A note below the message, in small grey text, 24pt below it, as the welcome message says Messages will be saved for 90 days.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "sources-open": {
+              "description": "Draws the list of GOV.UK pages open. The app starts it closed, and the user opens it.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-answer"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-source": {
+      "description": "One GOV.UK page the answer used, holding the page's title, listed under the answer.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-source"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "The page's address on GOV.UK.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "href"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "chat-example-questions": {
+      "description": "Suggests questions to ask GOV.UK Chat, at the start of a new chat, under the welcome message. Pressing one asks it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-example-questions"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-example-questions"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-example-question": {
+      "description": "One example question, holding its text: a link to a page, such as the answer, or a button.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-example-question"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-input": {
+      "description": "Where the user asks GOV.UK Chat a question, pinned below the conversation: a field that grows as they type, a send button once there's a question, and a menu of things to do with the chat, such as clearing it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-input"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "action": {
+              "description": "Where the form goes when the question is sent, such as the page with its answer. Without one, it goes to the page it's on.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "method": {
+              "description": "How the form is sent. get puts the question in the address of the page it goes to.",
+              "enum": [
+                "get",
+                "post"
+              ]
+            },
+            "value": {
+              "description": "A question already typed, to show the field as the user is typing.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "placeholder": {
+              "description": "Shown in the field while it's empty.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "The field's name for screen readers. Without one, it's the placeholder.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-input"
+          },
+          "minItems": 1
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "action": {
+              "description": "Where the form goes when the question is sent, such as the page with its answer. Without one, it goes to the page it's on.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "method": {
+              "description": "How the form is sent. get puts the question in the address of the page it goes to.",
+              "enum": [
+                "get",
+                "post"
+              ]
+            },
+            "value": {
+              "description": "A question already typed, to show the field as the user is typing.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "placeholder": {
+              "description": "Shown in the field while it's empty.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "The field's name for screen readers. Without one, it's the placeholder.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-loading": {
+      "description": "Shows that GOV.UK Chat is busy: Sending... while the user's question is sent, then Generating your answer…, with the app's animation, until the answer comes.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-loading"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "stage": {
+              "description": "sending: Sending..., at the right, while the question is sent. generating: Generating your answer…, after the animation, while the answer is being written.",
+              "enum": [
+                "sending",
+                "generating"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-question": {
+      "description": "Shows a question the user asked GOV.UK Chat, in a dark blue bubble at the right of the conversation.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-question"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "count": {
+      "description": "Shows how many of something there are, big enough to take in at a glance, such as a driver's offences and penalty points.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "count"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "value": {
+              "description": "How many, such as 0 or 12.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "crown": {
+      "description": "Ends the home screen: the crown, which grows and fades in as the user scrolls to the end, so they can tell there is nothing more below it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "crown"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "full-screen-cover": {
+      "description": "Presents a screen over the one the user was on, covering it entirely, for a journey that takes over the app until it's finished or closed, such as adding a driver and vehicles account. Unlike a sheet, nothing of the screen behind shows.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "full-screen-cover"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "present": {
+              "description": "Brings the cover up from the bottom when the page loads, as UIKit presents it. Give it to the first screen of the journey, and not to the screens after it, which are already in the cover.",
+              "type": "boolean"
+            },
+            "label": {
+              "description": "The cover's name for screen readers. Leave it off if its screen has a heading or a navigation bar title.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-full-screen-cover"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "grouped-list": {
+      "description": "A section of rows on a rounded card, as on the Settings screen: rows that go to another screen, open a web page, switch something on or off, or show a value. Each section can have a title above it and a footer below.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "grouped-list"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "The section's title, above the card. Without it, the card stands alone, as on Settings.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h1 to h6, always in Title 3.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ]
+            },
+            "action": {
+              "description": "Text for an action beside the title, such as See all.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes the title's action a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "The title's action's button's value.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "footer": {
+              "description": "A note below the card, in Footnote, such as what a setting does.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "dividers": {
+              "description": "Proposed, from the future driving designs: full draws the dividers between rows right across the card, in a paler blue, for a card whose rows are parts of one thing, such as a vehicle, rather than a list. Without it, they're GovKit's, 16pt in from each side.",
+              "enum": [
+                "full"
+              ]
+            },
+            "background": {
+              "description": "Draws the card in another colour, as GovKit lets the app: subtle, pale blue, for a card on a white screen; accent, a stronger blue, proposed by the future driving designs for Add vehicle. Without it, the card is white, or dark blue in dark mode.",
+              "enum": [
+                "subtle",
+                "accent"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-grouped-list"
+          },
+          "minItems": 1
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "The section's title, above the card. Without it, the card stands alone, as on Settings.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h1 to h6, always in Title 3.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ]
+            },
+            "action": {
+              "description": "Text for an action beside the title, such as See all.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes the title's action a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "The title's action's button's value.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "footer": {
+              "description": "A note below the card, in Footnote, such as what a setting does.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "dividers": {
+              "description": "Proposed, from the future driving designs: full draws the dividers between rows right across the card, in a paler blue, for a card whose rows are parts of one thing, such as a vehicle, rather than a list. Without it, they're GovKit's, 16pt in from each side.",
+              "enum": [
+                "full"
+              ]
+            },
+            "background": {
+              "description": "Draws the card in another colour, as GovKit lets the app: subtle, pale blue, for a card on a white screen; accent, a stronger blue, proposed by the future driving designs for Add vehicle. Without it, the card is white, or dark blue in dark mode.",
+              "enum": [
+                "subtle",
+                "accent"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "grouped-list-row": {
+      "description": "One row of the list. Its title is what's written between its tags; its type decides what it draws on the right, and whether it can be pressed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "grouped-list-row"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "navigation: a chevron, to another screen. link: in the link colour, with an arrow out, to a web page. information: a value on the right, in grey, that can't be pressed. detail: a value on the right in the link colour, such as Off, to change it. toggle: a switch. count: a number on the right. selectable: an icon on the right, if it names one. topic: a navigation row with its icon on the left, in a circle, and its title in bold. action: a single action, with an outlined plus on the right, or the icon it names. content (proposed): anything written between its tags.",
+              "enum": [
+                "navigation",
+                "link",
+                "information",
+                "detail",
+                "toggle",
+                "count",
+                "selectable",
+                "topic",
+                "action",
+                "content"
+              ]
+            },
+            "detail": {
+              "description": "The value on the right of an information, detail or count row, such as Off or 2.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "description": {
+              "description": "A line of grey text below the title of an information or link row.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "icon": {
+              "description": "A Material Symbol: on the right of a selectable or action row, such as check, or a topic's on its left, such as currency_pound.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "image": {
+              "description": "The address of a picture on the left of an information or link row, at its own size.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes the row a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its button's or switch's value, alongside name.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "checked": {
+              "description": "A toggle row's switch is on.",
+              "type": "boolean"
+            },
+            "unread": {
+              "description": "A count row has a red dot, for something unread.",
+              "type": "boolean"
+            },
+            "destructive": {
+              "description": "A detail row's title is red, for something that removes or deletes.",
+              "type": "boolean"
+            },
+            "no-arrow": {
+              "description": "A link row has no arrow, for a link that stays in the app.",
+              "type": "boolean"
+            },
+            "flush": {
+              "description": "A content row has no padding, for content with its own, such as summary columns.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "navigation: a chevron, to another screen. link: in the link colour, with an arrow out, to a web page. information: a value on the right, in grey, that can't be pressed. detail: a value on the right in the link colour, such as Off, to change it. toggle: a switch. count: a number on the right. selectable: an icon on the right, if it names one. topic: a navigation row with its icon on the left, in a circle, and its title in bold. action: a single action, with an outlined plus on the right, or the icon it names. content (proposed): anything written between its tags.",
+              "enum": [
+                "navigation",
+                "link",
+                "information",
+                "detail",
+                "toggle",
+                "count",
+                "selectable",
+                "topic",
+                "action",
+                "content"
+              ]
+            },
+            "detail": {
+              "description": "The value on the right of an information, detail or count row, such as Off or 2.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "description": {
+              "description": "A line of grey text below the title of an information or link row.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "icon": {
+              "description": "A Material Symbol: on the right of a selectable or action row, such as check, or a topic's on its left, such as currency_pound.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "image": {
+              "description": "The address of a picture on the left of an information or link row, at its own size.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes the row a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its button's or switch's value, alongside name.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "checked": {
+              "description": "A toggle row's switch is on.",
+              "type": "boolean"
+            },
+            "unread": {
+              "description": "A count row has a red dot, for something unread.",
+              "type": "boolean"
+            },
+            "destructive": {
+              "description": "A detail row's title is red, for something that removes or deletes.",
+              "type": "boolean"
+            },
+            "no-arrow": {
+              "description": "A link row has no arrow, for a link that stays in the app.",
+              "type": "boolean"
+            },
+            "flush": {
+              "description": "A content row has no padding, for content with its own, such as summary columns.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "heading": {
+      "description": "Titles a screen, or a section of one. Its level says where it sits in the screen's outline, for screen readers; its size, which of the app's text styles it is drawn in.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "heading"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "level": {
+              "description": "Its place in the screen's outline: 1 is the screen's title, 2 a section of it, 3 a part of a section. Drawn as h1 to h6.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ]
+            },
+            "size": {
+              "description": "The text style it is drawn in. Without one, level 1 is Large Title, level 2 is Title 3, and anything smaller is Body, emphasised.",
+              "enum": [
+                "large-title",
+                "title-1",
+                "title-2",
+                "title-3",
+                "body"
+              ]
+            },
+            "align": {
+              "description": "center, as the app's onboarding and information screens set their titles.",
+              "enum": [
+                "start",
+                "center"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "home-header": {
+      "description": "Tops the home screen: the GOV.UK wordmark on blue, and the search field the user starts a search of GOV.UK from. It takes the place of the navigation bar, which the home screen hides.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "home-header"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-home-header"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "labelled-icon": {
+      "description": "Shows a short fact with an icon that says what kind of fact it is, such as a vehicle's year with a calendar, its fuel with a pump, or its colour with a palette.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "labelled-icon"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "The name of a Material Symbol, such as calendar_month, local_gas_station or palette.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "layout": {
+              "description": "stacked: the icon over its label, both centred, as the app shows them side by side. inline: the icon before its label, as the app shows them when they don't fit side by side.",
+              "enum": [
+                "stacked",
+                "inline"
+              ]
+            },
+            "label": {
+              "description": "What screen readers hear in place of the label alone, when the label doesn't say what it's about, such as Year of manufacture: 2021.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "icon"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "link": {
+      "description": "Makes a few words of a line a link, such as a GOV.UK page named in one of GOV.UK Chat's answers.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "link"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Where it goes, such as a GOV.UK page.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "href"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "link-card": {
+      "description": "Makes one destination stand out, on a card of its own that's a link, with its name large and bold, such as the user's council on Home. A description above the name can say what it's for.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "link-card"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Where the card goes, such as the council's website.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "description": {
+              "description": "Shown above the name, in grey, saying what it's for, such as County councils are usually responsible for services like education, social care and transport.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "href"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "menu-button": {
+      "description": "Offers a few more things the user can do with something on a card, such as a vehicle or a driving licence, without crowding the card: a round “…” button that opens a menu of them.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "menu-button"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "The button's name for screen readers, as the app's moreOptionsButtonAccessibilityLabel.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "name": {
+              "description": "The button's name, to tell it apart when it's pressed.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "variant": {
+              "description": "card: a filled circle with its dots cut out, in link blue, as on a vehicle's or a licence's card. chat: three blue dots on a white circle, as beside GOV.UK Chat's field. The chat input draws its own.",
+              "enum": [
+                "card",
+                "chat"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-menu-button"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "menu-button-item": {
+      "description": "One item in the menu, holding its label: a link, with an href, or a button, with a name and value.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "menu-button-item"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "destructive": {
+              "description": "Draws it in red, for one that deletes something, such as Clear chat.",
+              "type": "boolean"
+            },
+            "icon": {
+              "description": "A Material Symbol drawn at its end, such as delete.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "destructive": {
+              "description": "Draws it in red, for one that deletes something, such as Clear chat.",
+              "type": "boolean"
+            },
+            "icon": {
+              "description": "A Material Symbol drawn at its end, such as delete.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "nav-bar": {
+      "description": "Says which screen the user is on, takes them back to the screen they came from, and holds the screen's actions, such as close, done or edit. It sits at the top of every screen that isn't a top-level one, and of some that are.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "nav-bar"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "The screen's title, drawn in the bar as the screen's heading. Leave it off where the content starts with its own heading.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "large-title": {
+              "description": "Draws the title large, below the bar. It scrolls with the content, and the title appears in the bar once it has gone under it.",
+              "type": "boolean"
+            },
+            "back": {
+              "description": "Shows a back button, named back, for the page to listen for.",
+              "type": "boolean"
+            },
+            "back-href": {
+              "description": "Shows a back button that is a link to this page. Use it in place of back in a prototype of several pages.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-nav-bar"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "nav-bar-item": {
+      "description": "One of the screen's actions in the bar: its text, or with an icon, its name for screen readers.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "nav-bar-item"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "A Material Symbol to draw, such as close, check or more_horiz, in place of its text.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "A Material Symbol to draw, such as close, check or more_horiz, in place of its text.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "number-plate": {
+      "description": "Shows a vehicle's registration number as it looks on the vehicle: on a yellow number plate, in the DVLA's own typeface. Small on a vehicle's card, large on its detail screen. A white front plate, blank, stands for any vehicle, such as on a search for one.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "number-plate"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "small, as on a vehicle's card, growing with the text size; large, as on a vehicle's detail screen.",
+              "enum": [
+                "small",
+                "large"
+              ]
+            },
+            "variant": {
+              "description": "rear: yellow, as the app shows a vehicle's registration. front: white, with a thicker stroke, as the app draws the blank ABC plate on its vehicle search.",
+              "enum": [
+                "rear",
+                "front"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "screen": {
+      "description": "Lays out one screen of the app: the navigation bar at the top, the content, which scrolls, and the tab bar or a button stack at the bottom. Write a screen's components inside it in order, top to bottom.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "screen"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "background": {
+              "description": "page: the app's pale blue, for screens in its sections. modal: white, for a screen presented over them, such as a question or a confirmation. green: the app's green, the same in light and dark, with white text and its content set further down, for a screen that takes over the app, in a full-screen cover. chat: GOV.UK Chat's, the same pale blue, with its conversation kept below the status bar and above the chat input, rather than scrolling under them, as the app's chat screen does.",
+              "enum": [
+                "page",
+                "modal",
+                "green",
+                "chat"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "search-box": {
+      "description": "Lets the user type what they're looking for where they are and search for it, on a card of its own with a search button, such as a vehicle's registration to check its tax and MOT. A hint of what to type, such as a blank number plate, can sit inside it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "search-box"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "placeholder": {
+              "description": "What the box shows until the user types, such as Start, as the designs have it, or Search for a vehicle.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "The box's name for screen readers, such as Registration number. Without it, they hear its placeholder.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Text already in the box.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "action": {
+              "description": "Where the search goes, such as the page of results. Without it, the page it's on.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "placeholder": {
+              "description": "What the box shows until the user types, such as Start, as the designs have it, or Search for a vehicle.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "The box's name for screen readers, such as Registration number. Without it, they hear its placeholder.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Text already in the box.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "action": {
+              "description": "Where the search goes, such as the page of results. Without it, the page it's on.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "search-field": {
+      "description": "Lets the user type what they're looking for and search for it, such as searching GOV.UK from the home screen, or filtering a list of countries.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "search-field"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "placeholder": {
+              "description": "What the field says while it's empty, and its name for screen readers unless it has a label.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "Its name for screen readers, if the placeholder doesn't say what it searches, such as Search for a country.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "What is already typed in the field, such as the search the user made to get to a page of results.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "action": {
+              "description": "The page to go to when the user searches, such as a page of results. Without it, the same page, with what they typed added to its address.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "placeholder": {
+              "description": "What the field says while it's empty, and its name for screen readers unless it has a label.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "Its name for screen readers, if the placeholder doesn't say what it searches, such as Search for a country.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "What is already typed in the field, such as the search the user made to get to a page of results.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "action": {
+              "description": "The page to go to when the user searches, such as a page of results. Without it, the same page, with what they typed added to its address.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "section": {
+      "description": "Groups part of a screen under a title, with a line saying what it's for if it needs one, and spaces it from what's above, so a long screen reads as a few clear parts: such as Check vehicle details, Status or Registered to.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "section"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "Its title, such as Check vehicle details.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "description": {
+              "description": "A line under the title saying what it's for, such as Tax and MOT information for any vehicle.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h2 to h4.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "title"
+          ]
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "section-heading": {
+      "description": "Heads a section of a screen, such as a widget on the home screen, with an action for the whole section beside it if it has one, such as Edit or See all.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "section-heading"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "level": {
+              "description": "Its place in the screen's outline. Drawn as h1 to h6, always in Title 3.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ]
+            },
+            "action": {
+              "description": "The action's text, such as Edit or See all. Without it, there is no action.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes the action a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "The action's button's value.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "level": {
+              "description": "Its place in the screen's outline. Drawn as h1 to h6, always in Title 3.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ]
+            },
+            "action": {
+              "description": "The action's text, such as Edit or See all. Without it, there is no action.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes the action a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "The action's button's value.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "segmented-control": {
+      "description": "Switches between two or three views of the same thing, side by side, such as a driving account's Vehicles and Licence, or Your topics and All topics.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "segmented-control"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "Its name for screen readers, such as Driving, as the app's picker's label.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-segmented-control"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "segmented-control-item": {
+      "description": "One segment, holding its label: a link to another page, or a button.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "segmented-control-item"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "selected": {
+              "description": "The segment that's showing.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "selected": {
+              "description": "The segment that's showing.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "sheet": {
+      "description": "Presents a screen over the one the user was on, for a task they finish or cancel before going back, such as signing out, finding their local council or choosing a country. The screen it was presented from is set back behind it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "sheet"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "present": {
+              "description": "Brings the sheet up from the bottom when the page loads, or when it's added to the page, as UIKit presents it. Give it to the first screen of a modal journey, and not to the screens after it, which are already in the sheet.",
+              "type": "boolean"
+            },
+            "label": {
+              "description": "The sheet's name for screen readers, such as Sign out. Leave it off if its screen has a heading or a navigation bar title.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-sheet"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "stack": {
+      "description": "Lays out a few components in a row or a column, lined up and spaced as a screen needs, where no other component already does: such as a vehicle's number plate and menu button side by side on the right of its card, as the future driving designs show them.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "stack"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "direction": {
+              "description": "vertical, a column, as a VStack; horizontal, a row, as an HStack.",
+              "enum": [
+                "vertical",
+                "horizontal"
+              ]
+            },
+            "align": {
+              "description": "How its items line up across it: in a row, top, middle or bottom; in a column, left, centre or right.",
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "distribute": {
+              "description": "Where its items go along it: at its start, at its end, or the first at the start and the last at the end, as with a Spacer between them.",
+              "enum": [
+                "start",
+                "end",
+                "between"
+              ]
+            },
+            "gap": {
+              "description": "The space between its items, from the spacing scale: 0, 4, 8, 16 or 24pt.",
+              "enum": [
+                "none",
+                "extra-small",
+                "small",
+                "medium",
+                "large"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "Shows the state of something with a deadline or a validity, such as a vehicle's tax or MOT, or a driving licence: an icon for its state, then what it is and how it stands, such as Valid, 23 days, or Expired.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "status"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "state": {
+              "description": "valid: a green dot. due: a purple ring, filled as far as progress, for something coming up. expired: a circled exclamation mark. none: no icon, for something that doesn't apply, such as an MOT that isn't required.",
+              "enum": [
+                "valid",
+                "due",
+                "expired",
+                "none"
+              ]
+            },
+            "progress": {
+              "description": "For a due status, how full its ring is, from 0 to 1, such as 0.75. Make it the share of the time left, so it empties as the deadline nears.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "What it is, in Body Semibold, such as Tax, MOT due or Tax expiring.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "detail": {
+              "description": "Anything to say after the label on the same line, not in bold, such as a date: 12 May 2026.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "caption": {
+              "description": "The line below, in Subheadline, grey, such as Valid, 23 days, Expired or Not required.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "strong": {
+      "description": "Makes a few words of a line bold, where they say what the rest of it is, such as Expired before a date, or 1 year 28 days before remaining.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "strong"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "summary-columns": {
+      "description": "Lays out a few short facts side by side, in equal columns with a divider between them, so they can be taken in at a glance: a vehicle's year, fuel and colour, a driver's offences and points, or a vehicle's tax and MOT.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "summary-columns"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-summary-columns"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "summary-column": {
+      "description": "One column, holding one component, such as a labelled icon, a count or a status.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "summary-column"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "tab-bar": {
+      "description": "Moves between the app's top-level sections: Home, Chat and Settings. It floats at the bottom of every screen in those sections, and shows which one the user is in.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tab-bar"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-tab-bar"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "tab-bar-item": {
+      "description": "One tab, holding its label.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tab-bar-item"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "A Material Symbol, such as home, chat_bubble or settings.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "selected": {
+              "description": "The tab of the section the screen is in.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "icon"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "A Material Symbol, such as home, chat_bubble or settings.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "href": {
+              "description": "Makes it a link to this page.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Set on the button, alongside name, to say which of several it was.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "selected": {
+              "description": "The tab of the section the screen is in.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "description": "A paragraph of the app's text: Body, as most of it is, or a smaller style for details such as dates, captions and supporting information.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "The text style it is drawn in. title-1 is Title 1, regular, larger than Body, as the app sets the text on its green screens.",
+              "enum": [
+                "title-1",
+                "body",
+                "callout",
+                "subheadline",
+                "footnote",
+                "caption-1",
+                "caption-2"
+              ]
+            },
+            "emphasis": {
+              "description": "Draws it semibold, as GovKit's bodySemibold and the like.",
+              "type": "boolean"
+            },
+            "colour": {
+              "description": "secondary: grey, text.secondary, for supporting text such as a date or a hint.",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "align": {
+              "description": "center, under a centred heading, as on the app's onboarding and information screens.",
+              "enum": [
+                "start",
+                "center"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags: text, or a list of text and the elements that can go around a few words of it, such as strong.",
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/text"
+                  },
+                  {
+                    "description": "Inline in text's text.",
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "strong",
+                          "link"
+                        ]
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "strong"
+                            }
+                          }
+                        },
+                        "then": {
+                          "$ref": "#/$defs/strong"
+                        }
+                      },
+                      {
+                        "if": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "link"
+                            }
+                          }
+                        },
+                        "then": {
+                          "$ref": "#/$defs/link"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "text-field": {
+      "description": "Asks the user to type a short answer, such as their postcode, under a heading asking the question, with a hint of what to type and, if what they typed won't do, an error saying what to do.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "text-field"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "The field's name for screen readers, such as Postcode. It isn't shown: the heading above asks the question.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "hint": {
+              "description": "Shown above the field, in grey, saying what to type, such as For example SW1A 2AA.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "error": {
+              "description": "Shown above the field, in red, when what the user typed won't do, saying what to do, such as Enter your postcode.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "type": {
+              "description": "What's typed, so the phone shows the keyboard for it. postcode types in capitals, with the browser offering the user's own.",
+              "enum": [
+                "text",
+                "email",
+                "tel",
+                "url",
+                "password",
+                "postcode"
+              ]
+            },
+            "value": {
+              "description": "Text already in the field.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "placeholder": {
+              "description": "What the field shows until the user types. The app's postcode field has none: put what to type in the hint, which stays.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "autocomplete": {
+              "description": "What the browser may fill in for the user, such as email or postal-code.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "The field's name for screen readers, such as Postcode. It isn't shown: the heading above asks the question.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "hint": {
+              "description": "Shown above the field, in grey, saying what to type, such as For example SW1A 2AA.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "error": {
+              "description": "Shown above the field, in red, when what the user typed won't do, saying what to do, such as Enter your postcode.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "type": {
+              "description": "What's typed, so the phone shows the keyboard for it. postcode types in capitals, with the browser offering the user's own.",
+              "enum": [
+                "text",
+                "email",
+                "tel",
+                "url",
+                "password",
+                "postcode"
+              ]
+            },
+            "value": {
+              "description": "Text already in the field.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "placeholder": {
+              "description": "What the field shows until the user types. The app's postcode field has none: put what to type in the hint, which stays.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "autocomplete": {
+              "description": "What the browser may fill in for the user, such as email or postal-code.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "toggle": {
+      "description": "Switches something on or off straight away, such as sharing app usage statistics.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "toggle"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "checked": {
+              "description": "Whether it is on.",
+              "type": "boolean"
+            },
+            "label": {
+              "description": "Its name for screen readers, such as Share app usage statistics. Leave it off inside a <label> that names it already.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its value, sent with a form when it is on.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "checked": {
+              "description": "Whether it is on.",
+              "type": "boolean"
+            },
+            "label": {
+              "description": "Its name for screen readers, such as Share app usage statistics. Leave it off inside a <label> that names it already.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its value, sent with a form when it is on.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-remembered": {
+      "description": "Tells the user, in GOV.UK Chat's conversation, that the app has picked something up from the chat and will remember it, with what it picked up and a link to all it has.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-remembered"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "Where its link to all the info picked up from chats goes.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chat-saved-details": {
+      "description": "Shows GOV.UK Chat's user the details the app has saved, on a card in the conversation, for them to choose which Chat may use, with a button to carry on with those they chose.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-saved-details"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "action": {
+              "description": "Its button's text, such as Continue.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its button's value, alongside name.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "sent": {
+              "description": "It's been sent: its choices stay as they were, and its button goes.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ]
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-saved-details"
+          },
+          "minItems": 1
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "action": {
+              "description": "Its button's text, such as Continue.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its button's value, alongside name.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "sent": {
+              "description": "It's been sent: its choices stay as they were, and its button goes.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "chat-saved-detail": {
+      "description": "One saved detail: what it is, its value, where the app got it, behind an info button, and a checkbox, drawn as a button, to use it or not.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "chat-saved-detail"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "What the detail is, such as Date of birth.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "source": {
+              "description": "Where the app got it, such as From your GOV.UK One Login.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its checkbox's value, alongside name.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "checked": {
+              "description": "It's chosen, to be used.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "What the detail is, such as Date of birth.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "source": {
+              "description": "Where the app got it, such as From your GOV.UK One Login.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "value": {
+              "description": "Its checkbox's value, alongside name.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "checked": {
+              "description": "It's chosen, to be used.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "inside-bulleted-list": {
+      "description": "One of what may go inside bulleted-list, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "bulleted-list-item",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "bulleted-list-item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/bulleted-list-item"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-bulleted-list"
+          }
+        }
+      ]
+    },
+    "group-inside-bulleted-list": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside bulleted-list, it holds only what bulleted-list may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-bulleted-list"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-button-stack": {
+      "description": "One of what may go inside button-stack, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "button",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "button"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/button"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-button-stack"
+          }
+        }
+      ]
+    },
+    "group-inside-button-stack": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside button-stack, it holds only what button-stack may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-button-stack"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-chat-answer": {
+      "description": "One of what may go inside chat-answer, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "heading",
+            "bulleted-list",
+            "chat-source",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "heading"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/heading"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "bulleted-list"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/bulleted-list"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-source"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-source"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-chat-answer"
+          }
+        }
+      ]
+    },
+    "group-inside-chat-answer": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside chat-answer, it holds only what chat-answer may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-answer"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-chat-example-questions": {
+      "description": "One of what may go inside chat-example-questions, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "chat-example-question",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-example-question"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-example-question"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-chat-example-questions"
+          }
+        }
+      ]
+    },
+    "group-inside-chat-example-questions": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside chat-example-questions, it holds only what chat-example-questions may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-example-questions"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-chat-input": {
+      "description": "One of what may go inside chat-input, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "menu-button-item",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "menu-button-item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/menu-button-item"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-chat-input"
+          }
+        }
+      ]
+    },
+    "group-inside-chat-input": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside chat-input, it holds only what chat-input may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-input"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-full-screen-cover": {
+      "description": "One of what may go inside full-screen-cover, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "screen",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "screen"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/screen"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-full-screen-cover"
+          }
+        }
+      ]
+    },
+    "group-inside-full-screen-cover": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside full-screen-cover, it holds only what full-screen-cover may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-full-screen-cover"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-grouped-list": {
+      "description": "One of what may go inside grouped-list, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "grouped-list-row",
+            "segmented-control",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "grouped-list-row"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/grouped-list-row"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "segmented-control"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/segmented-control"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-grouped-list"
+          }
+        }
+      ]
+    },
+    "group-inside-grouped-list": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside grouped-list, it holds only what grouped-list may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-grouped-list"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-home-header": {
+      "description": "One of what may go inside home-header, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "search-field",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "search-field"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/search-field"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-home-header"
+          }
+        }
+      ]
+    },
+    "group-inside-home-header": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside home-header, it holds only what home-header may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-home-header"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-menu-button": {
+      "description": "One of what may go inside menu-button, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "menu-button-item",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "menu-button-item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/menu-button-item"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-menu-button"
+          }
+        }
+      ]
+    },
+    "group-inside-menu-button": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside menu-button, it holds only what menu-button may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-menu-button"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-nav-bar": {
+      "description": "One of what may go inside nav-bar, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "nav-bar-item",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "nav-bar-item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/nav-bar-item"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-nav-bar"
+          }
+        }
+      ]
+    },
+    "group-inside-nav-bar": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside nav-bar, it holds only what nav-bar may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-nav-bar"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-segmented-control": {
+      "description": "One of what may go inside segmented-control, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "segmented-control-item",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "segmented-control-item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/segmented-control-item"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-segmented-control"
+          }
+        }
+      ]
+    },
+    "group-inside-segmented-control": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside segmented-control, it holds only what segmented-control may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-segmented-control"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-sheet": {
+      "description": "One of what may go inside sheet, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "screen",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "screen"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/screen"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-sheet"
+          }
+        }
+      ]
+    },
+    "group-inside-sheet": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside sheet, it holds only what sheet may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-sheet"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-summary-columns": {
+      "description": "One of what may go inside summary-columns, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "summary-column",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "summary-column"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/summary-column"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-summary-columns"
+          }
+        }
+      ]
+    },
+    "group-inside-summary-columns": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside summary-columns, it holds only what summary-columns may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-summary-columns"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-tab-bar": {
+      "description": "One of what may go inside tab-bar, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "tab-bar-item",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "tab-bar-item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/tab-bar-item"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-tab-bar"
+          }
+        }
+      ]
+    },
+    "group-inside-tab-bar": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside tab-bar, it holds only what tab-bar may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-tab-bar"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-chat-saved-details": {
+      "description": "One of what may go inside chat-saved-details, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "chat-saved-detail",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chat-saved-detail"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chat-saved-detail"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-chat-saved-details"
+          }
+        }
+      ]
+    },
+    "group-inside-chat-saved-details": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside chat-saved-details, it holds only what chat-saved-details may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-chat-saved-details"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "when": {
+      "description": "Show this component only while the condition holds. Without it, the component is always shown.",
+      "$ref": "common.schema.json#/$defs/condition"
+    },
+    "note": {
+      "$ref": "common.schema.json#/$defs/note"
+    },
+    "group": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "action": {
+      "description": "What pressing a button does. `submit` checks the screen's inputs and, if they are valid, follows the screen's `next`. `exit` leaves the prototype. `dismiss` closes the sheet the screen is in, however far into it, as Done at the end of a task does. `back` goes back a screen, as the navigation bar's back button does, and from a sheet's first screen closes the sheet, as its close button or Cancel does. An object with `go` goes straight to another screen without checking anything. An object with `set` keeps the values it gives, by name, and stays on the screen. An object with `tab` shows the tab that starts on that screen, where it was left, as the tab bar does; choosing the tab on show goes back to its first screen.",
+      "oneOf": [
+        {
+          "const": "submit"
+        },
+        {
+          "const": "exit"
+        },
+        {
+          "const": "back"
+        },
+        {
+          "const": "dismiss"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "go": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "history": {
+              "$ref": "#/$defs/history"
+            }
+          },
+          "required": [
+            "go"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "set": {
+              "description": "Values to keep, by name, staying on the screen, such as that something has been removed.",
+              "type": "object",
+              "propertyNames": {
+                "$ref": "common.schema.json#/$defs/identifier"
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "set"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tab": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            }
+          },
+          "required": [
+            "tab"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "history": {
+      "description": "How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet, as signing out does.",
+      "enum": [
+        "push",
+        "present",
+        "replace",
+        "reset"
+      ],
+      "default": "push"
+    },
+    "validation": {
+      "description": "Checks made when the screen is submitted, in order. The first that fails shows its message and the person stays on the screen.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/validation-rule"
+      },
+      "minItems": 1
+    },
+    "validation-rule": {
+      "description": "One check. These match the checks the GOV.UK app makes on its own inputs.",
+      "type": "object",
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "rule": {
+          "enum": [
+            "required",
+            "pattern",
+            "min-length",
+            "max-length"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "const": "required"
+              }
+            }
+          },
+          "then": {
+            "description": "Something must be given. Without a `message` the screen does nothing, which is how the app behaves when no council is chosen.",
+            "properties": {
+              "rule": true,
+              "message": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "const": "pattern"
+              }
+            }
+          },
+          "then": {
+            "description": "What is given must match a regular expression, in JavaScript's dialect.",
+            "properties": {
+              "rule": true,
+              "value": {
+                "type": "string",
+                "format": "regex",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "message": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "value",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "min-length",
+                  "max-length"
+                ]
+              }
+            }
+          },
+          "then": {
+            "description": "What is given must have at least, or at most, this many characters.",
+            "properties": {
+              "rule": true,
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "message": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "value",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

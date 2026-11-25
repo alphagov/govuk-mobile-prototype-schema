@@ -1,0 +1,11 @@
+<!-- Proposed: the details the app has saved, on a card, for the user to
+     choose which to use, and a button to carry on with those they chose. Its
+     button has the card's name and value, so a page can tell it was
+     pressed. Copied from the library's Chat example
+     (examples/chat/proposals/saved-details.html). -->
+<template>
+  <form class="govuk-app-chat-saved-details" data-attr="inert: sent">
+    <div class="govuk-app-chat-saved-details__rows" data-slot="content"></div>
+    <button class="govuk-app-chat-saved-details__submit" type="submit" data-attr="name: name, value: value" data-text="action"></button>
+  </form>
+</template>

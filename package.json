@@ -1,0 +1,30 @@
+{
+  "name": "govuk-mobile-prototype-schema",
+  "private": true,
+  "type": "module",
+  "description": "Prototype journeys through the GOV.UK app by writing them as JSON, drawn by the GOV.UK app prototype components.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alphagov/govuk-mobile-prototype-schema.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=60000 \"tests/**/*.test.js\"",
+    "start": "node tools/serve.js",
+    "build": "node tools/build.js",
+    "compare": "node tools/compare.js",
+    "docs": "eleventy --config=docs/eleventy.config.js --serve --port=8001",
+    "docs:build": "eleventy --config=docs/eleventy.config.js",
+    "deploy": "node tools/deploy.js"
+  },
+  "dependencies": {
+    "govuk-mobile-prototype-components": "github:alphagov/govuk-mobile-prototype-components#v0.4.0"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@x-govuk/govuk-eleventy-plugin": "^9.0.2"
+  }
+}

@@ -1,0 +1,37 @@
+---
+layout: sub-navigation
+title: Reference
+description: Every part of the schema a prototype is written to, from the schema itself.
+sectionKey: Reference
+order: 4
+---
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+<p class="govuk-body">The schema is in <code>schema/0/</code>. What each component may have is generated from the component library’s own definitions: see <a class="govuk-link" href="/guide/screens/#components">components</a> for how to write one, and the <a class="govuk-link" href="https://alphagov.github.io/govuk-mobile-prototype-components/components/">component library</a> for what each takes.</p>
+
+{% for document in reference %}
+<h2 class="govuk-heading-l">{{ document.title }}</h2>
+<p class="govuk-body-s"><code>{{ document.file }}</code></p>
+<p class="govuk-body">{{ document.description }}</p>
+
+{% for definition in document.definitions %}
+<h3 class="govuk-heading-m" id="{{ definition.name }}">{{ definition.name }}</h3>
+{% if definition.description %}<p class="govuk-body">{{ definition.description }}</p>{% endif %}
+{% if definition.summary %}<p class="govuk-body">Takes {{ definition.summary | safe }}.</p>{% endif %}
+{% if definition.properties.length %}
+{% set rows = [] %}
+{% for property in definition.properties %}
+  {% set rows = (rows.push([
+    { html: "<code>" + property.name + "</code>" + (" <strong>(needed)</strong>" if property.required else "") },
+    { html: property.summary },
+    { text: property.description or "" }
+  ]), rows) %}
+{% endfor %}
+{{ govukTable({
+  head: [{ text: "Property" }, { text: "Takes" }, { text: "What it’s for" }],
+  rows: rows,
+  classes: "govuk-table--small-text-until-tablet"
+}) }}
+{% endif %}
+{% endfor %}
+{% endfor %}
