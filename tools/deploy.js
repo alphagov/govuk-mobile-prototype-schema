@@ -8,8 +8,8 @@
 //
 //   npm run deploy
 //
-// Pages serves it privately, to people with access to the repository, at the
-// root of an address of its own, so it's built for the root.
+// Pages serves it at https://alphagov.github.io/govuk-mobile-prototype-schema/,
+// so it's built with that path as its prefix.
 
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const BRANCH = 'gh-pages'
+const PREFIX = '/govuk-mobile-prototype-schema/'
 
 const git = (args, options = {}) => (execFileSync('git', args, { encoding: 'utf8', ...options }) ?? '').trim()
 
@@ -29,7 +30,7 @@ const commit = git(['rev-parse', '--short', 'HEAD'])
 
 // A clean build, so nothing left over from an earlier one is published.
 rmSync('_site', { recursive: true, force: true })
-execFileSync('npx', ['eleventy', '--config=docs/eleventy.config.js'], { stdio: 'inherit' })
+execFileSync('npx', ['eleventy', '--config=docs/eleventy.config.js', `--pathprefix=${PREFIX}`], { stdio: 'inherit' })
 const site = resolve('_site')
 
 // The branch, checked out apart from this one: as it was, or new.

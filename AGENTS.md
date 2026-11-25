@@ -35,11 +35,11 @@ hand-written example.
   feature and more than one journey needs it. It stays declarative, with no
   functions, recursion or arithmetic, so a prototype always finishes, is
   checked by the schema, and is safe to open.
-- **Hosted prototypes are private.** A page that looks like GOV.UK, with
-  fields to fill in, on an address that isn't gov.uk, is what phishing looks
-  like: Google Safe Browsing flagged an earlier public copy of this site as
-  deceptive within hours. It's served by private GitHub Pages, to people with
-  access to this repository.
+- **Hosted only under alphagov.** A page that looks like GOV.UK, with fields
+  to fill in, on an address that isn't gov.uk, is what phishing looks like:
+  Google Safe Browsing flagged an earlier copy of this site, on a domain of
+  its own, as deceptive within hours. It's served from alphagov's GitHub
+  Pages, as the component library's site is.
 - **Vanilla client-side JavaScript.** ES modules the browser loads as they are:
   no framework, no bundler, no build step for the viewer.
 
@@ -80,9 +80,9 @@ npm run deploy # the docs site, with the viewer, to GitHub Pages; see below
 ## Deploying
 
 `npm run deploy` builds the docs site, which has the viewer in it, and
-commits it to the `gh-pages` branch, which GitHub Pages serves as it is,
-privately, to people with access to this repository, at
-<https://turbo-adventure-1g15rnz.pages.github.io/>. It's built
+commits it to the `gh-pages` branch, which GitHub Pages serves as it is, at
+<https://alphagov.github.io/govuk-mobile-prototype-schema/>, built with that
+path as its prefix. It's built
 on your machine, not by GitHub Actions, as installing the component library
 needs your own access to its private repository. Run it from a clean checkout
 of `main`: it refuses to deploy uncommitted changes, so what's live is always a
