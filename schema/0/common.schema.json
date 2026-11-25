@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prototype-kit.invalid/schema/0/common.schema.json",
+  "title": "Common definitions",
+  "description": "Small pieces shared by every other schema: how things are named, how one value points at another, and how text may include values.",
+  "$defs": {
+    "identifier": {
+      "description": "A name for a screen, an input, a persona or a dataset. Lower case letters, digits and hyphens, starting with a letter: `choose-council`.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "path": {
+      "description": "Points at a value by name, with a dot to step inside it: `council.parent.name`. A path names a value; it never computes one. There is no arithmetic, no function call and no default.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"
+    },
+    "text": {
+      "description": "Words shown to the person using the prototype. May include a value by writing its path in double braces: `Your local council is {{ council.name }}`. Only a path may go inside the braces — never an expression — which is what keeps text from becoming code.",
+      "type": "string",
+      "pattern": "^(?:[^{]|\\{(?!\\{)|\\{\\{ *[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)* *\\}\\})*$"
+    },
+    "note": {
+      "description": "A note for the people looking at the prototype, not for its user: why something is as it is, what research found, or what to try, such as a postcode. The viewer shows notes beside the phone when they're switched on, each marked on what it's about. Like text, it may include a value in double braces.",
+      "$ref": "#/$defs/text"
+    },
+    "contains": {
+      "description": "Whether the text at `text` has any of `words` in it: `{ \"text\": \"asked\", \"words\": [\"caring\", \"carer\"] }`. A word is found at the start of a word in the text, whatever its case and the punctuation around it, so `passport` is found in `Passports?`. Several words, such as `council tax`, are found as those words, in that order. `words` is a list, or a path to one, or to one word, such as each item's `item.keywords`.",
+      "type": "object",
+      "properties": {
+        "text": { "$ref": "#/$defs/path" },
+        "words": {
+          "oneOf": [
+            { "type": "array", "items": { "type": "string", "pattern": "[A-Za-z0-9]", "maxLength": 100 }, "minItems": 1 },
+            { "$ref": "#/$defs/path" }
+          ]
+        }
+      },
+      "required": ["text", "words"],
+      "additionalProperties": false
+    },
+    "condition": {
+      "description": "Whether something is so. `present` holds when the path leads to a value, and an empty list is no value; `missing` holds when it does not; `is`, such as `{ \"topics\": \"all\" }`, holds when the value at the path is exactly that, text or true or false; `contains` holds when some text has any of some words in it; `all`, `any` and `one` hold when all, any, or exactly one of the conditions they list do; `not` holds when its condition does not. Exactly one of these.",
+      "type": "object",
+      "properties": {
+        "present": { "$ref": "#/$defs/path" },
+        "missing": { "$ref": "#/$defs/path" },
+        "all": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "minItems": 1 },
+        "any": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "minItems": 1 },
+        "one": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "minItems": 1 },
+        "not": { "$ref": "#/$defs/condition" },
+        "contains": { "$ref": "#/$defs/contains" },
+        "is": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/path" },
+          "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "boolean" }] },
+          "minProperties": 1,
+          "maxProperties": 1
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false
+    }
+  }
+}

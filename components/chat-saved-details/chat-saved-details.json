@@ -1,0 +1,99 @@
+{
+  "$schema": "../../node_modules/govuk-mobile-prototype-components/src/schemas/component.schema.json",
+  "name": "Chat saved details",
+  "element": "govuk-app-chat-saved-details",
+  "purpose": "Shows GOV.UK Chat's user the details the app has saved, on a card in the conversation, for them to choose which Chat may use, with a button to carry on with those they chose.",
+  "proposed": {
+    "design": "A researcher's mockup, as the component library's Chat example draws it (examples/chat/proposals/saved-details.html)."
+  },
+  "origin": {
+    "kind": "govuk",
+    "notes": "Proposed, so not in the app. On a card like a Chat answer's, with its 18pt corners, a row for each detail."
+  },
+  "inputs": {
+    "attributes": {
+      "action": {
+        "type": "string",
+        "required": true,
+        "description": "Its button's text, such as Continue."
+      },
+      "name": {
+        "type": "string",
+        "description": "Its button's name, so a page can tell it was pressed."
+      },
+      "value": {
+        "type": "string",
+        "description": "Its button's value, alongside name."
+      },
+      "sent": {
+        "type": "boolean",
+        "default": false,
+        "description": "It's been sent: its choices stay as they were, and its button goes."
+      }
+    },
+    "content": "A <govuk-app-chat-saved-detail> for each detail.",
+    "contains": {
+      "elements": [
+        "govuk-app-chat-saved-detail"
+      ]
+    },
+    "parts": {
+      "govuk-app-chat-saved-detail": {
+        "description": "One saved detail: what it is, its value, where the app got it, behind an info button, and a checkbox, drawn as a button, to use it or not.",
+        "attributes": {
+          "label": {
+            "type": "string",
+            "required": true,
+            "description": "What the detail is, such as Date of birth."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the app got it, such as From your GOV.UK One Login."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its checkbox's name, which whether it's chosen is kept under."
+          },
+          "value": {
+            "type": "string",
+            "description": "Its checkbox's value, alongside name."
+          },
+          "checked": {
+            "type": "boolean",
+            "default": false,
+            "description": "It's chosen, to be used."
+          }
+        },
+        "contains": {
+          "text": true
+        }
+      }
+    }
+  },
+  "outputs": {
+    "events": [
+      {
+        "name": "change",
+        "description": "From each detail's checkbox."
+      },
+      {
+        "name": "click",
+        "description": "From its button."
+      }
+    ]
+  },
+  "rules": [
+    "Put it in GOV.UK Chat's conversation, after Chat's answer asking whether it may use the details."
+  ],
+  "sources": {
+    "figma": [],
+    "ios": [],
+    "android": []
+  },
+  "examples": [
+    {
+      "name": "Two details",
+      "html": "<govuk-app-chat-saved-details action=\"Continue\"><govuk-app-chat-saved-detail label=\"Name\" name=\"use-name\" source=\"From your GOV.UK One Login\">Priya Shah</govuk-app-chat-saved-detail><govuk-app-chat-saved-detail label=\"Monthly rent\" name=\"use-rent\" source=\"You told Chat on 2 October 2026\">£730</govuk-app-chat-saved-detail></govuk-app-chat-saved-details>"
+    }
+  ]
+}

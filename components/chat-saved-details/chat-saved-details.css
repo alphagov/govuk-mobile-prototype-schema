@@ -1,0 +1,158 @@
+/* Proposed for GOV.UK Chat, from a researcher's mockups, to test with users.
+   They aren't in the app, so they aren't in the component library: copied
+   from the library's Chat example (examples/chat/proposals/chat.css), drawn
+   the same way as its components so either could join it later. */
+
+/* Icons are Material Symbols Rounded in place of SF Symbols, which may only
+   be used on Apple's platforms. */
+.govuk-app-chat-saved-detail__icon,
+.govuk-app-chat-saved-detail__tick {
+  font-family: "Material Symbols Rounded";
+  font-size: 20px;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  white-space: nowrap;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Saved details, on a card like an answer's, a row each, with a divider
+   between, 16pt in from both sides, as the answer's sources have. */
+.govuk-app-chat-saved-details {
+  overflow: hidden;
+  border-radius: 18px; /* as an answer's */
+  background: var(--app-surface-chat-answer);
+}
+
+.govuk-app-chat-saved-details__rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.govuk-app-chat-saved-details__submit {
+  width: 100%;
+  min-height: var(--app-size-touch-target);
+  padding: var(--app-space-small) var(--app-space-medium);
+  border: 0;
+  border-top: 1px solid var(--app-border-chat-divider);
+  color: var(--app-text-button-secondary);
+  font-weight: var(--app-font-emphasis-weight);
+  cursor: pointer;
+}
+
+/* Once it's been sent, its choices stay as they were, and the button goes. */
+.govuk-app-chat-saved-details[inert] .govuk-app-chat-saved-details__submit {
+  display: none;
+}
+
+.govuk-app-chat-saved-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-small);
+  margin: 0 var(--app-space-medium);
+  padding: var(--app-space-small) 0;
+}
+
+.govuk-app-chat-saved-detail + .govuk-app-chat-saved-detail {
+  border-top: 1px solid var(--app-border-chat-divider);
+}
+
+.govuk-app-chat-saved-detail__line {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-extra-small);
+}
+
+.govuk-app-chat-saved-detail__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--app-space-extra-small);
+  min-width: 0;
+}
+
+.govuk-app-chat-saved-detail__label,
+.govuk-app-chat-saved-detail__source {
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-footnote-size);
+  --leading: var(--app-font-footnote-leading);
+}
+
+.govuk-app-chat-saved-detail__value {
+  font-size: var(--app-font-subheadline-emphasis-size);
+  font-weight: var(--app-font-subheadline-emphasis-weight);
+  --leading: var(--app-font-subheadline-emphasis-leading);
+}
+
+.govuk-app-chat-saved-detail__about {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--app-size-touch-target);
+  height: var(--app-size-touch-target);
+  border: 0;
+  border-radius: var(--app-radius-capsule);
+  color: var(--app-icon-tertiary);
+  cursor: pointer;
+}
+
+.govuk-app-chat-saved-detail__about[aria-expanded="true"] .govuk-app-chat-saved-detail__icon {
+  font-variation-settings: "FILL" 1;
+}
+
+/* The checkbox, drawn as a compact button: Use, until it's chosen, then
+   Using, in the primary button's colours. The checkbox itself covers it,
+   unseen, so it's what is tapped and what a screen reader finds. */
+.govuk-app-chat-saved-detail__use {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-height: var(--app-size-touch-target);
+  cursor: pointer;
+}
+
+.govuk-app-chat-saved-detail__checkbox {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.govuk-app-chat-saved-detail__off,
+.govuk-app-chat-saved-detail__on {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-extra-small);
+  padding: var(--app-space-extra-small) var(--app-space-medium);
+  border: 1px solid var(--app-border-button-compact);
+  border-radius: var(--app-radius-capsule);
+  background: var(--app-surface-button-compact);
+  color: var(--app-text-button-compact);
+  font-size: var(--app-font-subheadline-emphasis-size);
+  font-weight: var(--app-font-subheadline-emphasis-weight);
+  line-height: var(--app-font-subheadline-emphasis-leading);
+}
+
+.govuk-app-chat-saved-detail__on {
+  display: none;
+  padding-left: var(--app-space-small);
+  border-color: var(--app-surface-button-primary);
+  background: var(--app-surface-button-primary);
+  color: var(--app-text-button-primary);
+}
+
+.govuk-app-chat-saved-detail__use:has(:checked) .govuk-app-chat-saved-detail__off {
+  display: none;
+}
+
+.govuk-app-chat-saved-detail__use:has(:checked) .govuk-app-chat-saved-detail__on {
+  display: flex;
+}
+
+.govuk-app-chat-saved-detail__use:has(:focus-visible) {
+  border-radius: var(--app-radius-capsule);
+  outline: var(--app-focus-width) solid var(--app-focus);
+}

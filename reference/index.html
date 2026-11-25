@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template">
+  <head>
+    <meta charset="utf-8">
+    <title>Reference - GOV.UK app prototype schema</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1d70b8">
+
+  <script src="/assets/application.js" type="module"></script>
+
+  <link rel="stylesheet" href="/assets/application.css">
+
+
+  <meta property="og:title" content="Reference">
+<meta property="og:description" name="description" content="Every part of the schema a prototype is written to, from the schema itself.">
+<link rel="icon" href="/assets/images/favicon.ico" sizes="any"><link rel="mask-icon" href="/assets/images/govuk-icon-mask.svg" color="#1d70b8"><link rel="apple-touch-icon" href="/assets/images/govuk-icon-180.png">
+    <meta property="og:image" content="/assets/images/govuk-opengraph-image.png">
+  </head>
+  <body class="govuk-template__body">
+    <script>document.body.className += ' js-enabled' + ('noModule' in HTMLScriptElement.prototype ? ' govuk-frontend-supported' : '');</script>
+
+        <a href="#main-content" class="govuk-skip-link" data-module="govuk-skip-link">Skip to main content</a>
+
+
+    
+
+        <header class="govuk-template__header">
+            <div class="govuk-header app-header govuk-header--full-width-border" role="banner" data-module="govuk-header">
+  <div class="govuk-header__container govuk-width-container app-header__container">
+    <div class="govuk-header__logo app-header__logo">
+      <a href="/" class="govuk-header__homepage-link">
+          <svg
+              focusable="false"
+              role="img"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 324 60"
+              height="30"
+              width="162"
+              fill="currentcolor" class="govuk-header__logotype" aria-label="GOV.UK"
+            ><title>GOV.UK</title>    <g>
+                  <circle cx="20" cy="17.6" r="3.7"/>
+                  <circle cx="10.2" cy="23.5" r="3.7"/>
+                  <circle cx="3.7" cy="33.2" r="3.7"/>
+                  <circle cx="31.7" cy="30.6" r="3.7"/>
+                  <circle cx="43.3" cy="17.6" r="3.7"/>
+                  <circle cx="53.2" cy="23.5" r="3.7"/>
+                  <circle cx="59.7" cy="33.2" r="3.7"/>
+                  <circle cx="31.7" cy="30.6" r="3.7"/>
+                  <path d="M33.1,9.8c.2-.1.3-.3.5-.5l4.6,2.4v-6.8l-4.6,1.5c-.1-.2-.3-.3-.5-.5l1.9-5.9h-6.7l1.9,5.9c-.2.1-.3.3-.5.5l-4.6-1.5v6.8l4.6-2.4c.1.2.3.3.5.5l-2.6,8c-.9,2.8,1.2,5.7,4.1,5.7h0c3,0,5.1-2.9,4.1-5.7l-2.6-8ZM37,37.9s-3.4,3.8-4.1,6.1c2.2,0,4.2-.5,6.4-2.8l-.7,8.5c-2-2.8-4.4-4.1-5.7-3.8.1,3.1.5,6.7,5.8,7.2,3.7.3,6.7-1.5,7-3.8.4-2.6-2-4.3-3.7-1.6-1.4-4.5,2.4-6.1,4.9-3.2-1.9-4.5-1.8-7.7,2.4-10.9,3,4,2.6,7.3-1.2,11.1,2.4-1.3,6.2,0,4,4.6-1.2-2.8-3.7-2.2-4.2.2-.3,1.7.7,3.7,3,4.2,1.9.3,4.7-.9,7-5.9-1.3,0-2.4.7-3.9,1.7l2.4-8c.6,2.3,1.4,3.7,2.2,4.5.6-1.6.5-2.8,0-5.3l5,1.8c-2.6,3.6-5.2,8.7-7.3,17.5-7.4-1.1-15.7-1.7-24.5-1.7h0c-8.8,0-17.1.6-24.5,1.7-2.1-8.9-4.7-13.9-7.3-17.5l5-1.8c-.5,2.5-.6,3.7,0,5.3.8-.8,1.6-2.3,2.2-4.5l2.4,8c-1.5-1-2.6-1.7-3.9-1.7,2.3,5,5.2,6.2,7,5.9,2.3-.4,3.3-2.4,3-4.2-.5-2.4-3-3.1-4.2-.2-2.2-4.6,1.6-6,4-4.6-3.7-3.7-4.2-7.1-1.2-11.1,4.2,3.2,4.3,6.4,2.4,10.9,2.5-2.8,6.3-1.3,4.9,3.2-1.8-2.7-4.1-1-3.7,1.6.3,2.3,3.3,4.1,7,3.8,5.4-.5,5.7-4.2,5.8-7.2-1.3-.2-3.7,1-5.7,3.8l-.7-8.5c2.2,2.3,4.2,2.7,6.4,2.8-.7-2.3-4.1-6.1-4.1-6.1h10.6,0Z"/>
+                </g>
+                <circle class="govuk-logo-dot" cx="226" cy="36" r="7.3"/>
+                <path d="M93.94 41.25c.4 1.81 1.2 3.21 2.21 4.62 1 1.4 2.21 2.41 3.61 3.21s3.21 1.2 5.22 1.2 3.61-.4 4.82-1c1.4-.6 2.41-1.4 3.21-2.41.8-1 1.4-2.01 1.61-3.01s.4-2.01.4-3.01v.14h-10.86v-7.02h20.07v24.08h-8.03v-5.56c-.6.8-1.38 1.61-2.19 2.41-.8.8-1.81 1.2-2.81 1.81-1 .4-2.21.8-3.41 1.2s-2.41.4-3.81.4a18.56 18.56 0 0 1-14.65-6.63c-1.6-2.01-3.01-4.41-3.81-7.02s-1.4-5.62-1.4-8.83.4-6.02 1.4-8.83a20.45 20.45 0 0 1 19.46-13.65c3.21 0 4.01.2 5.82.8 1.81.4 3.61 1.2 5.02 2.01 1.61.8 2.81 2.01 4.01 3.21s2.21 2.61 2.81 4.21l-7.63 4.41c-.4-1-1-1.81-1.61-2.61-.6-.8-1.4-1.4-2.21-2.01-.8-.6-1.81-1-2.81-1.4-1-.4-2.21-.4-3.61-.4-2.01 0-3.81.4-5.22 1.2-1.4.8-2.61 1.81-3.61 3.21s-1.61 2.81-2.21 4.62c-.4 1.81-.6 3.71-.6 5.42s.8 5.22.8 5.22Zm57.8-27.9c3.21 0 6.22.6 8.63 1.81 2.41 1.2 4.82 2.81 6.62 4.82S170.2 24.39 171 27s1.4 5.62 1.4 8.83-.4 6.02-1.4 8.83-2.41 5.02-4.01 7.02-4.01 3.61-6.62 4.82-5.42 1.81-8.63 1.81-6.22-.6-8.63-1.81-4.82-2.81-6.42-4.82-3.21-4.41-4.01-7.02-1.4-5.62-1.4-8.83.4-6.02 1.4-8.83 2.41-5.02 4.01-7.02 4.01-3.61 6.42-4.82 5.42-1.81 8.63-1.81Zm0 36.73c1.81 0 3.61-.4 5.02-1s2.61-1.81 3.61-3.01 1.81-2.81 2.21-4.41c.4-1.81.8-3.61.8-5.62 0-2.21-.2-4.21-.8-6.02s-1.2-3.21-2.21-4.62c-1-1.2-2.21-2.21-3.61-3.01s-3.21-1-5.02-1-3.61.4-5.02 1c-1.4.8-2.61 1.81-3.61 3.01s-1.81 2.81-2.21 4.62c-.4 1.81-.8 3.61-.8 5.62 0 2.41.2 4.21.8 6.02.4 1.81 1.2 3.21 2.21 4.41s2.21 2.21 3.61 3.01c1.4.8 3.21 1 5.02 1Zm36.32 7.96-12.24-44.15h9.83l8.43 32.77h.4l8.23-32.77h9.83L200.3 58.04h-12.24Zm74.14-7.96c2.18 0 3.51-.6 3.51-.6 1.2-.6 2.01-1 2.81-1.81s1.4-1.81 1.81-2.81a13 13 0 0 0 .8-4.01V13.9h8.63v28.15c0 2.41-.4 4.62-1.4 6.62-.8 2.01-2.21 3.61-3.61 5.02s-3.41 2.41-5.62 3.21-4.62 1.2-7.02 1.2-5.02-.4-7.02-1.2c-2.21-.8-4.01-1.81-5.62-3.21s-2.81-3.01-3.61-5.02-1.4-4.21-1.4-6.62V13.9h8.63v26.95c0 1.61.2 3.01.8 4.01.4 1.2 1.2 2.21 2.01 2.81.8.8 1.81 1.4 2.81 1.81 0 0 1.34.6 3.51.6Zm34.22-36.18v18.92l15.65-18.92h10.82l-15.03 17.32 16.03 26.83h-10.21l-11.44-20.21-5.62 6.22v13.99h-8.83V13.9"/>
+            </svg>
+        <span class="govuk-header__product-name">
+          App prototype schema
+        </span>
+      </a>
+    </div>
+    
+  </div>
+</div>
+
+  
+
+  <div class="govuk-service-navigation app-service-navigation"
+data-module="govuk-service-navigation"
+>
+      <div class="govuk-width-container">
+
+    <div class="govuk-service-navigation__container">
+      
+
+      
+        <nav aria-label="Menu" class="govuk-service-navigation__wrapper">
+          <button type="button" class="govuk-service-navigation__toggle govuk-js-service-navigation-toggle" aria-controls="navigation" hidden aria-hidden="true">
+            Menu
+          </button>
+
+          <ul class="govuk-service-navigation__list" id="navigation" >
+
+            
+              
+              <li class="govuk-service-navigation__item">
+                  <a class="govuk-service-navigation__link" href="/get-started/">
+                                    
+Get started
+                  </a>
+              </li>
+
+              
+              <li class="govuk-service-navigation__item">
+                  <a class="govuk-service-navigation__link" href="/guide/">
+                                    
+Guide
+                  </a>
+              </li>
+
+              
+              <li class="govuk-service-navigation__item govuk-service-navigation__item--active">
+                  <a class="govuk-service-navigation__link" href="/reference/" aria-current="true">
+                                    
+                  <strong class="govuk-service-navigation__active-fallback">Reference</strong>
+
+                  </a>
+              </li>
+
+              
+              <li class="govuk-service-navigation__item">
+                  <a class="govuk-service-navigation__link" href="/prototypes/">
+                                    
+Prototypes
+                  </a>
+              </li>
+
+            </ul>
+        </nav>
+    </div>
+
+    </div>
+
+  </div>
+
+
+    <div class="govuk-phase-banner govuk-width-container govuk-width-container">
+  <p class="govuk-phase-banner__content">
+    <strong class="govuk-tag govuk-phase-banner__content__tag">
+      Alpha
+    </strong>
+    <span class="govuk-phase-banner__text">
+      This is a new tool for prototyping the GOV.UK app. Things will change as it grows.
+    </span>
+  </p>
+</div>
+
+
+        </header>
+      <div class="govuk-width-container">
+  <nav class="govuk-breadcrumbs govuk-!-display-none-print" aria-label="Breadcrumb">
+  <ol class="govuk-breadcrumbs__list">
+    <li class="govuk-breadcrumbs__list-item">
+      <a class="govuk-breadcrumbs__link" href="/">Home</a>
+    </li>
+  </ol>
+</nav>
+
+        <main class="govuk-main-wrapper" id="main-content">
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-quarter-from-desktop">
+      <nav class="x-govuk-sub-navigation" aria-labelledby="sub-navigation-heading">
+  <h2 class="govuk-visually-hidden" id="sub-navigation-heading">Pages in this section</h2>
+</nav>
+
+    </div>
+    <div class="govuk-grid-column-three-quarters-from-desktop">
+      
+<header class="app-document-header">
+  <h1 class="govuk-heading-xl">Reference</h1><p class="govuk-body-l">Every part of the schema a prototype is written to, from the schema&nbsp;itself.</p>
+</header>
+
+
+
+      <div class="app-prose-scope">
+<p class="govuk-body">The schema is in <code>schema/0/</code>. What each component may have is generated from the component library’s own definitions: see <a class="govuk-link" href="/guide/screens/#components">components</a> for how to write one, and the <a class="govuk-link" href="https://alphagov.github.io/govuk-mobile-prototype-components/components/">component library</a> for what each takes.</p>
+
+<h2 class="govuk-heading-l">Prototype</h2>
+<p class="govuk-body-s"><code>prototype.schema.json</code></p>
+<p class="govuk-body">A prototype of a journey through the GOV.UK app: the screens, what is on them, and how a person moves between them. A prototype carries no data of its own. It takes people and facts from the data bank, which it names in `uses`.</p>
+
+<h3 class="govuk-heading-m" id="prototype">prototype</h3>
+<p class="govuk-body">A prototype of a journey through the GOV.UK app: the screens, what is on them, and how a person moves between them. A prototype carries no data of its own. It takes people and facts from the data bank, which it names in `uses`.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>version</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><code>"0"</code></td>
+      <td class="govuk-table__cell">Which version of this schema the prototype is written in.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>id</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#identifier">identifier</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>title</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell">text</td>
+      <td class="govuk-table__cell">What the journey is called, for the people choosing which prototype to open. Not shown inside the prototype.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>start</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#identifier">identifier</a></td>
+      <td class="govuk-table__cell">The screen the journey begins on.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>presentation</code></td>
+      <td class="govuk-table__cell">an object with <code>style</code>, <code>cancel</code></td>
+      <td class="govuk-table__cell">How the journey appears. `modal` opens it over the app. With `cancel`, the top bar has a control that leaves the journey from any screen.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>uses</code></td>
+      <td class="govuk-table__cell">names, each to text</td>
+      <td class="govuk-table__cell">The data bank datasets this prototype depends on, each with the version of its shape it was written against: `{ "personas": "0", "councils": "0" }`.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>personas</code></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="#identifier">identifier</a></td>
+      <td class="govuk-table__cell">The personas this prototype was written to be tried with. Each should take a different path through it.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>derived</code></td>
+      <td class="govuk-table__cell">names, each to <a class="govuk-link" href="#derivation">derivation</a></td>
+      <td class="govuk-table__cell">Values worked out from other values rather than typed by the person. Each is recalculated whenever what it depends on changes, and can be referred to by name like any other value.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>screens</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell">names, each to <a class="govuk-link" href="#screen">screen</a></td>
+      <td class="govuk-table__cell">Every screen in the journey, by name.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="derivation">derivation</h3>
+<p class="govuk-body">How a derived value is worked out: by looking it up in the data bank, by picking an item of a list, by whether a condition holds, or by the items of a list a condition holds for. Each is worked out the same wherever it is used.</p><p class="govuk-body">Takes an object with <code>lookup</code>, or an object with <code>pick</code>, or an object with <code>condition</code>, or an object with <code>filter</code>.</p><h3 class="govuk-heading-m" id="filter">filter</h3>
+<p class="govuk-body">The items of the list at `from` that `where` holds for, in order. Inside `where`, `item` is the item and `index` its position, from 0. An empty list if none, which a `missing` condition can test for.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>from</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>where</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#condition">condition</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="pick">pick</h3>
+<p class="govuk-body">The item of the list at `from` whose position, from 0, is the value at `at`, such as the council at the position of the row chosen in a group with `each`. Missing if there is no such item.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>from</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>at</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="lookup">lookup</h3>
+<p class="govuk-body">Finds the entry in a data bank dataset whose key is the value at `key`. Missing if there is no such entry, which a `missing` condition can test for.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>table</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#identifier">identifier</a></td>
+      <td class="govuk-table__cell">The dataset to look in. Must also be named in `uses`.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>key</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell">The path to the value to look up.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>normalise</code></td>
+      <td class="govuk-table__cell">a list of one of <code>"uppercase"</code>, <code>"remove-spaces"</code></td>
+      <td class="govuk-table__cell">Changes made to the value before it is looked up, in order. The value itself is left as it was typed.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="screen">screen</h3>
+<p class="govuk-body">One screen: what is on it, and where submitting it leads.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>attributes</code></td>
+      <td class="govuk-table__cell">the screen's attributes</td>
+      <td class="govuk-table__cell">The screen's own attributes, as the component library defines them for its screen, such as `background`.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>scroll</code></td>
+      <td class="govuk-table__cell"><code>"end"</code></td>
+      <td class="govuk-table__cell">`end` opens the screen scrolled to its end, as a Chat conversation opens at its newest message.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>after</code></td>
+      <td class="govuk-table__cell">an object with <code>seconds</code>, <code>go</code>, <code>history</code></td>
+      <td class="govuk-table__cell">Goes on by itself after a while, unless the person moves on first, as Chat's reply arrives after it has been generating: `{ "seconds": 2, "go": "answer", "history": "replace" }`.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>note</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#note">note</a></td>
+      <td class="govuk-table__cell">A note about the whole screen, shown first among its notes.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>status-bar</code></td>
+      <td class="govuk-table__cell"><code>"light"</code></td>
+      <td class="govuk-table__cell">`light` for a white status bar, for a screen dark at its top, such as Home under its green header. Without it, the status bar is the system's, dark on a light screen and white in dark mode.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>components</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="/guide/screens/#components">a component</a></td>
+      <td class="govuk-table__cell">What is on the screen, top to bottom.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>next</code></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="#transition">transition</a></td>
+      <td class="govuk-table__cell">Where a `submit` button leads once the screen's inputs are valid. Tried in order; the first whose `when` holds — or that has no `when` — is followed.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="transition">transition</h3>
+<p class="govuk-body">One possible outcome of submitting a screen: either `go` to another screen, or stay and show an `error`.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>when</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#condition">condition</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>set</code></td>
+      <td class="govuk-table__cell">names, each to <a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell">Values to keep before going on, each copied from a path: `{ "council": "match.council" }`.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>go</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#identifier">identifier</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>history</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#history">history</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>error</code></td>
+      <td class="govuk-table__cell">an object with <code>field</code>, <code>message</code></td>
+      <td class="govuk-table__cell">Stay on this screen and show `message` against the input called `field`.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="govuk-heading-l">Components</h2>
+<p class="govuk-body-s"><code>components.schema.json</code></p>
+<p class="govuk-body">The building blocks a screen is made of: what every component may have, here, and each of the component library's elements, which tools/build.js adds from the library's own definitions. Every component has a `type`, which decides what else it may have, and may have a `when`, which decides whether it is shown.</p>
+
+<h3 class="govuk-heading-m" id="when">when</h3>
+<p class="govuk-body">Show this component only while the condition holds. Without it, the component is always shown.</p><p class="govuk-body">Takes <a class="govuk-link" href="#condition">condition</a>.</p><h3 class="govuk-heading-m" id="note">note</h3>
+<p class="govuk-body">Takes <a class="govuk-link" href="#note">note</a>.</p><h3 class="govuk-heading-m" id="group">group</h3>
+<p class="govuk-body">Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>type</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><code>"group"</code></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>when</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#when">when</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>note</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#note">note</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>each</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell">A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>children</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="/guide/screens/#components">a component</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="action">action</h3>
+<p class="govuk-body">What pressing a button does. `submit` checks the screen's inputs and, if they are valid, follows the screen's `next`. `exit` leaves the prototype. `dismiss` closes the sheet the screen is in, however far into it, as Done at the end of a task does. `back` goes back a screen, as the navigation bar's back button does, and from a sheet's first screen closes the sheet, as its close button or Cancel does. An object with `go` goes straight to another screen without checking anything. An object with `set` keeps the values it gives, by name, and stays on the screen. An object with `tab` shows the tab that starts on that screen, where it was left, as the tab bar does; choosing the tab on show goes back to its first screen.</p><p class="govuk-body">Takes <code>"submit"</code>, or <code>"exit"</code>, or <code>"back"</code>, or <code>"dismiss"</code>, or an object with <code>go</code>, <code>history</code>, or an object with <code>set</code>, or an object with <code>tab</code>.</p><h3 class="govuk-heading-m" id="history">history</h3>
+<p class="govuk-body">How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet, as signing out does.</p><p class="govuk-body">Takes one of <code>"push"</code>, <code>"present"</code>, <code>"replace"</code>, <code>"reset"</code>.</p><h3 class="govuk-heading-m" id="validation">validation</h3>
+<p class="govuk-body">Checks made when the screen is submitted, in order. The first that fails shows its message and the person stays on the screen.</p><p class="govuk-body">Takes a list of <a class="govuk-link" href="#validation-rule">validation-rule</a>.</p><h3 class="govuk-heading-m" id="validation-rule">validation-rule</h3>
+<p class="govuk-body">One check. These match the checks the GOV.UK app makes on its own inputs.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>rule</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell">one of <code>"required"</code>, <code>"pattern"</code>, <code>"min-length"</code>, <code>"max-length"</code></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="govuk-heading-l">Common definitions</h2>
+<p class="govuk-body-s"><code>common.schema.json</code></p>
+<p class="govuk-body">Small pieces shared by every other schema: how things are named, how one value points at another, and how text may include values.</p>
+
+<h3 class="govuk-heading-m" id="identifier">identifier</h3>
+<p class="govuk-body">A name for a screen, an input, a persona or a dataset. Lower case letters, digits and hyphens, starting with a letter: `choose-council`.</p><p class="govuk-body">Takes text.</p><h3 class="govuk-heading-m" id="path">path</h3>
+<p class="govuk-body">Points at a value by name, with a dot to step inside it: `council.parent.name`. A path names a value; it never computes one. There is no arithmetic, no function call and no default.</p><p class="govuk-body">Takes text.</p><h3 class="govuk-heading-m" id="text">text</h3>
+<p class="govuk-body">Words shown to the person using the prototype. May include a value by writing its path in double braces: `Your local council is {{ council.name }}`. Only a path may go inside the braces — never an expression — which is what keeps text from becoming code.</p><p class="govuk-body">Takes text.</p><h3 class="govuk-heading-m" id="note">note</h3>
+<p class="govuk-body">A note for the people looking at the prototype, not for its user: why something is as it is, what research found, or what to try, such as a postcode. The viewer shows notes beside the phone when they're switched on, each marked on what it's about. Like text, it may include a value in double braces.</p><p class="govuk-body">Takes <a class="govuk-link" href="#text">text</a>.</p><h3 class="govuk-heading-m" id="contains">contains</h3>
+<p class="govuk-body">Whether the text at `text` has any of `words` in it: `{ "text": "asked", "words": ["caring", "carer"] }`. A word is found at the start of a word in the text, whatever its case and the punctuation around it, so `passport` is found in `Passports?`. Several words, such as `council tax`, are found as those words, in that order. `words` is a list, or a path to one, or to one word, such as each item's `item.keywords`.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>text</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>words</code> <strong>(needed)</strong></td>
+      <td class="govuk-table__cell">a list of text, or <a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="govuk-heading-m" id="condition">condition</h3>
+<p class="govuk-body">Whether something is so. `present` holds when the path leads to a value, and an empty list is no value; `missing` holds when it does not; `is`, such as `{ "topics": "all" }`, holds when the value at the path is exactly that, text or true or false; `contains` holds when some text has any of some words in it; `all`, `any` and `one` hold when all, any, or exactly one of the conditions they list do; `not` holds when its condition does not. Exactly one of these.</p><table class="govuk-table govuk-table--small-text-until-tablet">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Property</th>
+      <th scope="col" class="govuk-table__header">Takes</th>
+      <th scope="col" class="govuk-table__header">What it’s for</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>present</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>missing</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#path">path</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>all</code></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="#condition">condition</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>any</code></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="#condition">condition</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>one</code></td>
+      <td class="govuk-table__cell">a list of <a class="govuk-link" href="#condition">condition</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>not</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#condition">condition</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>contains</code></td>
+      <td class="govuk-table__cell"><a class="govuk-link" href="#contains">contains</a></td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><code>is</code></td>
+      <td class="govuk-table__cell">names, each to text, or boolean</td>
+      <td class="govuk-table__cell"></td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+
+
+
+    </div>
+  </div>
+        </main>
+      </div>
+
+    
+
+        <footer class="govuk-template__footer">
+            <div class="govuk-footer app-footer " role="contentinfo">
+  <div class="govuk-width-container ">
+
+  <svg
+    focusable="false"
+    role="presentation"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 64 60"
+    height="30"
+    width="32"
+    fill="currentcolor" class="govuk-footer__crown"
+  >    <g>
+        <circle cx="20" cy="17.6" r="3.7"/>
+        <circle cx="10.2" cy="23.5" r="3.7"/>
+        <circle cx="3.7" cy="33.2" r="3.7"/>
+        <circle cx="31.7" cy="30.6" r="3.7"/>
+        <circle cx="43.3" cy="17.6" r="3.7"/>
+        <circle cx="53.2" cy="23.5" r="3.7"/>
+        <circle cx="59.7" cy="33.2" r="3.7"/>
+        <circle cx="31.7" cy="30.6" r="3.7"/>
+        <path d="M33.1,9.8c.2-.1.3-.3.5-.5l4.6,2.4v-6.8l-4.6,1.5c-.1-.2-.3-.3-.5-.5l1.9-5.9h-6.7l1.9,5.9c-.2.1-.3.3-.5.5l-4.6-1.5v6.8l4.6-2.4c.1.2.3.3.5.5l-2.6,8c-.9,2.8,1.2,5.7,4.1,5.7h0c3,0,5.1-2.9,4.1-5.7l-2.6-8ZM37,37.9s-3.4,3.8-4.1,6.1c2.2,0,4.2-.5,6.4-2.8l-.7,8.5c-2-2.8-4.4-4.1-5.7-3.8.1,3.1.5,6.7,5.8,7.2,3.7.3,6.7-1.5,7-3.8.4-2.6-2-4.3-3.7-1.6-1.4-4.5,2.4-6.1,4.9-3.2-1.9-4.5-1.8-7.7,2.4-10.9,3,4,2.6,7.3-1.2,11.1,2.4-1.3,6.2,0,4,4.6-1.2-2.8-3.7-2.2-4.2.2-.3,1.7.7,3.7,3,4.2,1.9.3,4.7-.9,7-5.9-1.3,0-2.4.7-3.9,1.7l2.4-8c.6,2.3,1.4,3.7,2.2,4.5.6-1.6.5-2.8,0-5.3l5,1.8c-2.6,3.6-5.2,8.7-7.3,17.5-7.4-1.1-15.7-1.7-24.5-1.7h0c-8.8,0-17.1.6-24.5,1.7-2.1-8.9-4.7-13.9-7.3-17.5l5-1.8c-.5,2.5-.6,3.7,0,5.3.8-.8,1.6-2.3,2.2-4.5l2.4,8c-1.5-1-2.6-1.7-3.9-1.7,2.3,5,5.2,6.2,7,5.9,2.3-.4,3.3-2.4,3-4.2-.5-2.4-3-3.1-4.2-.2-2.2-4.6,1.6-6,4-4.6-3.7-3.7-4.2-7.1-1.2-11.1,4.2,3.2,4.3,6.4,2.4,10.9,2.5-2.8,6.3-1.3,4.9,3.2-1.8-2.7-4.1-1-3.7,1.6.3,2.3,3.3,4.1,7,3.8,5.4-.5,5.7-4.2,5.8-7.2-1.3-.2-3.7,1-5.7,3.8l-.7-8.5c2.2,2.3,4.2,2.7,6.4,2.8-.7-2.3-4.1-6.1-4.1-6.1h10.6,0Z"/>
+      </g>
+  </svg>
+
+    <div class="govuk-footer__meta">
+      <div class="govuk-footer__meta-item govuk-footer__meta-item--grow">
+          <h2 class="govuk-visually-hidden">Support links</h2>
+            <ul class="govuk-footer__inline-list">
+                <li class="govuk-footer__inline-list-item">
+                  <a class="govuk-footer__link" href="https://github.com/alphagov/govuk-mobile-prototype-schema">
+                    GitHub repository
+                  </a>
+                </li>
+                <li class="govuk-footer__inline-list-item">
+                  <a class="govuk-footer__link" href="https://alphagov.github.io/govuk-mobile-prototype-components/">
+                    Component library
+                  </a>
+                </li>
+            </ul>
+<svg class="govuk-footer__licence-logo" aria-hidden="true" focusable="false" height="17" width="41" viewBox="0 0 483.2 195.7" xmlns="http://www.w3.org/2000/svg">
+  <path fill="currentColor" d="M421.5 142.8V.1l-50.7 32.3v161.1h112.4v-50.7zm-122.3-9.6A47.12 47.12 0 0 1 221 97.8c0-26 21.1-47.1 47.1-47.1 16.7 0 31.4 8.7 39.7 21.8l42.7-27.2A97.63 97.63 0 0 0 268.1 0c-36.5 0-68.3 20.1-85.1 49.7A98 98 0 0 0 97.8 0C43.9 0 0 43.9 0 97.8s43.9 97.8 97.8 97.8c36.5 0 68.3-20.1 85.1-49.7a97.76 97.76 0 0 0 149.6 25.4l19.4 22.2h3v-87.8h-80l24.3 27.5zM97.8 145c-26 0-47.1-21.1-47.1-47.1s21.1-47.1 47.1-47.1 47.2 21 47.2 47S123.8 145 97.8 145"/>
+</svg>
+          <span class="govuk-footer__licence-description">
+            All content is available under the <a class="govuk-footer__link" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="license">Open Government Licence v3.0</a>, except where otherwise stated
+          </span>
+      </div><div class="govuk-footer__meta-item">            <a class="govuk-footer__link govuk-footer__copyright-logo" href="https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/">©&nbsp;Crown copyright</a>
+        </div>
+    </div>
+  </div>
+</div>
+
+
+        </footer>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+/* Proposed for GOV.UK Chat, from a researcher's mockups, to test with users.
+   They aren't in the app, so they aren't in the component library: copied
+   from the library's Chat example (examples/chat/proposals/chat.css), drawn
+   the same way as its components so either could join it later. */
+
+/* The note of what the app picked up, in GovKit's yellows, as the mockups
+   have it, so it stands apart from Chat's answers. */
+govuk-app {
+  --app-surface-chat-remembered: light-dark(#fff8cc, #332c00); /* yellowTint80, and yellowShade80 in dark */
+  --app-border-chat-remembered: light-dark(#bfa600, #ffdd00);  /* yellowShade25, and primaryYellow in dark */
+}
+
+/* What the app has picked up, on yellow with a dashed keyline, as the
+   mockups have it, so it doesn't read as one of Chat's answers. What it
+   picked up is set apart on a card of its own, and the link to all of it is
+   below that. */
+.govuk-app-chat-remembered {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-medium);
+  padding: var(--app-space-medium);
+  border: 2px dashed var(--app-border-chat-remembered);
+  border-radius: 18px; /* as an answer's */
+  background: var(--app-surface-chat-remembered);
+  font-size: var(--app-font-subheadline-size);
+  --leading: var(--app-font-subheadline-leading);
+}
+
+.govuk-app-chat-remembered__fact {
+  padding: var(--app-space-small) var(--app-space-medium);
+  border-radius: 10px; /* as a grouped list's card */
+  background: var(--app-surface-chat-answer);
+}
+
+.govuk-app-chat-remembered__fact.govuk-app-text {
+  margin: 0;
+}
+
+.govuk-app-chat-remembered__link {
+  align-self: flex-start;
+  color: var(--app-text-link);
+  text-decoration: underline;
+}
