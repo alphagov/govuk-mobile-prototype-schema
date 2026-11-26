@@ -13,8 +13,15 @@
  *
  *   { type: 'ready' }            it can be sent its code
  *   { type: 'size', height }     a number, clamped, which the frame is sized to
- *   { type: 'value', value }     text or a number, cut short, set under its `name`
- *   { type: 'press' }            presses its `action`, as written in the prototype
+ *   { type: 'steps', steps }     what it did at once, done in order, each one:
+ *     { value }                  text or a number, cut short, set under its `name`
+ *     { value, key }             the same, set under what its `values` says that
+ *                                key is kept as, and ignored if it says nothing
+ *     { press: true }            presses its `action`, as written in the prototype
+ *
+ * What it did at once comes as one message, as a value it sends can draw its
+ * screen again, which takes its frame away, and anything still coming from
+ * it with it: a high score, then a press, would lose the press.
  *
  * A frame that loads a second page has navigated itself, which is the one
  * way left to send something out. It's removed at once, and `stopped` is
@@ -23,9 +30,10 @@
 
 const MAX_HEIGHT = 2000
 const MAX_VALUE = 1000
+const MAX_STEPS = 50
 
 /**
- * `load(component)` is a component's HTML, or a promise of it. `styles` resolves to the
+ * `load(component)` is a component's `{ html, css, js }`, or a promise of it. `styles` resolves to the
  * library's foundation CSS, as text, given to every frame so a component
  * looks like the app. `scheme()` is the app's colour scheme, if it has one.
  * `stopped(component, why)` is told when a frame is removed.
@@ -77,12 +85,21 @@ export function createSandbox(document, { load, styles, scheme = () => undefined
           element.contentWindow?.postMessage({ type: 'start', source, styles: css, attributes: component.attributes ?? {}, scheme: scheme() }, '*')
         } else if (message.type === 'size' && Number.isFinite(message.height)) {
           element.style.setProperty('height', `${Math.min(Math.max(0, Math.ceil(message.height)), MAX_HEIGHT)}px`)
-        } else if (message.type === 'value' && component.name !== undefined) {
-          const { value } = message
-          if (typeof value === 'string') change(component.name, value.slice(0, MAX_VALUE))
-          else if (typeof value === 'number' && Number.isFinite(value)) change(component.name, String(value))
-        } else if (message.type === 'press' && component.action !== undefined) {
-          press(component.action)
+        } else if (message.type === 'steps' && Array.isArray(message.steps)) {
+          for (const step of message.steps.slice(0, MAX_STEPS)) {
+            if (typeof step !== 'object' || step === null) continue
+            if (step.press === true) {
+              if (component.action !== undefined) press(component.action)
+              continue
+            }
+            const { value, key } = step
+            // Only names the prototype gave it: its own, or one of its values'.
+            const name = key === undefined ? component.name
+              : typeof key === 'string' && Object.hasOwn(component.values ?? {}, key) ? component.values[key] : undefined
+            if (name === undefined) continue
+            if (typeof value === 'string') change(name, value.slice(0, MAX_VALUE))
+            else if (typeof value === 'number' && Number.isFinite(value)) change(name, String(value))
+          }
         }
       },
     }

@@ -7,6 +7,7 @@
  *   component.attributes         what the prototype gives it, filled in
  *   component.onAttributes(fn)   calls fn with them again whenever they change
  *   component.send(value)        sets the value it holds, under its `name`
+ *   component.send(value, key)   sets one of the others its `values` lists
  *   component.press()            presses its `action`
  *
  * Those are the only things that leave the frame, as messages the viewer
@@ -14,23 +15,32 @@
  * (index.html), so the component can't reach the viewer, its storage, other
  * prototypes or the network.
  *
- * A component is one HTML file: its markup, its <style>s and its <script>s,
- * classic or modules. Scripts are run from blob: URLs, as the policy allows
- * nothing inline: so an onclick="" attribute does nothing, by design.
+ * A component is in three parts, as a library component is in three files:
+ * its `html`, its `css` and its `js`. The CSS is added, then the HTML is
+ * drawn, then the JS is run as a module, from a blob: URL, as the policy
+ * allows no script inline: so a <script> in its HTML, or an onclick=""
+ * attribute, does nothing, by design.
  */
 (() => {
   const viewer = window.parent
   // Kept before the component's code runs, so it can't swap them out.
   const post = message => viewer.postMessage(message, '*')
   const listeners = []
+  // What it does at once, sent together once its code has finished, so the
+  // viewer does it all, in order, before drawing anything again.
+  let steps = []
+  const step = what => {
+    if (steps.length === 0) queueMicrotask(() => post({ type: 'steps', steps: steps.splice(0) }))
+    steps.push(what)
+  }
   let started = false
   let attributes = Object.freeze({})
 
   const component = {
     get attributes() { return attributes },
     onAttributes(listener) { if (typeof listener === 'function') listeners.push(listener) },
-    send(value) { post({ type: 'value', value }) },
-    press() { post({ type: 'press' }) },
+    send(value, key) { step(key === undefined ? { value } : { value, key: String(key) }) },
+    press() { step({ press: true }) },
   }
   Object.defineProperty(window, 'component', { value: Object.freeze(component), enumerable: true })
 
@@ -75,21 +85,18 @@
     if (scheme) app.setAttribute('colour-scheme', scheme)
     document.body.append(app)
 
-    // Parsed, not written, so nothing in it runs until it's added below.
-    const parsed = new DOMParser().parseFromString(source, 'text/html')
-    for (const style of parsed.querySelectorAll('style')) {
-      const copy = document.createElement('style')
-      copy.textContent = style.textContent
-      document.head.append(copy)
-      style.remove()
-    }
-    const scripts = [...parsed.querySelectorAll('script')]
-    for (const script of scripts) script.remove()
+    const { html = '', css = '', js = '' } = source
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    // Parsed, not written, and any script in it taken out, so only its js runs.
+    const parsed = new DOMParser().parseFromString(html, 'text/html')
+    for (const script of parsed.querySelectorAll('script')) script.remove()
     app.append(...[...parsed.body.childNodes].map(node => document.importNode(node, true)))
-    for (const script of scripts) {
+    if (js) {
       const run = document.createElement('script')
-      if (script.type === 'module') run.type = 'module'
-      run.src = URL.createObjectURL(new Blob([script.textContent], { type: 'text/javascript' }))
+      run.type = 'module'
+      run.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }))
       document.body.append(run)
     }
 

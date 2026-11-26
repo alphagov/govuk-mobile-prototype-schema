@@ -204,6 +204,17 @@ Reference
       <span class="app-code__attr">&quot;text&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;Tap to hop through the gaps. Your score comes back to the prototype when the game ends.&quot;</span>
     <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
     <span class="app-code__punctuation">{</span>
+      <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;text&quot;</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
+        <span class="app-code__attr">&quot;size&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;subheadline&quot;</span><span class="app-code__punctuation">,</span>
+        <span class="app-code__attr">&quot;colour&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;secondary&quot;</span>
+      <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;text&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;High score: {{ high-score }}&quot;</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;when&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
+        <span class="app-code__attr">&quot;present&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;high-score&quot;</span>
+      <span class="app-code__punctuation">}</span>
+    <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
+    <span class="app-code__punctuation">{</span>
       <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;text-field&quot;</span><span class="app-code__punctuation">,</span>
       <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
         <span class="app-code__attr">&quot;label&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;Your name&quot;</span>
@@ -248,13 +259,17 @@ Reference
       <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;custom&quot;</span><span class="app-code__punctuation">,</span>
       <span class="app-code__attr">&quot;component&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;sky-hopper&quot;</span><span class="app-code__punctuation">,</span>
       <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
-        <span class="app-code__attr">&quot;player&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ player }}&quot;</span>
+        <span class="app-code__attr">&quot;player&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ player }}&quot;</span><span class="app-code__punctuation">,</span>
+        <span class="app-code__attr">&quot;best&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ high-score }}&quot;</span>
       <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
       <span class="app-code__attr">&quot;name&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;score&quot;</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;values&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
+        <span class="app-code__attr">&quot;best&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;high-score&quot;</span>
+      <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
       <span class="app-code__attr">&quot;action&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
         <span class="app-code__attr">&quot;go&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;result&quot;</span>
       <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
-      <span class="app-code__attr">&quot;note&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;Given the name typed on the last screen as `player`. When a game ends it sends the score, kept as `score`, and Submit score presses its action, going to the result.&quot;</span>
+      <span class="app-code__attr">&quot;note&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;Given the name typed on the last screen as `player`, and the high score as `best`. When a game ends it sends the score, kept as `score`. Submit score sends a better high score as `best`, kept as `high-score`, then presses its action, going to the result. The high score lasts until the prototype is opened again.&quot;</span>
     <span class="app-code__punctuation">}</span>
   <span class="app-code__punctuation">]</span>
 <span class="app-code__punctuation">}</span>
@@ -299,7 +314,11 @@ Reference
     <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
     <span class="app-code__punctuation">{</span>
       <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;text&quot;</span><span class="app-code__punctuation">,</span>
-      <span class="app-code__attr">&quot;text&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;The score came out of the sandbox as a value, like a field&#x27;s, so any screen can show it or test it.&quot;</span>
+      <span class="app-code__attr">&quot;text&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;High score: {{ high-score }}&quot;</span>
+    <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
+    <span class="app-code__punctuation">{</span>
+      <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;text&quot;</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;text&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;The scores came out of the sandbox as values, like a field&#x27;s, so any screen can show them or test them.&quot;</span>
     <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
     <span class="app-code__punctuation">{</span>
       <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;button-stack&quot;</span><span class="app-code__punctuation">,</span>
@@ -323,26 +342,18 @@ Reference
 </details>
 
 <h2 class="govuk-heading-l">Its custom components</h2>
-<p class="govuk-body">Each is one HTML file, kept in the prototype’s <code>custom-components</code> as text, and run in a sandboxed frame. See <a class="govuk-link" href="/govuk-mobile-prototype-schema/guide/custom/">custom components</a>.</p>
+<p class="govuk-body">Each is kept in the prototype’s <code>custom-components</code> in three parts, its HTML, CSS and JavaScript, and run in a sandboxed frame. See <a class="govuk-link" href="/govuk-mobile-prototype-schema/guide/custom/">custom components</a>.</p>
 <h3 class="govuk-heading-m" id="custom-sky-hopper">sky-hopper</h3>
 <details class="govuk-details">
 <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Show the HTML</span></summary>
 <div class="govuk-details__text">
 <pre class="app-code app-code--block app-code__language--html" tabindex="0"><code><span class="app-code__comment">&lt;!--
   Sky hopper: tap to hop, and get through the gaps. A prototype&#x27;s own
-  component, run in a sandboxed frame. It reads `player` from its attributes,
-  sends its score as its value when a game ends, and presses its action when
-  the score is submitted.
+  component, run in a sandboxed frame. It reads `player` and the
+  high score, `best`, from its attributes. It sends its score as its value
+  when a game ends, and when the score is submitted, sends a new high score
+  as `best`, then presses its action.
 --&gt;</span>
-<span class="app-code__tag">&lt;<span class="app-code__name">style</span>&gt;</span><span class="language-css">
-  <span class="app-code__selector-class">.hopper</span> { <span class="app-code__attribute">position</span>: relative; <span class="app-code__attribute">margin</span>: <span class="app-code__number">0</span> <span class="app-code__built_in">var</span>(--app-space-medium, <span class="app-code__number">16px</span>); <span class="app-code__attribute">border-radius</span>: <span class="app-code__number">12px</span>; <span class="app-code__attribute">overflow</span>: hidden; <span class="app-code__attribute">touch-action</span>: manipulation; <span class="app-code__attribute">user-select</span>: none; -webkit-<span class="app-code__attribute">user-select</span>: none; }
-  <span class="app-code__selector-class">.hopper</span> <span class="app-code__selector-tag">canvas</span> { <span class="app-code__attribute">display</span>: block; <span class="app-code__attribute">width</span>: <span class="app-code__number">100%</span>; <span class="app-code__attribute">height</span>: <span class="app-code__number">440px</span>; }
-  <span class="app-code__selector-class">.hopper__over</span> { <span class="app-code__attribute">position</span>: absolute; <span class="app-code__attribute">inset</span>: <span class="app-code__number">0</span>; <span class="app-code__attribute">display</span>: grid; <span class="app-code__attribute">place-content</span>: center; <span class="app-code__attribute">gap</span>: <span class="app-code__number">12px</span>; <span class="app-code__attribute">text-align</span>: center; <span class="app-code__attribute">padding</span>: <span class="app-code__number">16px</span>; }
-  <span class="app-code__selector-class">.hopper__over</span><span class="app-code__selector-attr">[hidden]</span> { <span class="app-code__attribute">display</span>: none; }
-  <span class="app-code__selector-class">.hopper__title</span> { <span class="app-code__attribute">font-size</span>: <span class="app-code__built_in">var</span>(--app-font-title-<span class="app-code__number">2</span>-size); <span class="app-code__attribute">font-weight</span>: <span class="app-code__built_in">var</span>(--app-font-title-<span class="app-code__number">2</span>-weight); }
-  <span class="app-code__selector-class">.hopper__submit</span> { <span class="app-code__attribute">justify-self</span>: center; <span class="app-code__attribute">min-height</span>: <span class="app-code__built_in">var</span>(--app-size-touch-target, <span class="app-code__number">44px</span>); <span class="app-code__attribute">padding</span>: <span class="app-code__number">0</span> <span class="app-code__number">24px</span>; <span class="app-code__attribute">border-radius</span>: <span class="app-code__built_in">var</span>(--app-radius-capsule, <span class="app-code__number">999px</span>); <span class="app-code__attribute">background</span>: <span class="app-code__built_in">var</span>(--app-surface-button-primary); <span class="app-code__attribute">color</span>: <span class="app-code__built_in">var</span>(--app-text-button-primary); <span class="app-code__attribute">font-weight</span>: <span class="app-code__number">600</span>; <span class="app-code__attribute">cursor</span>: pointer; }
-</span><span class="app-code__tag">&lt;/<span class="app-code__name">style</span>&gt;</span>
-
 <span class="app-code__tag">&lt;<span class="app-code__name">div</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper&quot;</span>&gt;</span>
   <span class="app-code__tag">&lt;<span class="app-code__name">canvas</span> <span class="app-code__attr">role</span>=<span class="app-code__string">&quot;img&quot;</span> <span class="app-code__attr">aria-label</span>=<span class="app-code__string">&quot;Sky hopper. Tap or press space to hop.&quot;</span> <span class="app-code__attr">tabindex</span>=<span class="app-code__string">&quot;0&quot;</span>&gt;</span><span class="app-code__tag">&lt;/<span class="app-code__name">canvas</span>&gt;</span>
   <span class="app-code__tag">&lt;<span class="app-code__name">div</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper__over&quot;</span> <span class="app-code__attr">hidden</span>&gt;</span>
@@ -353,132 +364,161 @@ Reference
   <span class="app-code__tag">&lt;/<span class="app-code__name">div</span>&gt;</span>
 <span class="app-code__tag">&lt;/<span class="app-code__name">div</span>&gt;</span>
 
-<span class="app-code__tag">&lt;<span class="app-code__name">script</span>&gt;</span><span class="language-javascript">
-  <span class="app-code__keyword">const</span> canvas = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper canvas&#x27;</span>)
-  <span class="app-code__keyword">const</span> over = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__over&#x27;</span>)
-  <span class="app-code__keyword">const</span> context = canvas.<span class="app-code__title function_">getContext</span>(<span class="app-code__string">&#x27;2d&#x27;</span>)
-  <span class="app-code__keyword">const</span> <span class="app-code__title function_">player</span> = (<span class="app-code__params"></span>) =&gt; component.<span class="app-code__property">attributes</span>.<span class="app-code__property">player</span> || <span class="app-code__string">&#x27;You&#x27;</span>
+</code></pre>
 
-  <span class="app-code__comment">// The app&#x27;s colours, resolved from its tokens, so it follows light and dark.</span>
-  <span class="app-code__keyword">const</span> probe = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">createElement</span>(<span class="app-code__string">&#x27;span&#x27;</span>)
-  <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper&#x27;</span>).<span class="app-code__title function_">append</span>(probe)
-  <span class="app-code__keyword">const</span> <span class="app-code__title function_">colour</span> = token =&gt; { probe.<span class="app-code__property">style</span>.<span class="app-code__property">color</span> = <span class="app-code__string">`var(<span class="app-code__subst">${token}</span>)`</span>; <span class="app-code__keyword">return</span> <span class="app-code__title function_">getComputedStyle</span>(probe).<span class="app-code__property">color</span> }
-  <span class="app-code__keyword">let</span> colours
-  <span class="app-code__keyword">const</span> <span class="app-code__title function_">readColours</span> = (<span class="app-code__params"></span>) =&gt; colours = {
-    <span class="app-code__attr">sky</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-surface-list&#x27;</span>),
-    <span class="app-code__attr">column</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-surface-button-primary&#x27;</span>),
-    <span class="app-code__attr">hopper</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-illustration-mark&#x27;</span>),
-    <span class="app-code__attr">text</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-text-primary&#x27;</span>),
-    <span class="app-code__attr">quiet</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-text-secondary&#x27;</span>),
+
+</div>
+</details>
+<details class="govuk-details">
+<summary class="govuk-details__summary"><span class="govuk-details__summary-text">Show the CSS</span></summary>
+<div class="govuk-details__text">
+<pre class="app-code app-code--block app-code__language--css" tabindex="0"><code><span class="app-code__selector-class">.hopper</span> { <span class="app-code__attribute">position</span>: relative; <span class="app-code__attribute">margin</span>: <span class="app-code__number">0</span> <span class="app-code__built_in">var</span>(--app-space-medium, <span class="app-code__number">16px</span>); <span class="app-code__attribute">border-radius</span>: <span class="app-code__number">12px</span>; <span class="app-code__attribute">overflow</span>: hidden; <span class="app-code__attribute">touch-action</span>: manipulation; <span class="app-code__attribute">user-select</span>: none; -webkit-<span class="app-code__attribute">user-select</span>: none; }
+<span class="app-code__selector-class">.hopper</span> <span class="app-code__selector-tag">canvas</span> { <span class="app-code__attribute">display</span>: block; <span class="app-code__attribute">width</span>: <span class="app-code__number">100%</span>; <span class="app-code__attribute">height</span>: <span class="app-code__number">440px</span>; }
+<span class="app-code__selector-class">.hopper__over</span> { <span class="app-code__attribute">position</span>: absolute; <span class="app-code__attribute">inset</span>: <span class="app-code__number">0</span>; <span class="app-code__attribute">display</span>: grid; <span class="app-code__attribute">place-content</span>: center; <span class="app-code__attribute">gap</span>: <span class="app-code__number">12px</span>; <span class="app-code__attribute">text-align</span>: center; <span class="app-code__attribute">padding</span>: <span class="app-code__number">16px</span>; }
+<span class="app-code__selector-class">.hopper__over</span><span class="app-code__selector-attr">[hidden]</span> { <span class="app-code__attribute">display</span>: none; }
+<span class="app-code__selector-class">.hopper__title</span> { <span class="app-code__attribute">font-size</span>: <span class="app-code__built_in">var</span>(--app-font-title-<span class="app-code__number">2</span>-size); <span class="app-code__attribute">font-weight</span>: <span class="app-code__built_in">var</span>(--app-font-title-<span class="app-code__number">2</span>-weight); }
+<span class="app-code__selector-class">.hopper__submit</span> { <span class="app-code__attribute">justify-self</span>: center; <span class="app-code__attribute">min-height</span>: <span class="app-code__built_in">var</span>(--app-size-touch-target, <span class="app-code__number">44px</span>); <span class="app-code__attribute">padding</span>: <span class="app-code__number">0</span> <span class="app-code__number">24px</span>; <span class="app-code__attribute">border-radius</span>: <span class="app-code__built_in">var</span>(--app-radius-capsule, <span class="app-code__number">999px</span>); <span class="app-code__attribute">background</span>: <span class="app-code__built_in">var</span>(--app-surface-button-primary); <span class="app-code__attribute">color</span>: <span class="app-code__built_in">var</span>(--app-text-button-primary); <span class="app-code__attribute">font-weight</span>: <span class="app-code__number">600</span>; <span class="app-code__attribute">cursor</span>: pointer; }
+
+</code></pre>
+
+
+</div>
+</details>
+<details class="govuk-details">
+<summary class="govuk-details__summary"><span class="govuk-details__summary-text">Show the JavaScript</span></summary>
+<div class="govuk-details__text">
+<pre class="app-code app-code--block app-code__language--js" tabindex="0"><code><span class="app-code__keyword">const</span> canvas = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper canvas&#x27;</span>)
+<span class="app-code__keyword">const</span> over = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__over&#x27;</span>)
+<span class="app-code__keyword">const</span> context = canvas.<span class="app-code__title function_">getContext</span>(<span class="app-code__string">&#x27;2d&#x27;</span>)
+<span class="app-code__keyword">const</span> <span class="app-code__title function_">player</span> = (<span class="app-code__params"></span>) =&gt; component.<span class="app-code__property">attributes</span>.<span class="app-code__property">player</span> || <span class="app-code__string">&#x27;You&#x27;</span>
+
+<span class="app-code__comment">// The app&#x27;s colours, resolved from its tokens, so it follows light and dark.</span>
+<span class="app-code__keyword">const</span> probe = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">createElement</span>(<span class="app-code__string">&#x27;span&#x27;</span>)
+<span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper&#x27;</span>).<span class="app-code__title function_">append</span>(probe)
+<span class="app-code__keyword">const</span> <span class="app-code__title function_">colour</span> = token =&gt; { probe.<span class="app-code__property">style</span>.<span class="app-code__property">color</span> = <span class="app-code__string">`var(<span class="app-code__subst">${token}</span>)`</span>; <span class="app-code__keyword">return</span> <span class="app-code__title function_">getComputedStyle</span>(probe).<span class="app-code__property">color</span> }
+<span class="app-code__keyword">let</span> colours
+<span class="app-code__keyword">const</span> <span class="app-code__title function_">readColours</span> = (<span class="app-code__params"></span>) =&gt; colours = {
+  <span class="app-code__attr">sky</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-surface-list&#x27;</span>),
+  <span class="app-code__attr">column</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-surface-button-primary&#x27;</span>),
+  <span class="app-code__attr">hopper</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-illustration-mark&#x27;</span>),
+  <span class="app-code__attr">text</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-text-primary&#x27;</span>),
+  <span class="app-code__attr">quiet</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-text-secondary&#x27;</span>),
+}
+
+<span class="app-code__keyword">const</span> <span class="app-code__variable constant_">GRAVITY</span> = <span class="app-code__number">1500</span>, <span class="app-code__variable constant_">HOP</span> = -<span class="app-code__number">460</span>, <span class="app-code__variable constant_">SPEED</span> = <span class="app-code__number">150</span>, <span class="app-code__variable constant_">GAP</span> = <span class="app-code__number">150</span>, <span class="app-code__variable constant_">WIDTH</span> = <span class="app-code__number">56</span>, <span class="app-code__variable constant_">EVERY</span> = <span class="app-code__number">1.5</span>
+<span class="app-code__comment">// The high score the prototype holds, given as `best`. A better one is</span>
+<span class="app-code__comment">// sent back as `best` when the score is submitted, not as the game ends: the</span>
+<span class="app-code__comment">// prototype then draws this screen again, which would restart the game.</span>
+<span class="app-code__keyword">const</span> <span class="app-code__title function_">stored</span> = (<span class="app-code__params"></span>) =&gt; <span class="app-code__title class_">Number</span>(component.<span class="app-code__property">attributes</span>.<span class="app-code__property">best</span>) || <span class="app-code__number">0</span>
+<span class="app-code__keyword">let</span> width, height, game, best = <span class="app-code__title function_">stored</span>(), last
+
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">size</span>(<span class="app-code__params"></span>) {
+  <span class="app-code__keyword">const</span> scale = devicePixelRatio || <span class="app-code__number">1</span>
+  width = canvas.<span class="app-code__property">clientWidth</span>
+  height = canvas.<span class="app-code__property">clientHeight</span>
+  canvas.<span class="app-code__property">width</span> = width * scale
+  canvas.<span class="app-code__property">height</span> = height * scale
+  context.<span class="app-code__title function_">setTransform</span>(scale, <span class="app-code__number">0</span>, <span class="app-code__number">0</span>, scale, <span class="app-code__number">0</span>, <span class="app-code__number">0</span>)
+}
+
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">reset</span>(<span class="app-code__params"></span>) {
+  game = { <span class="app-code__attr">state</span>: <span class="app-code__string">&#x27;ready&#x27;</span>, <span class="app-code__attr">y</span>: height / <span class="app-code__number">2</span>, <span class="app-code__attr">velocity</span>: <span class="app-code__number">0</span>, <span class="app-code__attr">columns</span>: [], <span class="app-code__attr">until</span>: <span class="app-code__number">0.6</span>, <span class="app-code__attr">score</span>: <span class="app-code__number">0</span> }
+  over.<span class="app-code__property">hidden</span> = <span class="app-code__literal">true</span>
+}
+
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">hop</span>(<span class="app-code__params"></span>) {
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> === <span class="app-code__string">&#x27;over&#x27;</span>) { <span class="app-code__title function_">reset</span>(); <span class="app-code__keyword">return</span> }
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> === <span class="app-code__string">&#x27;ready&#x27;</span>) game.<span class="app-code__property">state</span> = <span class="app-code__string">&#x27;playing&#x27;</span>
+  game.<span class="app-code__property">velocity</span> = <span class="app-code__variable constant_">HOP</span>
+}
+
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">end</span>(<span class="app-code__params"></span>) {
+  game.<span class="app-code__property">state</span> = <span class="app-code__string">&#x27;over&#x27;</span>
+  <span class="app-code__keyword">const</span> beaten = game.<span class="app-code__property">score</span> &gt; best
+  best = <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">max</span>(best, game.<span class="app-code__property">score</span>)
+  component.<span class="app-code__title function_">send</span>(game.<span class="app-code__property">score</span>)
+  over.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__title&#x27;</span>).<span class="app-code__property">textContent</span> = <span class="app-code__string">`<span class="app-code__subst">${player()}</span> scored <span class="app-code__subst">${game.score}</span>`</span>
+  over.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__best&#x27;</span>).<span class="app-code__property">textContent</span> = beaten &amp;&amp; game.<span class="app-code__property">score</span> &gt; <span class="app-code__number">0</span> ? <span class="app-code__string">&#x27;A new high score!&#x27;</span> : <span class="app-code__string">`High score: <span class="app-code__subst">${best}</span>`</span>
+  over.<span class="app-code__property">hidden</span> = <span class="app-code__literal">false</span>
+  canvas.<span class="app-code__title function_">setAttribute</span>(<span class="app-code__string">&#x27;aria-label&#x27;</span>, <span class="app-code__string">`Game over. <span class="app-code__subst">${player()}</span> scored <span class="app-code__subst">${game.score}</span>.`</span>)
+}
+
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">step</span>(<span class="app-code__params">seconds</span>) {
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> !== <span class="app-code__string">&#x27;playing&#x27;</span>) <span class="app-code__keyword">return</span>
+  game.<span class="app-code__property">velocity</span> += <span class="app-code__variable constant_">GRAVITY</span> * seconds
+  game.<span class="app-code__property">y</span> += game.<span class="app-code__property">velocity</span> * seconds
+  game.<span class="app-code__property">until</span> -= seconds
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">until</span> &lt;= <span class="app-code__number">0</span>) {
+    game.<span class="app-code__property">until</span> = <span class="app-code__variable constant_">EVERY</span>
+    <span class="app-code__keyword">const</span> top = <span class="app-code__number">40</span> + <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">random</span>() * (height - <span class="app-code__variable constant_">GAP</span> - <span class="app-code__number">80</span>)
+    game.<span class="app-code__property">columns</span>.<span class="app-code__title function_">push</span>({ <span class="app-code__attr">x</span>: width, top, <span class="app-code__attr">passed</span>: <span class="app-code__literal">false</span> })
   }
-
-  <span class="app-code__keyword">const</span> <span class="app-code__variable constant_">GRAVITY</span> = <span class="app-code__number">1500</span>, <span class="app-code__variable constant_">HOP</span> = -<span class="app-code__number">460</span>, <span class="app-code__variable constant_">SPEED</span> = <span class="app-code__number">150</span>, <span class="app-code__variable constant_">GAP</span> = <span class="app-code__number">150</span>, <span class="app-code__variable constant_">WIDTH</span> = <span class="app-code__number">56</span>, <span class="app-code__variable constant_">EVERY</span> = <span class="app-code__number">1.5</span>
-  <span class="app-code__keyword">let</span> width, height, game, best = <span class="app-code__number">0</span>, last
-
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">size</span>(<span class="app-code__params"></span>) {
-    <span class="app-code__keyword">const</span> scale = devicePixelRatio || <span class="app-code__number">1</span>
-    width = canvas.<span class="app-code__property">clientWidth</span>
-    height = canvas.<span class="app-code__property">clientHeight</span>
-    canvas.<span class="app-code__property">width</span> = width * scale
-    canvas.<span class="app-code__property">height</span> = height * scale
-    context.<span class="app-code__title function_">setTransform</span>(scale, <span class="app-code__number">0</span>, <span class="app-code__number">0</span>, scale, <span class="app-code__number">0</span>, <span class="app-code__number">0</span>)
+  <span class="app-code__keyword">const</span> x = width * <span class="app-code__number">0.3</span>, r = <span class="app-code__number">14</span>
+  <span class="app-code__keyword">for</span> (<span class="app-code__keyword">const</span> column <span class="app-code__keyword">of</span> game.<span class="app-code__property">columns</span>) {
+    column.<span class="app-code__property">x</span> -= <span class="app-code__variable constant_">SPEED</span> * seconds
+    <span class="app-code__keyword">if</span> (!column.<span class="app-code__property">passed</span> &amp;&amp; column.<span class="app-code__property">x</span> + <span class="app-code__variable constant_">WIDTH</span> &lt; x - r) { column.<span class="app-code__property">passed</span> = <span class="app-code__literal">true</span>; game.<span class="app-code__property">score</span> += <span class="app-code__number">1</span> }
+    <span class="app-code__keyword">const</span> across = x + r &gt; column.<span class="app-code__property">x</span> &amp;&amp; x - r &lt; column.<span class="app-code__property">x</span> + <span class="app-code__variable constant_">WIDTH</span>
+    <span class="app-code__keyword">const</span> outside = game.<span class="app-code__property">y</span> - r &lt; column.<span class="app-code__property">top</span> || game.<span class="app-code__property">y</span> + r &gt; column.<span class="app-code__property">top</span> + <span class="app-code__variable constant_">GAP</span>
+    <span class="app-code__keyword">if</span> (across &amp;&amp; outside) <span class="app-code__keyword">return</span> <span class="app-code__title function_">end</span>()
   }
+  game.<span class="app-code__property">columns</span> = game.<span class="app-code__property">columns</span>.<span class="app-code__title function_">filter</span>(<span class="app-code__function"><span class="app-code__params">column</span> =&gt;</span> column.<span class="app-code__property">x</span> + <span class="app-code__variable constant_">WIDTH</span> &gt; <span class="app-code__number">0</span>)
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">y</span> + r &gt; height || game.<span class="app-code__property">y</span> - r &lt; <span class="app-code__number">0</span>) <span class="app-code__title function_">end</span>()
+}
 
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">reset</span>(<span class="app-code__params"></span>) {
-    game = { <span class="app-code__attr">state</span>: <span class="app-code__string">&#x27;ready&#x27;</span>, <span class="app-code__attr">y</span>: height / <span class="app-code__number">2</span>, <span class="app-code__attr">velocity</span>: <span class="app-code__number">0</span>, <span class="app-code__attr">columns</span>: [], <span class="app-code__attr">until</span>: <span class="app-code__number">0.6</span>, <span class="app-code__attr">score</span>: <span class="app-code__number">0</span> }
-    over.<span class="app-code__property">hidden</span> = <span class="app-code__literal">true</span>
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">draw</span>(<span class="app-code__params"></span>) {
+  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">sky</span>
+  context.<span class="app-code__title function_">fillRect</span>(<span class="app-code__number">0</span>, <span class="app-code__number">0</span>, width, height)
+  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">column</span>
+  <span class="app-code__keyword">for</span> (<span class="app-code__keyword">const</span> column <span class="app-code__keyword">of</span> game.<span class="app-code__property">columns</span>) {
+    context.<span class="app-code__title function_">beginPath</span>()
+    context.<span class="app-code__title function_">roundRect</span>(column.<span class="app-code__property">x</span>, -<span class="app-code__number">8</span>, <span class="app-code__variable constant_">WIDTH</span>, column.<span class="app-code__property">top</span> + <span class="app-code__number">8</span>, <span class="app-code__number">8</span>)
+    context.<span class="app-code__title function_">roundRect</span>(column.<span class="app-code__property">x</span>, column.<span class="app-code__property">top</span> + <span class="app-code__variable constant_">GAP</span>, <span class="app-code__variable constant_">WIDTH</span>, height - column.<span class="app-code__property">top</span> - <span class="app-code__variable constant_">GAP</span> + <span class="app-code__number">8</span>, <span class="app-code__number">8</span>)
+    context.<span class="app-code__title function_">fill</span>()
   }
+  <span class="app-code__comment">// The hopper: a ball with an eye, tilted as it rises and falls.</span>
+  <span class="app-code__keyword">const</span> x = width * <span class="app-code__number">0.3</span>
+  context.<span class="app-code__title function_">save</span>()
+  context.<span class="app-code__title function_">translate</span>(x, game.<span class="app-code__property">y</span>)
+  context.<span class="app-code__title function_">rotate</span>(<span class="app-code__title class_">Math</span>.<span class="app-code__title function_">max</span>(-<span class="app-code__number">0.5</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">min</span>(<span class="app-code__number">0.8</span>, game.<span class="app-code__property">velocity</span> / <span class="app-code__number">900</span>)))
+  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">hopper</span>
+  context.<span class="app-code__title function_">beginPath</span>(); context.<span class="app-code__title function_">arc</span>(<span class="app-code__number">0</span>, <span class="app-code__number">0</span>, <span class="app-code__number">14</span>, <span class="app-code__number">0</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__property">PI</span> * <span class="app-code__number">2</span>); context.<span class="app-code__title function_">fill</span>()
+  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">sky</span>
+  context.<span class="app-code__title function_">beginPath</span>(); context.<span class="app-code__title function_">arc</span>(<span class="app-code__number">5</span>, -<span class="app-code__number">4</span>, <span class="app-code__number">4</span>, <span class="app-code__number">0</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__property">PI</span> * <span class="app-code__number">2</span>); context.<span class="app-code__title function_">fill</span>()
+  context.<span class="app-code__title function_">restore</span>()
 
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">hop</span>(<span class="app-code__params"></span>) {
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> === <span class="app-code__string">&#x27;over&#x27;</span>) { <span class="app-code__title function_">reset</span>(); <span class="app-code__keyword">return</span> }
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> === <span class="app-code__string">&#x27;ready&#x27;</span>) game.<span class="app-code__property">state</span> = <span class="app-code__string">&#x27;playing&#x27;</span>
-    game.<span class="app-code__property">velocity</span> = <span class="app-code__variable constant_">HOP</span>
+  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">text</span>
+  context.<span class="app-code__property">textAlign</span> = <span class="app-code__string">&#x27;center&#x27;</span>
+  context.<span class="app-code__property">font</span> = <span class="app-code__string">&#x27;700 40px system-ui, -apple-system, sans-serif&#x27;</span>
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> !== <span class="app-code__string">&#x27;over&#x27;</span>) context.<span class="app-code__title function_">fillText</span>(<span class="app-code__title class_">String</span>(game.<span class="app-code__property">score</span>), width / <span class="app-code__number">2</span>, <span class="app-code__number">64</span>)
+  <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> === <span class="app-code__string">&#x27;ready&#x27;</span>) {
+    context.<span class="app-code__property">font</span> = <span class="app-code__string">&#x27;600 17px system-ui, -apple-system, sans-serif&#x27;</span>
+    context.<span class="app-code__title function_">fillText</span>(<span class="app-code__string">`Tap to hop, <span class="app-code__subst">${player()}</span>`</span>, width / <span class="app-code__number">2</span>, height / <span class="app-code__number">2</span> + <span class="app-code__number">64</span>)
   }
+}
 
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">end</span>(<span class="app-code__params"></span>) {
-    game.<span class="app-code__property">state</span> = <span class="app-code__string">&#x27;over&#x27;</span>
-    best = <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">max</span>(best, game.<span class="app-code__property">score</span>)
-    component.<span class="app-code__title function_">send</span>(game.<span class="app-code__property">score</span>)
-    over.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__title&#x27;</span>).<span class="app-code__property">textContent</span> = <span class="app-code__string">`<span class="app-code__subst">${player()}</span> scored <span class="app-code__subst">${game.score}</span>`</span>
-    over.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__best&#x27;</span>).<span class="app-code__property">textContent</span> = <span class="app-code__string">`Best this time: <span class="app-code__subst">${best}</span>`</span>
-    over.<span class="app-code__property">hidden</span> = <span class="app-code__literal">false</span>
-    canvas.<span class="app-code__title function_">setAttribute</span>(<span class="app-code__string">&#x27;aria-label&#x27;</span>, <span class="app-code__string">`Game over. <span class="app-code__subst">${player()}</span> scored <span class="app-code__subst">${game.score}</span>.`</span>)
-  }
-
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">step</span>(<span class="app-code__params">seconds</span>) {
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> !== <span class="app-code__string">&#x27;playing&#x27;</span>) <span class="app-code__keyword">return</span>
-    game.<span class="app-code__property">velocity</span> += <span class="app-code__variable constant_">GRAVITY</span> * seconds
-    game.<span class="app-code__property">y</span> += game.<span class="app-code__property">velocity</span> * seconds
-    game.<span class="app-code__property">until</span> -= seconds
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">until</span> &lt;= <span class="app-code__number">0</span>) {
-      game.<span class="app-code__property">until</span> = <span class="app-code__variable constant_">EVERY</span>
-      <span class="app-code__keyword">const</span> top = <span class="app-code__number">40</span> + <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">random</span>() * (height - <span class="app-code__variable constant_">GAP</span> - <span class="app-code__number">80</span>)
-      game.<span class="app-code__property">columns</span>.<span class="app-code__title function_">push</span>({ <span class="app-code__attr">x</span>: width, top, <span class="app-code__attr">passed</span>: <span class="app-code__literal">false</span> })
-    }
-    <span class="app-code__keyword">const</span> x = width * <span class="app-code__number">0.3</span>, r = <span class="app-code__number">14</span>
-    <span class="app-code__keyword">for</span> (<span class="app-code__keyword">const</span> column <span class="app-code__keyword">of</span> game.<span class="app-code__property">columns</span>) {
-      column.<span class="app-code__property">x</span> -= <span class="app-code__variable constant_">SPEED</span> * seconds
-      <span class="app-code__keyword">if</span> (!column.<span class="app-code__property">passed</span> &amp;&amp; column.<span class="app-code__property">x</span> + <span class="app-code__variable constant_">WIDTH</span> &lt; x - r) { column.<span class="app-code__property">passed</span> = <span class="app-code__literal">true</span>; game.<span class="app-code__property">score</span> += <span class="app-code__number">1</span> }
-      <span class="app-code__keyword">const</span> across = x + r &gt; column.<span class="app-code__property">x</span> &amp;&amp; x - r &lt; column.<span class="app-code__property">x</span> + <span class="app-code__variable constant_">WIDTH</span>
-      <span class="app-code__keyword">const</span> outside = game.<span class="app-code__property">y</span> - r &lt; column.<span class="app-code__property">top</span> || game.<span class="app-code__property">y</span> + r &gt; column.<span class="app-code__property">top</span> + <span class="app-code__variable constant_">GAP</span>
-      <span class="app-code__keyword">if</span> (across &amp;&amp; outside) <span class="app-code__keyword">return</span> <span class="app-code__title function_">end</span>()
-    }
-    game.<span class="app-code__property">columns</span> = game.<span class="app-code__property">columns</span>.<span class="app-code__title function_">filter</span>(<span class="app-code__function"><span class="app-code__params">column</span> =&gt;</span> column.<span class="app-code__property">x</span> + <span class="app-code__variable constant_">WIDTH</span> &gt; <span class="app-code__number">0</span>)
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">y</span> + r &gt; height || game.<span class="app-code__property">y</span> - r &lt; <span class="app-code__number">0</span>) <span class="app-code__title function_">end</span>()
-  }
-
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">draw</span>(<span class="app-code__params"></span>) {
-    context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">sky</span>
-    context.<span class="app-code__title function_">fillRect</span>(<span class="app-code__number">0</span>, <span class="app-code__number">0</span>, width, height)
-    context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">column</span>
-    <span class="app-code__keyword">for</span> (<span class="app-code__keyword">const</span> column <span class="app-code__keyword">of</span> game.<span class="app-code__property">columns</span>) {
-      context.<span class="app-code__title function_">beginPath</span>()
-      context.<span class="app-code__title function_">roundRect</span>(column.<span class="app-code__property">x</span>, -<span class="app-code__number">8</span>, <span class="app-code__variable constant_">WIDTH</span>, column.<span class="app-code__property">top</span> + <span class="app-code__number">8</span>, <span class="app-code__number">8</span>)
-      context.<span class="app-code__title function_">roundRect</span>(column.<span class="app-code__property">x</span>, column.<span class="app-code__property">top</span> + <span class="app-code__variable constant_">GAP</span>, <span class="app-code__variable constant_">WIDTH</span>, height - column.<span class="app-code__property">top</span> - <span class="app-code__variable constant_">GAP</span> + <span class="app-code__number">8</span>, <span class="app-code__number">8</span>)
-      context.<span class="app-code__title function_">fill</span>()
-    }
-    <span class="app-code__comment">// The hopper: a ball with an eye, tilted as it rises and falls.</span>
-    <span class="app-code__keyword">const</span> x = width * <span class="app-code__number">0.3</span>
-    context.<span class="app-code__title function_">save</span>()
-    context.<span class="app-code__title function_">translate</span>(x, game.<span class="app-code__property">y</span>)
-    context.<span class="app-code__title function_">rotate</span>(<span class="app-code__title class_">Math</span>.<span class="app-code__title function_">max</span>(-<span class="app-code__number">0.5</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">min</span>(<span class="app-code__number">0.8</span>, game.<span class="app-code__property">velocity</span> / <span class="app-code__number">900</span>)))
-    context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">hopper</span>
-    context.<span class="app-code__title function_">beginPath</span>(); context.<span class="app-code__title function_">arc</span>(<span class="app-code__number">0</span>, <span class="app-code__number">0</span>, <span class="app-code__number">14</span>, <span class="app-code__number">0</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__property">PI</span> * <span class="app-code__number">2</span>); context.<span class="app-code__title function_">fill</span>()
-    context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">sky</span>
-    context.<span class="app-code__title function_">beginPath</span>(); context.<span class="app-code__title function_">arc</span>(<span class="app-code__number">5</span>, -<span class="app-code__number">4</span>, <span class="app-code__number">4</span>, <span class="app-code__number">0</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__property">PI</span> * <span class="app-code__number">2</span>); context.<span class="app-code__title function_">fill</span>()
-    context.<span class="app-code__title function_">restore</span>()
-
-    context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">text</span>
-    context.<span class="app-code__property">textAlign</span> = <span class="app-code__string">&#x27;center&#x27;</span>
-    context.<span class="app-code__property">font</span> = <span class="app-code__string">&#x27;700 40px system-ui, -apple-system, sans-serif&#x27;</span>
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> !== <span class="app-code__string">&#x27;over&#x27;</span>) context.<span class="app-code__title function_">fillText</span>(<span class="app-code__title class_">String</span>(game.<span class="app-code__property">score</span>), width / <span class="app-code__number">2</span>, <span class="app-code__number">64</span>)
-    <span class="app-code__keyword">if</span> (game.<span class="app-code__property">state</span> === <span class="app-code__string">&#x27;ready&#x27;</span>) {
-      context.<span class="app-code__property">font</span> = <span class="app-code__string">&#x27;600 17px system-ui, -apple-system, sans-serif&#x27;</span>
-      context.<span class="app-code__title function_">fillText</span>(<span class="app-code__string">`Tap to hop, <span class="app-code__subst">${player()}</span>`</span>, width / <span class="app-code__number">2</span>, height / <span class="app-code__number">2</span> + <span class="app-code__number">64</span>)
-    }
-  }
-
-  <span class="app-code__keyword">function</span> <span class="app-code__title function_">frame</span>(<span class="app-code__params">now</span>) {
-    <span class="app-code__keyword">const</span> seconds = last === <span class="app-code__literal">undefined</span> ? <span class="app-code__number">0</span> : <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">min</span>((now - last) / <span class="app-code__number">1000</span>, <span class="app-code__number">1</span> / <span class="app-code__number">20</span>)
-    last = now
-    <span class="app-code__title function_">step</span>(seconds)
-    <span class="app-code__title function_">draw</span>()
-    <span class="app-code__title function_">requestAnimationFrame</span>(frame)
-  }
-
-  canvas.<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;pointerdown&#x27;</span>, <span class="app-code__function"><span class="app-code__params">event</span> =&gt;</span> { event.<span class="app-code__title function_">preventDefault</span>(); <span class="app-code__title function_">hop</span>() })
-  canvas.<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;keydown&#x27;</span>, <span class="app-code__function"><span class="app-code__params">event</span> =&gt;</span> { <span class="app-code__keyword">if</span> (event.<span class="app-code__property">key</span> === <span class="app-code__string">&#x27; &#x27;</span> || event.<span class="app-code__property">key</span> === <span class="app-code__string">&#x27;Enter&#x27;</span>) { event.<span class="app-code__title function_">preventDefault</span>(); <span class="app-code__title function_">hop</span>() } })
-  over.<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;pointerdown&#x27;</span>, <span class="app-code__function"><span class="app-code__params">event</span> =&gt;</span> { <span class="app-code__keyword">if</span> (!event.<span class="app-code__property">target</span>.<span class="app-code__title function_">closest</span>(<span class="app-code__string">&#x27;button&#x27;</span>)) <span class="app-code__title function_">hop</span>() })
-  over.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__submit&#x27;</span>).<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;click&#x27;</span>, <span class="app-code__function">() =&gt;</span> component.<span class="app-code__title function_">press</span>())
-  component.<span class="app-code__title function_">onAttributes</span>(<span class="app-code__function">() =&gt;</span> <span class="app-code__title function_">draw</span>())
-  <span class="app-code__title function_">matchMedia</span>(<span class="app-code__string">&#x27;(prefers-color-scheme: dark)&#x27;</span>).<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;change&#x27;</span>, readColours)
-
-  <span class="app-code__title function_">readColours</span>()
-  <span class="app-code__title function_">size</span>()
-  <span class="app-code__title function_">reset</span>()
-  <span class="app-code__keyword">new</span> <span class="app-code__title class_">ResizeObserver</span>(size).<span class="app-code__title function_">observe</span>(canvas)
+<span class="app-code__keyword">function</span> <span class="app-code__title function_">frame</span>(<span class="app-code__params">now</span>) {
+  <span class="app-code__keyword">const</span> seconds = last === <span class="app-code__literal">undefined</span> ? <span class="app-code__number">0</span> : <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">min</span>((now - last) / <span class="app-code__number">1000</span>, <span class="app-code__number">1</span> / <span class="app-code__number">20</span>)
+  last = now
+  <span class="app-code__title function_">step</span>(seconds)
+  <span class="app-code__title function_">draw</span>()
   <span class="app-code__title function_">requestAnimationFrame</span>(frame)
-</span><span class="app-code__tag">&lt;/<span class="app-code__name">script</span>&gt;</span>
+}
+
+canvas.<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;pointerdown&#x27;</span>, <span class="app-code__function"><span class="app-code__params">event</span> =&gt;</span> { event.<span class="app-code__title function_">preventDefault</span>(); <span class="app-code__title function_">hop</span>() })
+canvas.<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;keydown&#x27;</span>, <span class="app-code__function"><span class="app-code__params">event</span> =&gt;</span> { <span class="app-code__keyword">if</span> (event.<span class="app-code__property">key</span> === <span class="app-code__string">&#x27; &#x27;</span> || event.<span class="app-code__property">key</span> === <span class="app-code__string">&#x27;Enter&#x27;</span>) { event.<span class="app-code__title function_">preventDefault</span>(); <span class="app-code__title function_">hop</span>() } })
+over.<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;pointerdown&#x27;</span>, <span class="app-code__function"><span class="app-code__params">event</span> =&gt;</span> { <span class="app-code__keyword">if</span> (!event.<span class="app-code__property">target</span>.<span class="app-code__title function_">closest</span>(<span class="app-code__string">&#x27;button&#x27;</span>)) <span class="app-code__title function_">hop</span>() })
+over.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__submit&#x27;</span>).<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;click&#x27;</span>, <span class="app-code__function">() =&gt;</span> {
+  <span class="app-code__keyword">if</span> (best &gt; <span class="app-code__title function_">stored</span>()) component.<span class="app-code__title function_">send</span>(best, <span class="app-code__string">&#x27;best&#x27;</span>)
+  component.<span class="app-code__title function_">press</span>()
+})
+component.<span class="app-code__title function_">onAttributes</span>(<span class="app-code__function">() =&gt;</span> <span class="app-code__title function_">draw</span>())
+<span class="app-code__title function_">matchMedia</span>(<span class="app-code__string">&#x27;(prefers-color-scheme: dark)&#x27;</span>).<span class="app-code__title function_">addEventListener</span>(<span class="app-code__string">&#x27;change&#x27;</span>, readColours)
+
+<span class="app-code__title function_">readColours</span>()
+<span class="app-code__title function_">size</span>()
+<span class="app-code__title function_">reset</span>()
+<span class="app-code__keyword">new</span> <span class="app-code__title class_">ResizeObserver</span>(size).<span class="app-code__title function_">observe</span>(canvas)
+<span class="app-code__title function_">requestAnimationFrame</span>(frame)
 
 </code></pre>
 

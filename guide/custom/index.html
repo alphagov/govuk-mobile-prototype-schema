@@ -153,7 +153,7 @@ Examples
 <p class="govuk-body">A custom component is for what the library’s components can’t do: a new kind of picture, a control that behaves in a new way, or a game. It’s written in HTML, CSS and JavaScript, kept inside the prototype, and run in a sandbox, so anyone’s prototype is still safe to open.</p>
 <p class="govuk-body">The <a href="/govuk-mobile-prototype-schema/examples/arcade/" class="govuk-link">Sky hopper example</a> has one: a game that takes the player’s name and sends back their score.</p>
 <h2 id="writing-one" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#writing-one"><span>Writing one</span></a></h2>
-<p class="govuk-body">A prototype keeps its custom components in <code class="app-code app-code--inline">custom-components</code>, by name. Each is one HTML file, as text: its markup, its <code class="app-code app-code--inline">&lt;style&gt;</code>s and its <code class="app-code app-code--inline">&lt;script&gt;</code>s.</p>
+<p class="govuk-body">A prototype keeps its custom components in <code class="app-code app-code--inline">custom-components</code>, by name. Each is in three parts, as a component in the library is in three files: its <code class="app-code app-code--inline">html</code>, its <code class="app-code app-code--inline">css</code> and its <code class="app-code app-code--inline">js</code>. Only <code class="app-code app-code--inline">html</code> is needed.</p>
 <pre class="app-code app-code--block app-code__language--json" tabindex="0"><code><span class="app-code__punctuation">{</span>
   <span class="app-code__attr">&quot;version&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;0&quot;</span><span class="app-code__punctuation">,</span>
   <span class="app-code__attr">&quot;id&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;counter&quot;</span><span class="app-code__punctuation">,</span>
@@ -162,17 +162,28 @@ Examples
   <span class="app-code__attr">&quot;screens&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
     <span class="app-code__attr">&quot;count&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
       <span class="app-code__attr">&quot;components&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">[</span>
-        <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;custom&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;component&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;counter&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;label&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;Taps&quot;</span> <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;name&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;taps&quot;</span> <span class="app-code__punctuation">}</span>
+        <span class="app-code__punctuation">{</span>
+          <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;custom&quot;</span><span class="app-code__punctuation">,</span>
+          <span class="app-code__attr">&quot;component&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;counter&quot;</span><span class="app-code__punctuation">,</span>
+          <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
+            <span class="app-code__attr">&quot;label&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;Taps&quot;</span>
+          <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
+          <span class="app-code__attr">&quot;name&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;taps&quot;</span>
+        <span class="app-code__punctuation">}</span>
       <span class="app-code__punctuation">]</span>
     <span class="app-code__punctuation">}</span>
   <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span>
   <span class="app-code__attr">&quot;custom-components&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
-    <span class="app-code__attr">&quot;counter&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;&lt;button class=\&quot;counter\&quot; type=\&quot;button\&quot;&gt;&lt;/button&gt;\n&lt;script&gt;\n  const button = document.querySelector(&#x27;.counter&#x27;)\n  let taps = 0\n  const show = () =&gt; button.textContent = `${component.attributes.label}: ${taps}`\n  button.addEventListener(&#x27;click&#x27;, () =&gt; { taps += 1; show(); component.send(taps) })\n  show()\n&lt;/script&gt;&quot;</span>
+    <span class="app-code__attr">&quot;counter&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
+      <span class="app-code__attr">&quot;html&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;&lt;button class=\&quot;counter\&quot; type=\&quot;button\&quot;&gt;&lt;/button&gt;&quot;</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;css&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;.counter { margin: 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--app-surface-list); }&quot;</span><span class="app-code__punctuation">,</span>
+      <span class="app-code__attr">&quot;js&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;const button = document.querySelector(&#x27;.counter&#x27;)\nlet taps = 0\nconst show = () =&gt; button.textContent = `${component.attributes.label}: ${taps}`\nbutton.addEventListener(&#x27;click&#x27;, () =&gt; { taps += 1; show(); component.send(taps) })\nshow()&quot;</span>
+    <span class="app-code__punctuation">}</span>
   <span class="app-code__punctuation">}</span>
 <span class="app-code__punctuation">}</span>
 </code></pre>
 
-<p class="govuk-body">It’s drawn inside a <code class="app-code app-code--inline">&lt;govuk-app&gt;</code>, with the library’s tokens, so its styles can use the app’s colours, type and spacing, such as <code class="app-code app-code--inline">var(--app-surface-list)</code>, and it follows light and dark mode.</p>
+<p class="govuk-body">Its CSS is added, then its HTML is drawn, then its JavaScript is run, as a module. It’s drawn inside a <code class="app-code app-code--inline">&lt;govuk-app&gt;</code>, with the library’s tokens, so its styles can use the app’s colours, type and spacing, such as <code class="app-code app-code--inline">var(--app-surface-list)</code>, and it follows light and dark mode.</p>
 <p class="govuk-body">Its scripts talk to the prototype through one object, <code class="app-code app-code--inline">component</code>:</p>
 <table tabindex="0" class="govuk-table">
 <thead class="govuk-table__head">
@@ -195,6 +206,10 @@ Examples
 <td class="govuk-table__cell">Keeps a value, text or a number, under its <code class="app-code app-code--inline">name</code>, as a field’s is</td>
 </tr>
 <tr class="govuk-table__row">
+<td class="govuk-table__cell"><code class="app-code app-code--inline">component.send(value, key)</code></td>
+<td class="govuk-table__cell">Keeps another, under what its <code class="app-code app-code--inline">values</code> says that key is kept as</td>
+</tr>
+<tr class="govuk-table__row">
 <td class="govuk-table__cell"><code class="app-code app-code--inline">component.press()</code></td>
 <td class="govuk-table__cell">Does its <code class="app-code app-code--inline">action</code>, as pressing a button does</td>
 </tr>
@@ -202,12 +217,14 @@ Examples
 </table>
 <h2 id="using-one" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#using-one"><span>Using one</span></a></h2>
 <p class="govuk-body">A screen uses a custom component like any other, with <code class="app-code app-code--inline">&quot;type&quot;: &quot;custom&quot;</code> and its name:</p>
-<pre class="app-code app-code--block app-code__language--json" tabindex="0"><code><span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;custom&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;component&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;sky-hopper&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;player&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ player }}&quot;</span> <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;name&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;score&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;action&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;go&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;result&quot;</span> <span class="app-code__punctuation">}</span> <span class="app-code__punctuation">}</span>
+<pre class="app-code app-code--block app-code__language--json" tabindex="0"><code><span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;custom&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;component&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;sky-hopper&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;player&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ player }}&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;best&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ high-score }}&quot;</span> <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;name&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;score&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;values&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;best&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;high-score&quot;</span> <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;action&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;go&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;result&quot;</span> <span class="app-code__punctuation">}</span> <span class="app-code__punctuation">}</span>
 </code></pre>
 
 <ul class="govuk-list govuk-list--bullet">
 <li><code class="app-code app-code--inline">attributes</code> are text, and can show values, as text can.</li>
 <li><code class="app-code app-code--inline">name</code> is what it sends is kept as, so other screens can show it, as <code class="app-code app-code--inline">{{ score }}</code>, or test it, with a condition.</li>
+<li><code class="app-code app-code--inline">values</code> lets it send more than one: each key it sends with, and what that’s kept as. Sky hopper sends a new high score with the key <code class="app-code app-code--inline">best</code>, kept as <code class="app-code app-code--inline">high-score</code>, which the first screen shows. It can set only the values named here, never another, such as the player’s name.</li>
+<li>A value it holds between visits to its screen, such as a high score, is the prototype’s: give it to the component as an attribute, and have the component send it back when it changes. The component itself can keep nothing.</li>
 <li><code class="app-code app-code--inline">action</code> is what <code class="app-code app-code--inline">component.press()</code> does. It’s always the one written here: the component can’t choose another.</li>
 <li><code class="app-code app-code--inline">when</code> and <code class="app-code app-code--inline">note</code> work as they do on any component.</li>
 </ul>
@@ -224,8 +241,8 @@ Examples
 <ul class="govuk-list govuk-list--bullet">
 <li><strong>Work offline.</strong> A custom component needs a connection, even in the installed app.</li>
 <li><strong>Draw outside its box.</strong> It’s as wide as the screen and as tall as it needs, but nothing it draws can go over the rest of the screen.</li>
-<li><strong>Keep its state when its screen is drawn again,</strong> as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value.</li>
-<li><strong>Run inline event handlers,</strong> such as <code class="app-code app-code--inline">onclick=&quot;&quot;</code>. Add listeners in a script instead.</li>
+<li><strong>Keep its state when its screen is drawn again,</strong> as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value, as Sky hopper’s own <code class="app-code app-code--inline">best</code> attribute does: so it sends a new high score only as it goes on to the next screen. What a component does at once, such as sending a value then pressing, is done together, so nothing is lost when its screen is drawn again.</li>
+<li><strong>Run scripts in its HTML,</strong> in a <code class="app-code app-code--inline">&lt;script&gt;</code> or an <code class="app-code app-code--inline">onclick=&quot;&quot;</code>. Its JavaScript goes in <code class="app-code app-code--inline">js</code>.</li>
 </ul>
 </div>
 
