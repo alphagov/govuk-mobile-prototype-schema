@@ -349,7 +349,7 @@ Reference
 <div class="govuk-details__text">
 <pre class="app-code app-code--block app-code__language--html" tabindex="0"><code><span class="app-code__comment">&lt;!--
   Sky hopper: tap to hop, and get through the gaps. A prototype&#x27;s own
-  component, run in a sandboxed frame. It reads `player` and the
+  component, run in a sandboxed frame, with its own picture, plane.svg. It reads `player` and the
   high score, `best`, from its attributes. It sends its score as its value
   when a game ends, and when the score is submitted, sends a new high score
   as `best`, then presses its action.
@@ -357,6 +357,7 @@ Reference
 <span class="app-code__tag">&lt;<span class="app-code__name">div</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper&quot;</span>&gt;</span>
   <span class="app-code__tag">&lt;<span class="app-code__name">canvas</span> <span class="app-code__attr">role</span>=<span class="app-code__string">&quot;img&quot;</span> <span class="app-code__attr">aria-label</span>=<span class="app-code__string">&quot;Sky hopper. Tap or press space to hop.&quot;</span> <span class="app-code__attr">tabindex</span>=<span class="app-code__string">&quot;0&quot;</span>&gt;</span><span class="app-code__tag">&lt;/<span class="app-code__name">canvas</span>&gt;</span>
   <span class="app-code__tag">&lt;<span class="app-code__name">div</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper__over&quot;</span> <span class="app-code__attr">hidden</span>&gt;</span>
+    <span class="app-code__tag">&lt;<span class="app-code__name">img</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper__plane&quot;</span> <span class="app-code__attr">src</span>=<span class="app-code__string">&quot;plane.svg&quot;</span> <span class="app-code__attr">alt</span>=<span class="app-code__string">&quot;&quot;</span>&gt;</span>
     <span class="app-code__tag">&lt;<span class="app-code__name">p</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper__title&quot;</span>&gt;</span><span class="app-code__tag">&lt;/<span class="app-code__name">p</span>&gt;</span>
     <span class="app-code__tag">&lt;<span class="app-code__name">p</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper__best&quot;</span>&gt;</span><span class="app-code__tag">&lt;/<span class="app-code__name">p</span>&gt;</span>
     <span class="app-code__tag">&lt;<span class="app-code__name">button</span> <span class="app-code__attr">class</span>=<span class="app-code__string">&quot;hopper__submit&quot;</span> <span class="app-code__attr">type</span>=<span class="app-code__string">&quot;button&quot;</span>&gt;</span>Submit score<span class="app-code__tag">&lt;/<span class="app-code__name">button</span>&gt;</span>
@@ -378,6 +379,7 @@ Reference
 <span class="app-code__selector-class">.hopper__over</span><span class="app-code__selector-attr">[hidden]</span> { <span class="app-code__attribute">display</span>: none; }
 <span class="app-code__selector-class">.hopper__title</span> { <span class="app-code__attribute">font-size</span>: <span class="app-code__built_in">var</span>(--app-font-title-<span class="app-code__number">2</span>-size); <span class="app-code__attribute">font-weight</span>: <span class="app-code__built_in">var</span>(--app-font-title-<span class="app-code__number">2</span>-weight); }
 <span class="app-code__selector-class">.hopper__submit</span> { <span class="app-code__attribute">justify-self</span>: center; <span class="app-code__attribute">min-height</span>: <span class="app-code__built_in">var</span>(--app-size-touch-target, <span class="app-code__number">44px</span>); <span class="app-code__attribute">padding</span>: <span class="app-code__number">0</span> <span class="app-code__number">24px</span>; <span class="app-code__attribute">border-radius</span>: <span class="app-code__built_in">var</span>(--app-radius-capsule, <span class="app-code__number">999px</span>); <span class="app-code__attribute">background</span>: <span class="app-code__built_in">var</span>(--app-surface-button-primary); <span class="app-code__attribute">color</span>: <span class="app-code__built_in">var</span>(--app-text-button-primary); <span class="app-code__attribute">font-weight</span>: <span class="app-code__number">600</span>; <span class="app-code__attribute">cursor</span>: pointer; }
+<span class="app-code__selector-class">.hopper__plane</span> { <span class="app-code__attribute">justify-self</span>: center; <span class="app-code__attribute">width</span>: <span class="app-code__number">64px</span>; <span class="app-code__attribute">height</span>: <span class="app-code__number">48px</span>; }
 
 </code></pre>
 
@@ -391,6 +393,9 @@ Reference
 <span class="app-code__keyword">const</span> over = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">querySelector</span>(<span class="app-code__string">&#x27;.hopper__over&#x27;</span>)
 <span class="app-code__keyword">const</span> context = canvas.<span class="app-code__title function_">getContext</span>(<span class="app-code__string">&#x27;2d&#x27;</span>)
 <span class="app-code__keyword">const</span> <span class="app-code__title function_">player</span> = (<span class="app-code__params"></span>) =&gt; component.<span class="app-code__property">attributes</span>.<span class="app-code__property">player</span> || <span class="app-code__string">&#x27;You&#x27;</span>
+<span class="app-code__comment">// The plane: one of the component&#x27;s own images, drawn on the canvas.</span>
+<span class="app-code__keyword">const</span> plane = <span class="app-code__keyword">new</span> <span class="app-code__title class_">Image</span>()
+plane.<span class="app-code__property">src</span> = component.<span class="app-code__property">images</span>[<span class="app-code__string">&#x27;plane.svg&#x27;</span>]
 
 <span class="app-code__comment">// The app&#x27;s colours, resolved from its tokens, so it follows light and dark.</span>
 <span class="app-code__keyword">const</span> probe = <span class="app-code__variable language_">document</span>.<span class="app-code__title function_">createElement</span>(<span class="app-code__string">&#x27;span&#x27;</span>)
@@ -400,7 +405,6 @@ Reference
 <span class="app-code__keyword">const</span> <span class="app-code__title function_">readColours</span> = (<span class="app-code__params"></span>) =&gt; colours = {
   <span class="app-code__attr">sky</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-surface-list&#x27;</span>),
   <span class="app-code__attr">column</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-surface-button-primary&#x27;</span>),
-  <span class="app-code__attr">hopper</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-illustration-mark&#x27;</span>),
   <span class="app-code__attr">text</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-text-primary&#x27;</span>),
   <span class="app-code__attr">quiet</span>: <span class="app-code__title function_">colour</span>(<span class="app-code__string">&#x27;--app-text-secondary&#x27;</span>),
 }
@@ -475,15 +479,12 @@ Reference
     context.<span class="app-code__title function_">roundRect</span>(column.<span class="app-code__property">x</span>, column.<span class="app-code__property">top</span> + <span class="app-code__variable constant_">GAP</span>, <span class="app-code__variable constant_">WIDTH</span>, height - column.<span class="app-code__property">top</span> - <span class="app-code__variable constant_">GAP</span> + <span class="app-code__number">8</span>, <span class="app-code__number">8</span>)
     context.<span class="app-code__title function_">fill</span>()
   }
-  <span class="app-code__comment">// The hopper: a ball with an eye, tilted as it rises and falls.</span>
+  <span class="app-code__comment">// The plane, tilted as it rises and falls.</span>
   <span class="app-code__keyword">const</span> x = width * <span class="app-code__number">0.3</span>
   context.<span class="app-code__title function_">save</span>()
   context.<span class="app-code__title function_">translate</span>(x, game.<span class="app-code__property">y</span>)
   context.<span class="app-code__title function_">rotate</span>(<span class="app-code__title class_">Math</span>.<span class="app-code__title function_">max</span>(-<span class="app-code__number">0.5</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__title function_">min</span>(<span class="app-code__number">0.8</span>, game.<span class="app-code__property">velocity</span> / <span class="app-code__number">900</span>)))
-  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">hopper</span>
-  context.<span class="app-code__title function_">beginPath</span>(); context.<span class="app-code__title function_">arc</span>(<span class="app-code__number">0</span>, <span class="app-code__number">0</span>, <span class="app-code__number">14</span>, <span class="app-code__number">0</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__property">PI</span> * <span class="app-code__number">2</span>); context.<span class="app-code__title function_">fill</span>()
-  context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">sky</span>
-  context.<span class="app-code__title function_">beginPath</span>(); context.<span class="app-code__title function_">arc</span>(<span class="app-code__number">5</span>, -<span class="app-code__number">4</span>, <span class="app-code__number">4</span>, <span class="app-code__number">0</span>, <span class="app-code__title class_">Math</span>.<span class="app-code__property">PI</span> * <span class="app-code__number">2</span>); context.<span class="app-code__title function_">fill</span>()
+  <span class="app-code__keyword">if</span> (plane.<span class="app-code__property">complete</span> &amp;&amp; plane.<span class="app-code__property">naturalWidth</span>) context.<span class="app-code__title function_">drawImage</span>(plane, -<span class="app-code__number">20</span>, -<span class="app-code__number">15</span>, <span class="app-code__number">40</span>, <span class="app-code__number">30</span>)
   context.<span class="app-code__title function_">restore</span>()
 
   context.<span class="app-code__property">fillStyle</span> = colours.<span class="app-code__property">text</span>
@@ -525,6 +526,10 @@ component.<span class="app-code__title function_">onAttributes</span>(<span clas
 
 </div>
 </details>
+<p class="govuk-body">Its images:</p>
+<ul class="govuk-list">
+<li><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCAzNiI+PHBhdGggZD0iTTMgMTcgTDQ1IDMgTDMwIDMzIEwyMiAyMSBaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxZDcwYjgiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTIyIDIxIEw0NSAzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDcwYjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIyIDIxIEwyNCAzMCBMMzAgMzMgWiIgZmlsbD0iIzhlYjhkYyIgc3Ryb2tlPSIjMWQ3MGI4IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt="" width="48" style="vertical-align: middle; margin-right: 8px"><code>plane.svg</code>, 381 bytes</li>
+</ul>
 </div>
 
 

@@ -103,10 +103,14 @@ const notes = createNotes(document, {
 // The prototype's custom components, each in a sandboxed frame, with the
 // library's foundation so they look like the app.
 const LIBRARY = '../node_modules/govuk-mobile-prototype-components/src/foundation/'
-const sandbox = createSandbox(document, {
+const text = url => fetch(url).then(response => response.text())
+const sandbox = prototype['custom-components'] && createSandbox(document, {
   // Each is in the prototype, as text, which opening it has checked.
   load: component => prototype['custom-components'][component],
-  styles: Promise.all(['tokens.css', 'base.css'].map(file => fetch(LIBRARY + file).then(response => response.text()))),
+  // What each frame's page is written from, fetched once, so the service
+  // worker keeps it.
+  runtime: await text('sandbox/runtime.js'),
+  styles: await Promise.all(['tokens.css', 'base.css'].map(file => text(LIBRARY + file))),
   scheme: () => document.getElementById('app').getAttribute('colour-scheme') ?? undefined,
   stopped: (component, why) => {
     notice.textContent = `The component "${component}" was stopped: ${why}.`

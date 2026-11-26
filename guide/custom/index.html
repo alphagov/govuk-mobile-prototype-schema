@@ -213,8 +213,26 @@ Examples
 <td class="govuk-table__cell"><code class="app-code app-code--inline">component.press()</code></td>
 <td class="govuk-table__cell">Does its <code class="app-code app-code--inline">action</code>, as pressing a button does</td>
 </tr>
+<tr class="govuk-table__row">
+<td class="govuk-table__cell"><code class="app-code app-code--inline">component.images</code></td>
+<td class="govuk-table__cell">Its <a href="#images" class="govuk-link">images</a>, by file name, as data URLs, such as for drawing on a canvas</td>
+</tr>
 </tbody>
 </table>
+<h2 id="images" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#images"><span>Images</span></a></h2>
+<p class="govuk-body">A custom component can carry its own pictures, in <code class="app-code app-code--inline">images</code>, by file name, each as a data URL, so the prototype is still one file and the pictures work offline:</p>
+<pre class="app-code app-code--block app-code__language--json" tabindex="0"><code><span class="app-code__attr">&quot;images&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span>
+  <span class="app-code__attr">&quot;plane.svg&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=&quot;</span>
+<span class="app-code__punctuation">}</span>
+</code></pre>
+
+<p class="govuk-body">Its HTML and CSS refer to one by its name, as if it were a file beside them, and its JavaScript finds it in <code class="app-code app-code--inline">component.images</code>:</p>
+<ul class="govuk-list govuk-list--bullet">
+<li><code class="app-code app-code--inline">&lt;img src=&quot;plane.svg&quot; alt=&quot;&quot;&gt;</code>, and in a <code class="app-code app-code--inline">&lt;source&gt;</code>’s <code class="app-code app-code--inline">srcset</code>, a <code class="app-code app-code--inline">&lt;video&gt;</code>’s <code class="app-code app-code--inline">poster</code> or an SVG <code class="app-code app-code--inline">&lt;image href&gt;</code></li>
+<li><code class="app-code app-code--inline">background: url(plane.svg)</code></li>
+<li><code class="app-code app-code--inline">plane.src = component.images['plane.svg']</code>, to draw it on a canvas, as Sky hopper draws its plane</li>
+</ul>
+<p class="govuk-body">A name can be a PNG, JPEG, GIF, WebP or SVG, and must say which: <code class="app-code app-code--inline">plane.png</code> must be a PNG. Each can be up to about 1MB. An agent can write the data for you from the picture’s file.</p>
 <h2 id="using-one" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#using-one"><span>Using one</span></a></h2>
 <p class="govuk-body">A screen uses a custom component like any other, with <code class="app-code app-code--inline">&quot;type&quot;: &quot;custom&quot;</code> and its name:</p>
 <pre class="app-code app-code--block app-code__language--json" tabindex="0"><code><span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;type&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;custom&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;component&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;sky-hopper&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;attributes&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;player&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ player }}&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;best&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;{{ high-score }}&quot;</span> <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;name&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;score&quot;</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;values&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;best&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;high-score&quot;</span> <span class="app-code__punctuation">}</span><span class="app-code__punctuation">,</span> <span class="app-code__attr">&quot;action&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__punctuation">{</span> <span class="app-code__attr">&quot;go&quot;</span><span class="app-code__punctuation">:</span> <span class="app-code__string">&quot;result&quot;</span> <span class="app-code__punctuation">}</span> <span class="app-code__punctuation">}</span>
@@ -239,10 +257,9 @@ Examples
 <p class="govuk-body">Code that tries is stopped. A component that tries to leave its frame is removed, and the viewer says so.</p>
 <h2 id="what-it-cant-do-yet" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#what-it-cant-do-yet"><span>What it can’t do yet</span></a></h2>
 <ul class="govuk-list govuk-list--bullet">
-<li><strong>Work offline.</strong> A custom component needs a connection, even in the installed app.</li>
 <li><strong>Draw outside its box.</strong> It’s as wide as the screen and as tall as it needs, but nothing it draws can go over the rest of the screen.</li>
 <li><strong>Keep its state when its screen is drawn again,</strong> as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value, as Sky hopper’s own <code class="app-code app-code--inline">best</code> attribute does: so it sends a new high score only as it goes on to the next screen. What a component does at once, such as sending a value then pressing, is done together, so nothing is lost when its screen is drawn again.</li>
-<li><strong>Run scripts in its HTML,</strong> in a <code class="app-code app-code--inline">&lt;script&gt;</code> or an <code class="app-code app-code--inline">onclick=&quot;&quot;</code>. Its JavaScript goes in <code class="app-code app-code--inline">js</code>.</li>
+<li><strong>Run scripts or styles in its HTML,</strong> in a <code class="app-code app-code--inline">&lt;script&gt;</code>, an <code class="app-code app-code--inline">onclick=&quot;&quot;</code>, a <code class="app-code app-code--inline">&lt;style&gt;</code> or a <code class="app-code app-code--inline">style=&quot;&quot;</code>. Its JavaScript goes in <code class="app-code app-code--inline">js</code>, and its CSS in <code class="app-code app-code--inline">css</code>. A script can still set styles, as <code class="app-code app-code--inline">element.style.color = …</code>.</li>
 </ul>
 </div>
 

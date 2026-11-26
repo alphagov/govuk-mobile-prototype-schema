@@ -9,10 +9,11 @@
  *   component.send(value)        sets the value it holds, under its `name`
  *   component.send(value, key)   sets one of the others its `values` lists
  *   component.press()            presses its `action`
+ *   component.images             its pictures, by file name, as data URLs
  *
  * Those are the only things that leave the frame, as messages the viewer
  * checks. The frame has an origin of its own and may connect nowhere
- * (index.html), so the component can't reach the viewer, its storage, other
+ * (src/adapters/sandbox.js), so the component can't reach the viewer, its storage, other
  * prototypes or the network.
  *
  * A component is in three parts, as a library component is in three files:
@@ -20,6 +21,11 @@
  * drawn, then the JS is run as a module, from a blob: URL, as the policy
  * allows no script inline: so a <script> in its HTML, or an onclick=""
  * attribute, does nothing, by design.
+ *
+ * Its `images` are data URLs, by file name, so a prototype stays one file
+ * and nothing is fetched. Its HTML and CSS refer to one by name, as files
+ * beside them would be, `<img src="plane.svg">` or `url(plane.svg)`, and
+ * each name is swapped for its data before anything is drawn.
  */
 (() => {
   const viewer = window.parent
@@ -35,9 +41,11 @@
   }
   let started = false
   let attributes = Object.freeze({})
+  let images = Object.freeze({})
 
   const component = {
     get attributes() { return attributes },
+    get images() { return images },
     onAttributes(listener) { if (typeof listener === 'function') listeners.push(listener) },
     send(value, key) { step(key === undefined ? { value } : { value, key: String(key) }) },
     press() { step({ press: true }) },
@@ -72,26 +80,44 @@
     setAttributes(given)
     // The frame's own page has no background or margin, and the same colour
     // scheme as the app, so the browser doesn't paint it white behind.
-    const page = document.createElement('style')
-    page.textContent = `html, body { margin: 0; background: transparent; color-scheme: ${scheme === 'light' || scheme === 'dark' ? scheme : 'light dark'} }`
-    document.head.append(page)
-    for (const css of styles) {
-      const style = document.createElement('style')
-      style.textContent = css
-      document.head.append(style)
+    // Styles are constructed, not <style>s, as the frame's policy, the
+    // viewer's, allows no styles inline. So its CSS goes in `css`: a <style>
+    // or a style="" in its HTML does nothing.
+    const sheet = css => {
+      const constructed = new CSSStyleSheet()
+      constructed.replaceSync(css)
+      return constructed
     }
+    const page = `html, body { margin: 0; background: transparent; color-scheme: ${scheme === 'light' || scheme === 'dark' ? scheme : 'light dark'} }`
 
     const app = document.createElement('govuk-app')
     if (scheme) app.setAttribute('colour-scheme', scheme)
     document.body.append(app)
 
     const { html = '', css = '', js = '' } = source
-    const style = document.createElement('style')
-    style.textContent = css
-    document.head.append(style)
+    images = Object.freeze(Object.fromEntries(Object.entries(source.images ?? {})
+      .filter(([, data]) => typeof data === 'string' && data.startsWith('data:image/'))))
+    const image = name => Object.hasOwn(images, name) ? images[name] : undefined
+    // url(plane.svg), with or without quotes, in its CSS.
+    const withImages = css.replace(/url\(\s*(['"]?)([^'")\s]+)\1\s*\)/g, (url, quote, name) => image(name) ? `url("${image(name)}")` : url)
+    document.adoptedStyleSheets = [page, ...styles, withImages].map(sheet)
     // Parsed, not written, and any script in it taken out, so only its js runs.
     const parsed = new DOMParser().parseFromString(html, 'text/html')
     for (const script of parsed.querySelectorAll('script')) script.remove()
+    // <img src="plane.svg">, a <source>'s srcset, a <video>'s poster, an SVG <image href>.
+    for (const element of parsed.querySelectorAll('[src], [poster], [srcset], image[href]')) {
+      for (const attribute of ['src', 'poster', 'href']) {
+        const name = element.getAttribute(attribute)
+        if (name !== null && image(name)) element.setAttribute(attribute, image(name))
+      }
+      const srcset = element.getAttribute('srcset')
+      if (srcset !== null) {
+        element.setAttribute('srcset', srcset.split(',').map(candidate => {
+          const [name, ...descriptors] = candidate.trim().split(/\s+/)
+          return [image(name) ?? name, ...descriptors].join(' ')
+        }).join(', '))
+      }
+    }
     app.append(...[...parsed.body.childNodes].map(node => document.importNode(node, true)))
     if (js) {
       const run = document.createElement('script')

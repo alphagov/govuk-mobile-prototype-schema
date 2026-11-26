@@ -22,6 +22,9 @@ export async function openPrototype(id, { load, validate, loadTable, validateTab
   if (errors.length > 0) return { errors: errors.map(error => `${error.at || '/'}: ${error.message}`) }
   const unknown = customUses(prototype).filter(({ component }) => !Object.hasOwn(prototype['custom-components'] ?? {}, component))
   if (unknown.length > 0) return { errors: unknown.map(({ at, component }) => `${at}/component: the prototype has no custom component called "${component}"`) }
+  const mislabelled = Object.entries(prototype['custom-components'] ?? {}).flatMap(([name, { images = {} }]) =>
+    Object.entries(images).filter(([file, data]) => !data.startsWith(`data:${imageType(file)};`)).map(([file]) => `/custom-components/${name}/images/${file}: isn't the kind of image its name says`))
+  if (mislabelled.length > 0) return { errors: mislabelled }
 
   const tables = {}
   for (const [name, version] of Object.entries(prototype.uses ?? {})) {
@@ -38,6 +41,12 @@ export async function openPrototype(id, { load, validate, loadTable, validateTab
     tables[name] = table
   }
   return { prototype, tables }
+}
+
+/** The type of image a file's name says it is. */
+function imageType(file) {
+  const extension = file.slice(file.lastIndexOf('.') + 1)
+  return { jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml' }[extension] ?? `image/${extension}`
 }
 
 /**
