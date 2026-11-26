@@ -31,10 +31,9 @@ A way to prototype the GOV.UK app without writing code. A prototype is one JSON 
 
 ## How it works
 
-- **Only what the app has.** A prototype can use only the library’s components, as the library defines them. The schema is made from the library’s own definitions, so it can’t drift from it.
+- **Built from the library.** A prototype uses the library’s components, as the library defines them. The schema is made from the library’s own definitions, so it can’t drift from it. New UI the library doesn’t have yet can be [proposed](/guide/proposed/) alongside it, and a way to compose new UI inside a prototype itself is being designed.
 - **Data, not code.** Text can show a value, and a screen can show or hide things, but nothing in a prototype is code. It’s safe to open anyone’s.
 - **Synthetic data.** A prototype takes facts, such as which council serves a postcode, from a bank of made-up data, so it behaves like the real thing without anyone’s details.
-- **It must match the app.** Each screen of the [app prototype](/examples/) is checked, pixel by pixel, against the library’s hand-written example of it.
 
 ## Find out more
 
