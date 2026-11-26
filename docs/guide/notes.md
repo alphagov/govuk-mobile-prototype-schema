@@ -3,7 +3,7 @@ layout: sub-navigation
 title: Notes
 description: Notes for the people looking at a prototype, about what’s on it.
 sectionKey: Guide
-order: 7
+order: 8
 ---
 
 ## Writing a note

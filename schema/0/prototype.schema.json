@@ -50,6 +50,12 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
       "additionalProperties": { "$ref": "#/$defs/derivation" }
     },
+    "custom-components": {
+      "description": "Components of the prototype's own, by name, each one HTML file as text: its markup, <style>s and <script>s. A screen uses one with `{ \"type\": \"custom\", \"component\": name }`. Its code runs only in a sandboxed frame, so it can't reach the viewer, other prototypes or the network.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
     "screens": {
       "description": "Every screen in the journey, by name.",
       "type": "object",

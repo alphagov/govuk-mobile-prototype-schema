@@ -1,0 +1,78 @@
+---
+layout: sub-navigation
+title: Custom components
+description: A prototype’s own components, in HTML, CSS and JavaScript, run in a sandbox.
+sectionKey: Guide
+order: 7
+---
+
+## When to write one
+
+A custom component is for what the library’s components can’t do: a new kind of picture, a control that behaves in a new way, or a game. It’s written in HTML, CSS and JavaScript, kept inside the prototype, and run in a sandbox, so anyone’s prototype is still safe to open.
+
+The [Sky hopper example](/examples/arcade/) has one: a game that takes the player’s name and sends back their score.
+
+## Writing one
+
+A prototype keeps its custom components in `custom-components`, by name. Each is one HTML file, as text: its markup, its `<style>`s and its `<script>`s.
+
+```json
+{
+  "version": "0",
+  "id": "counter",
+  "title": "A counter",
+  "start": "count",
+  "screens": {
+    "count": {
+      "components": [
+        { "type": "custom", "component": "counter", "attributes": { "label": "Taps" }, "name": "taps" }
+      ]
+    }
+  },
+  "custom-components": {
+    "counter": "<button class=\"counter\" type=\"button\"></button>\n<script>\n  const button = document.querySelector('.counter')\n  let taps = 0\n  const show = () => button.textContent = `${component.attributes.label}: ${taps}`\n  button.addEventListener('click', () => { taps += 1; show(); component.send(taps) })\n  show()\n</script>"
+  }
+}
+```
+
+It’s drawn inside a `<govuk-app>`, with the library’s tokens, so its styles can use the app’s colours, type and spacing, such as `var(--app-surface-list)`, and it follows light and dark mode.
+
+Its scripts talk to the prototype through one object, `component`:
+
+| | What it does |
+|---|---|
+| `component.attributes` | What the prototype gives it, with `{{ }}` filled in |
+| `component.onAttributes(fn)` | Calls `fn` with them again whenever they change |
+| `component.send(value)` | Keeps a value, text or a number, under its `name`, as a field’s is |
+| `component.press()` | Does its `action`, as pressing a button does |
+
+## Using one
+
+A screen uses a custom component like any other, with `"type": "custom"` and its name:
+
+```json
+{ "type": "custom", "component": "sky-hopper", "attributes": { "player": "{{ player }}" }, "name": "score", "action": { "go": "result" } }
+```
+
+- `attributes` are text, and can show values, as text can.
+- `name` is what it sends is kept as, so other screens can show it, as `{{ score }}`, or test it, with a condition.
+- `action` is what `component.press()` does. It’s always the one written here: the component can’t choose another.
+- `when` and `note` work as they do on any component.
+
+## The sandbox
+
+Each custom component runs in a frame of its own, with `sandbox="allow-scripts"` and a policy that lets it connect nowhere. So its code can’t:
+
+- reach the viewer, its storage, or any other prototype
+- send anything over the network, load anything from elsewhere, or open other pages
+- submit forms, open windows or show dialogs
+- do anything to the prototype except send a value and press its action
+
+Code that tries is stopped. A component that tries to leave its frame is removed, and the viewer says so.
+
+## What it can’t do yet
+
+- **Work offline.** A custom component needs a connection, even in the installed app.
+- **Draw outside its box.** It’s as wide as the screen and as tall as it needs, but nothing it draws can go over the rest of the screen.
+- **Keep its state when its screen is drawn again,** as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value.
+- **Run inline event handlers,** such as `onclick=""`. Add listeners in a script instead.

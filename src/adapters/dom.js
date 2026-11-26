@@ -43,7 +43,10 @@ const NAME = /^[a-z][a-z0-9-]*$/
  * top to bottom, with the elements drawn for it, to be marked.
  * Returns `show(view)`, for the journey's display port.
  */
-export function createDisplay(root, { journey, leave, frame, notes = () => {} }) {
+export function createDisplay(root, { journey, leave, frame, notes = () => {}, sandbox }) {
+  // A prototype's custom component, drawn in a sandboxed frame, if the viewer
+  // can draw them (src/adapters/sandbox.js).
+  const sandboxed = component => sandbox ? [sandbox(component, { change: journey.change, press: journey.press })] : []
   // The action of each element drawn with one, for a press to find.
   let actions = new WeakMap()
 
@@ -113,7 +116,7 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {} })
     const document = root.ownerDocument
     // Only the screen on top's: nothing behind a sheet can be looked at.
     const noted = []
-    const screen = drawScreen(document, view, actions, noted)
+    const screen = drawScreen(document, view, actions, noted, sandboxed)
     notes({ screen: view.note, items: noted })
     if (view.statusBar) frame?.setAttribute('status-bar', view.statusBar)
     else frame?.removeAttribute('status-bar')
@@ -128,7 +131,7 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {} })
     if (view.sheet.behind.screen !== over) sheet.setAttribute('present', '')
     over = view.sheet.behind.screen
     // Its actions are kept apart, as nothing behind a sheet can be pressed.
-    const behind = drawScreen(document, view.sheet.behind, new WeakMap())
+    const behind = drawScreen(document, view.sheet.behind, new WeakMap(), [], sandboxed)
     behind.setAttribute('slot', 'behind')
     sheet.append(behind, screen)
     root.replaceChildren(sheet)
@@ -194,10 +197,10 @@ function find(root, steps) {
 }
 
 /** A <govuk-app-screen>, with its attributes, and its components in it. */
-function drawScreen(document, { attributes = {}, components }, actions, notes = []) {
+function drawScreen(document, { attributes = {}, components }, actions, notes = [], sandboxed = () => []) {
   const element = document.createElement('govuk-app-screen')
   setAttributes(element, Object.entries(attributes))
-  element.append(...components.flatMap(component => draw(document, component, actions, notes)))
+  element.append(...components.flatMap(component => draw(document, component, actions, notes, sandboxed)))
   return element
 }
 
@@ -223,13 +226,18 @@ function nearestComponent(element) {
  * Its note, if it has one, is added to `notes` before those inside it, with
  * the elements drawn for it: a group's are its children's.
  */
-function draw(document, component, actions, notes) {
+function draw(document, component, actions, notes, sandboxed) {
   const note = typeof component.note === 'string' ? { text: component.note, elements: [] } : undefined
   if (note) notes.push(note)
-  const children = (component.children ?? []).flatMap(child => draw(document, child, actions, notes))
+  const children = (component.children ?? []).flatMap(child => draw(document, child, actions, notes, sandboxed))
   if (component.type === 'group') {
     if (note) note.elements = children
     return children
+  }
+  if (component.type === 'custom') {
+    const drawn = sandboxed(component)
+    if (note) note.elements = drawn
+    return drawn
   }
   if (!NAME.test(component.type)) return []
 
@@ -252,7 +260,7 @@ function draw(document, component, actions, notes) {
   if (typeof component.text === 'string') element.append(component.text)
   // Text with elements around some of its words, such as strong.
   if (Array.isArray(component.text)) {
-    element.append(...component.text.flatMap(part => typeof part === 'string' ? [part] : draw(document, part, actions, notes)))
+    element.append(...component.text.flatMap(part => typeof part === 'string' ? [part] : draw(document, part, actions, notes, sandboxed)))
   }
   element.append(...children)
   if (note) note.elements = [element]

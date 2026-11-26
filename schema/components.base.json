@@ -42,6 +42,32 @@
       ],
       "additionalProperties": false
     },
+    "custom": {
+      "description": "One of the prototype's custom components, from its `custom-components`, written in HTML, CSS and JavaScript. It's drawn in a sandboxed frame, so its code can't reach the viewer, other prototypes or the network. It can hold a value, set under its `name`, and press its `action`.",
+      "type": "object",
+      "properties": {
+        "type": { "const": "custom" },
+        "component": {
+          "description": "Which of the prototype's `custom-components`, by name.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "What it's given, as text, with `{{ }}` filled in. The component reads them as `component.attributes`.",
+          "type": "object",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": { "type": "string" }
+        },
+        "name": {
+          "description": "What the value it sends is kept as, for other screens to show or test.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "action": { "$ref": "#/$defs/action" },
+        "when": { "$ref": "#/$defs/when" },
+        "note": { "$ref": "#/$defs/note" }
+      },
+      "required": ["type", "component"],
+      "additionalProperties": false
+    },
     "action": {
       "description": "What pressing a button does. `submit` checks the screen's inputs and, if they are valid, follows the screen's `next`. `exit` leaves the prototype. `dismiss` closes the sheet the screen is in, however far into it, as Done at the end of a task does. `back` goes back a screen, as the navigation bar's back button does, and from a sheet's first screen closes the sheet, as its close button or Cancel does. An object with `go` goes straight to another screen without checking anything. An object with `set` keeps the values it gives, by name, and stays on the screen. An object with `tab` shows the tab that starts on that screen, where it was left, as the tab bar does; choosing the tab on show goes back to its first screen.",
       "oneOf": [

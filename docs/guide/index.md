@@ -34,4 +34,5 @@ Each page here covers one part, with examples taken from [the app prototype](/ex
 - [Lists and the data bank](/guide/lists/): looking facts up, and showing and filtering lists of them.
 - [Timing](/guide/timing/): screens that go on by themselves, as Chat’s replies arrive.
 - [Proposed components](/guide/proposed/): using a component the library doesn’t have yet.
+- [Custom components](/guide/custom/): a prototype’s own components, in HTML, CSS and JavaScript, run in a sandbox.
 - [Notes](/guide/notes/): notes for the people looking at a prototype, about what’s on it.

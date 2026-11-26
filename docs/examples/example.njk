@@ -40,3 +40,17 @@ eleventyComputed:
 </div>
 </details>
 {% endfor %}
+
+{% if example.custom.length %}
+<h2 class="govuk-heading-l">Its custom components</h2>
+<p class="govuk-body">Each is one HTML file, kept in the prototype’s <code>custom-components</code> as text, and run in a sandboxed frame. See <a class="govuk-link" href="/guide/custom/">custom components</a>.</p>
+{% for component in example.custom %}
+<h3 class="govuk-heading-m" id="custom-{{ component.name }}">{{ component.name }}</h3>
+<details class="govuk-details">
+<summary class="govuk-details__summary"><span class="govuk-details__summary-text">Show the HTML</span></summary>
+<div class="govuk-details__text">
+{{ ("```html\n" + component.html + "\n```") | markdown | safe }}
+</div>
+</details>
+{% endfor %}
+{% endif %}

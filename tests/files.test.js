@@ -33,7 +33,8 @@ function loads(file, found = new Set()) {
   return found
 }
 
-const viewer = ['viewer/', 'viewer/index.html', 'viewer/viewer.css', 'viewer/manifest.webmanifest', 'viewer/icon.svg']
+// The sandbox's page and runtime are loaded by the frames it makes, not imported.
+const viewer = ['viewer/', 'viewer/index.html', 'viewer/viewer.css', 'viewer/manifest.webmanifest', 'viewer/icon.svg', 'viewer/sandbox/index.html', 'viewer/sandbox/runtime.js']
 // Loaded by name, not by an import: every prototype, the bank's tables, and the schema's files.
 const loadedByName = [
   ...readdirSync('prototypes').map(file => `prototypes/${file}`),

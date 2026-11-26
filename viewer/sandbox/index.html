@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Where a prototype's own code runs: in a frame the viewer makes with
+       sandbox="allow-scripts" and nothing else, so it has an origin of its
+       own, with nothing in it, and can't reach the viewer, its storage or any
+       other prototype. This policy, set before any of that code, stops it
+       connecting anywhere, or loading anything from anywhere, so what it's
+       given can't leave. Code can make a policy stricter, never looser. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src 'self' data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sandboxed component</title>
+  <script src="runtime.js"></script>
+</head>
+<body></body>
+</html>

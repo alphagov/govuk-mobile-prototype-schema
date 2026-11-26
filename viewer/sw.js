@@ -3,7 +3,7 @@
 // Network first, so a change to any file is seen as soon as there is a
 // connection, and the cache is only the fallback. FILES is everything the
 // viewer loads, and tests/files.test.js fails if it's anything else.
-const CACHE = 'viewer-3'
+const CACHE = 'viewer-4'
 
 const LIBRARY = '../node_modules/govuk-mobile-prototype-components/'
 
@@ -15,6 +15,9 @@ const FILES = [
   'manifest.webmanifest',
   'icon.svg',
   '../prototypes/app.json',
+  '../prototypes/arcade.json',
+  'sandbox/index.html',
+  'sandbox/runtime.js',
   '../bank/councils.json',
   '../schema/0/common.schema.json',
   '../schema/0/components.schema.json',
@@ -163,6 +166,7 @@ const FILES = [
   '../src/use-cases/run-journey.js',
   '../src/domain/journey.js',
   '../src/adapters/load.js',
+  '../src/adapters/sandbox.js',
   '../src/adapters/dom.js',
   '../src/adapters/notes.js',
   '../src/adapters/shake.js',

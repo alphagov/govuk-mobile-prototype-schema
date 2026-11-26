@@ -35,6 +35,13 @@ hand-written example.
   feature and more than one journey needs it. It stays declarative, with no
   functions, recursion or arithmetic, so a prototype always finishes, is
   checked by the schema, and is safe to open.
+- **Code only in a sandbox.** What the schema can't describe, such as a new
+  control or a game, is a custom component: HTML, CSS and JavaScript kept in
+  the prototype's `custom-components`. Its code runs only in a frame with
+  `sandbox="allow-scripts"` and a policy that lets it connect nowhere
+  (`viewer/sandbox/`). It's given its attributes, and can send a value and
+  press its action, and nothing else. Nothing it sends is ever run, or added
+  to the viewer's page as markup.
 - **Hosted only under alphagov.** A page that looks like GOV.UK, with fields
   to fill in, on an address that isn't gov.uk, is what phishing looks like:
   Google Safe Browsing flagged an earlier copy of this site, on a domain of
@@ -49,12 +56,13 @@ hand-written example.
 |---|---|
 | `src/domain/` | The prototype format, validation and the journey: what each screen shows, and what pressing, typing and going back do. Pure: no DOM, no `fetch`, no storage, so it runs in node and the browser alike |
 | `src/use-cases/` | What the person can do: open a prototype, press, type, go back. They call the domain, and reach the outside only through the ports they're given |
-| `src/adapters/` | The edges: drawing a screen with the library's elements, loading a prototype, and the notes beside the phone, with a marker on each component they're about |
+| `src/adapters/` | The edges: drawing a screen with the library's elements, custom components in sandboxed frames (`sandbox.js`), loading a prototype, and the notes beside the phone, with a marker on each component they're about |
 | `schema/0/` | The prototype schema. `components.schema.json` is **generated** by `npm run build` from `schema/components.base.json` (what every component may have: `when`, actions, validation, groups) and the component library's own definitions. Edit those, never the generated file |
 | `prototypes/` | Prototypes, as JSON, each loaded by its id: `?prototype=app` |
 | `components/` | Components proposed for the library, which prototypes can use before they join it, such as Chat's saved details. Written as the library's are, with the library's foundation, and a definition marked `proposed`, so the schema includes them and they could join it as they are |
 | `bank/` | Synthetic data that prototypes take, such as which council serves a postcode, each table checked against its schema in `schema/0/` |
 | `viewer/` | The PWA: the page, with the library's frame around the phone, the service worker and manifest. `main.js` is the composition root, where adapters are made and handed to the use cases |
+| `viewer/sandbox/` | The page each custom component runs in, with its policy, and the runtime that gives the component its code and the `component` object |
 | `tools/serve.js` | A static file server for local use and the tests, from node's built-ins |
 | `tools/build.js` | Builds what's generated: the components schema |
 | `tools/compare.js` | Screenshots each prototype screen beside the library's hand-written example of it, and says where they differ |
@@ -94,9 +102,11 @@ commit.
   becomes `<govuk-app-text-field>`. Its `attributes` are its element's
   attributes, kept apart from the engine's own keys (`type`, `text`,
   `children`, `action`, `when`, `validation`, `name`), as some of the library's
-  attributes have the same names, such as a row's `type`. Nothing here draws a component of its own
-  or styles a library class. A screen that needs something the library doesn't
-  have has found a gap in the library, to be filled there.
+  attributes have the same names, such as a row's `type`. Nothing here styles
+  a library class. A screen that needs something the library doesn't have has
+  found a gap in it: a prototype's custom component fills it for that
+  prototype, and a proposed component, in `components/`, fills it for the
+  library.
 - **Pinned to a tag,** installed from GitHub with npm, and recorded in the
   lockfile. The version moves only on purpose. A test fails if it isn't pinned
   to a tag, or if anything else is a dependency.
@@ -184,6 +194,15 @@ commit.
   states of a screen, to look at.
 - **The viewer checks a prototype before running it,** and says what's wrong
   instead. The engine trusts what it's given.
+- **A custom component is `{ "type": "custom", "component": name }`,** one
+  of the prototype's `custom-components`, each one HTML file as text. Opening
+  a prototype checks that every one a screen uses is there. It takes
+  `attributes`, all text, with values filled in; `name`, what the value it
+  sends is kept as; and `action`, what pressing it does, always as written,
+  never one it chooses. It's drawn in a sandboxed frame that sizes itself to
+  what it draws. A frame that loads a second page has tried to leave, and is
+  removed. WebRTC is taken away before its code runs, as no policy can stop
+  it sending to any address.
 - **A test fails if the generated schema is stale,** so it can't drift from the
   pinned library.
 
@@ -229,6 +248,10 @@ commit.
 - **A new chat starts empty,** without the example's questions to try, which
   it offers once it can't answer what's asked. The comparison takes them out
   of the example.
+- **Custom components don't work offline.** The service worker doesn't
+  serve pages into sandboxed frames.
+- **Custom components restart when their screen is drawn again,** as a frame
+  reloads when it's put back into the page.
 
 ## Open questions
 
@@ -237,3 +260,7 @@ commit.
 - Who decides when the library's pinned version moves, and what checks it?
 - Once a prototype matches its hand-written example, should the library's
   examples be generated from prototypes, so there's one of each, not two?
+- Custom components can't leave their frame for anywhere outside the
+  viewer's own site, as the viewer's policy allows frames only from there.
+  On alphagov.github.io, that's every alphagov Pages site: should the viewer
+  have a domain of its own?

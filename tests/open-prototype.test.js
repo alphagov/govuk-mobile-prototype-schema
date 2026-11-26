@@ -54,3 +54,21 @@ test('a table that isn\'t in the bank says so', async () => {
   assert.deepEqual(await openPrototype('lookup', { load, validate: () => [], loadTable, validateTable: () => [] }),
     { errors: ['There\'s no table called "weather" in the bank'] })
 })
+
+test('a custom component a screen uses must be among the prototype\'s own', async () => {
+  const game = {
+    id: 'game',
+    'custom-components': { hopper: '<p>Hop</p>' },
+    screens: {
+      play: { components: [
+        { type: 'custom', component: 'hopper' },
+        { type: 'group', children: [{ type: 'custom', component: 'missing' }] },
+      ] },
+    },
+  }
+  assert.deepEqual(await openPrototype('game', { load: async () => game, validate: () => [] }), {
+    errors: ['/screens/play/components/1/children/0/component: the prototype has no custom component called "missing"'],
+  })
+  const fixed = { ...game, 'custom-components': { ...game['custom-components'], missing: '<p>Here</p>' } }
+  assert.deepEqual(await openPrototype('game', { load: async () => fixed, validate: () => [] }), { prototype: fixed, tables: {} })
+})

@@ -51,7 +51,7 @@ export function componentSchema(base, definitions) {
   const named = definitions.map(definition => definition.element)
   const twice = named.find((element, index) => named.indexOf(element) !== index)
   if (twice) throw new Error(`${twice} is defined twice: a proposed component has the same name as one in the library`)
-  const components = [...definitions.map(definition => typeOf(definition.element)), 'group']
+  const components = [...definitions.map(definition => typeOf(definition.element)), 'group', 'custom']
 
   // What may go inside each element that takes only some, with a group of
   // the same, so a group, such as one with `each`, can go wherever its
