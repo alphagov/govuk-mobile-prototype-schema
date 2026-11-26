@@ -9,6 +9,7 @@
  *   component.send(value)        sets the value it holds, under its `name`
  *   component.send(value, key)   sets one of the others its `values` lists
  *   component.press()            presses its `action`
+ *   component.images             its pictures, by file name, as data URLs
  *
  * Those are the only things that leave the frame, as messages the viewer
  * checks. The frame has an origin of its own and may connect nowhere
@@ -20,6 +21,11 @@
  * drawn, then the JS is run as a module, from a blob: URL, as the policy
  * allows no script inline: so a <script> in its HTML, or an onclick=""
  * attribute, does nothing, by design.
+ *
+ * Its `images` are data URLs, by file name, so a prototype stays one file
+ * and nothing is fetched. Its HTML and CSS refer to one by name, as files
+ * beside them would be, `<img src="plane.svg">` or `url(plane.svg)`, and
+ * each name is swapped for its data before anything is drawn.
  */
 (() => {
   const viewer = window.parent
@@ -35,9 +41,11 @@
   }
   let started = false
   let attributes = Object.freeze({})
+  let images = Object.freeze({})
 
   const component = {
     get attributes() { return attributes },
+    get images() { return images },
     onAttributes(listener) { if (typeof listener === 'function') listeners.push(listener) },
     send(value, key) { step(key === undefined ? { value } : { value, key: String(key) }) },
     press() { step({ press: true }) },
@@ -87,10 +95,29 @@
     document.body.append(app)
 
     const { html = '', css = '', js = '' } = source
-    document.adoptedStyleSheets = [page, ...styles, css].map(sheet)
+    images = Object.freeze(Object.fromEntries(Object.entries(source.images ?? {})
+      .filter(([, data]) => typeof data === 'string' && data.startsWith('data:image/'))))
+    const image = name => Object.hasOwn(images, name) ? images[name] : undefined
+    // url(plane.svg), with or without quotes, in its CSS.
+    const withImages = css.replace(/url\(\s*(['"]?)([^'")\s]+)\1\s*\)/g, (url, quote, name) => image(name) ? `url("${image(name)}")` : url)
+    document.adoptedStyleSheets = [page, ...styles, withImages].map(sheet)
     // Parsed, not written, and any script in it taken out, so only its js runs.
     const parsed = new DOMParser().parseFromString(html, 'text/html')
     for (const script of parsed.querySelectorAll('script')) script.remove()
+    // <img src="plane.svg">, a <source>'s srcset, a <video>'s poster, an SVG <image href>.
+    for (const element of parsed.querySelectorAll('[src], [poster], [srcset], image[href]')) {
+      for (const attribute of ['src', 'poster', 'href']) {
+        const name = element.getAttribute(attribute)
+        if (name !== null && image(name)) element.setAttribute(attribute, image(name))
+      }
+      const srcset = element.getAttribute('srcset')
+      if (srcset !== null) {
+        element.setAttribute('srcset', srcset.split(',').map(candidate => {
+          const [name, ...descriptors] = candidate.trim().split(/\s+/)
+          return [image(name) ?? name, ...descriptors].join(' ')
+        }).join(', '))
+      }
+    }
     app.append(...[...parsed.body.childNodes].map(node => document.importNode(node, true)))
     if (js) {
       const run = document.createElement('script')

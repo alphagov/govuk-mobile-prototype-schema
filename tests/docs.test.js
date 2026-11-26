@@ -39,6 +39,7 @@ function parts(example) {
     if (key === 'next') return value.map(each => [`${prototype}#/$defs/transition`, each])
     if (key === 'derived') return Object.values(value).map(each => [`${prototype}#/$defs/derivation`, each])
     if (key === 'uses') return [[`${prototype}#/properties/uses`, value]]
+    if (key === 'images') return [[`${prototype}#/properties/custom-components/additionalProperties/properties/images`, value]]
     if (value.components) return [[`${prototype}#/$defs/screen`, value]]
     // A derivation on its own, by its name.
     if (value.lookup || value.pick || value.condition || value.filter) return [[`${prototype}#/$defs/derivation`, value]]

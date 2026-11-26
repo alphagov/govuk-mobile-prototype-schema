@@ -198,8 +198,12 @@ commit.
 - **A custom component is `{ "type": "custom", "component": name }`,** one
   of the prototype's `custom-components`, each `{ html, css, js }`. Opening
   a prototype checks that every one a screen uses is there. It takes
-  `attributes`, all text, with values filled in; `name`, what the value it
-  sends is kept as; `values`, the others it may send, by key, and what each
+  `attributes`, all text, with values filled in. Its `images` are data URLs,
+  by file name, which its HTML and CSS refer to by name and its JavaScript
+  finds in `component.images`: the runtime swaps each name for its data, so
+  nothing is fetched. The schema checks each is a picture, of up to about
+  1MB, and opening a prototype that it's the kind its name says. A use
+  takes `name`, what the value it sends is kept as; `values`, the others it may send, by key, and what each
   is kept as, and it can set no others; and `action`, what pressing it does,
   always as written, never one it chooses. What it does at once comes to the
   viewer as one message, done in order, as a value it sends can draw its

@@ -57,6 +57,25 @@ Its scripts talk to the prototype through one object, `component`:
 | `component.send(value)` | Keeps a value, text or a number, under its `name`, as a field’s is |
 | `component.send(value, key)` | Keeps another, under what its `values` says that key is kept as |
 | `component.press()` | Does its `action`, as pressing a button does |
+| `component.images` | Its [images](#images), by file name, as data URLs, such as for drawing on a canvas |
+
+## Images
+
+A custom component can carry its own pictures, in `images`, by file name, each as a data URL, so the prototype is still one file and the pictures work offline:
+
+```json
+"images": {
+  "plane.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
+}
+```
+
+Its HTML and CSS refer to one by its name, as if it were a file beside them, and its JavaScript finds it in `component.images`:
+
+- `<img src="plane.svg" alt="">`, and in a `<source>`’s `srcset`, a `<video>`’s `poster` or an SVG `<image href>`
+- `background: url(plane.svg)`
+- `plane.src = component.images['plane.svg']`, to draw it on a canvas, as Sky hopper draws its plane
+
+A name can be a PNG, JPEG, GIF, WebP or SVG, and must say which: `plane.png` must be a PNG. Each can be up to about 1MB. An agent can write the data for you from the picture’s file.
 
 ## Using one
 

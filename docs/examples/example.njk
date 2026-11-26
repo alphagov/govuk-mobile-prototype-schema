@@ -54,5 +54,13 @@ eleventyComputed:
 </div>
 </details>
 {% endfor %}
+{% if component.images.length %}
+<p class="govuk-body">Its images:</p>
+<ul class="govuk-list">
+{% for image in component.images %}
+<li><img src="{{ image.data }}" alt="" width="48" style="vertical-align: middle; margin-right: 8px"><code>{{ image.file }}</code>, {{ image.size }}</li>
+{% endfor %}
+</ul>
+{% endif %}
 {% endfor %}
 {% endif %}

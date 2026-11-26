@@ -59,7 +59,17 @@
         "properties": {
           "html": { "description": "What it draws. Scripts and styles in it don't run: they go in `js` and `css`.", "type": "string", "minLength": 1 },
           "css": { "description": "Its styles, which can use the app's tokens, such as `var(--app-surface-list)`.", "type": "string" },
-          "js": { "description": "Its script, run as a module once its HTML is drawn. It talks to the prototype through `component`.", "type": "string" }
+          "js": { "description": "Its script, run as a module once its HTML is drawn. It talks to the prototype through `component`.", "type": "string" },
+          "images": {
+            "description": "Its pictures, by file name, each as a data URL, so the prototype stays one file. Its HTML and CSS refer to one by its name, as `<img src=\"plane.svg\">` or `url(plane.svg)`, and its JavaScript as `component.images['plane.svg']`.",
+            "type": "object",
+            "propertyNames": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.(png|jpg|jpeg|gif|webp|svg)$" },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^data:image/(png|jpeg|gif|webp|svg\\+xml);base64,[A-Za-z0-9+/]+={0,2}$",
+              "maxLength": 1400000
+            }
+          }
         },
         "required": ["html"],
         "additionalProperties": false

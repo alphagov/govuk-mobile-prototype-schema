@@ -72,3 +72,14 @@ test('a custom component a screen uses must be among the prototype\'s own', asyn
   const fixed = { ...game, 'custom-components': { ...game['custom-components'], missing: { html: '<p>Here</p>' } } }
   assert.deepEqual(await openPrototype('game', { load: async () => fixed, validate: () => [] }), { prototype: fixed, tables: {} })
 })
+
+test('a custom component\'s image must be the kind its name says', async () => {
+  const pictured = {
+    id: 'pictured',
+    screens: { one: { components: [{ type: 'custom', component: 'card' }] } },
+    'custom-components': { card: { html: '<img src="plane.png">', images: { 'plane.png': 'data:image/svg+xml;base64,PHN2Zy8+', 'cloud.svg': 'data:image/svg+xml;base64,PHN2Zy8+' } } },
+  }
+  assert.deepEqual(await openPrototype('pictured', { load: async () => pictured, validate: () => [] }), {
+    errors: ['/custom-components/card/images/plane.png: isn\'t the kind of image its name says'],
+  })
+})
