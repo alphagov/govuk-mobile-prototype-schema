@@ -53,7 +53,8 @@
             "toggle",
             "chat-remembered",
             "chat-saved-details",
-            "group"
+            "group",
+            "custom"
           ]
         }
       },
@@ -671,6 +672,21 @@
           },
           "then": {
             "$ref": "#/$defs/group"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "custom"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/custom"
           }
         }
       ]
@@ -5183,6 +5199,47 @@
       "required": [
         "type",
         "children"
+      ],
+      "additionalProperties": false
+    },
+    "custom": {
+      "description": "One of the prototype's custom components, from its `custom-components`, written in HTML, CSS and JavaScript. It's drawn in a sandboxed frame, so its code can't reach the viewer, other prototypes or the network. It can hold a value, set under its `name`, and press its `action`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "custom"
+        },
+        "component": {
+          "description": "Which of the prototype's `custom-components`, by name.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "What it's given, as text, with `{{ }}` filled in. The component reads them as `component.attributes`.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "description": "What the value it sends is kept as, for other screens to show or test.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      },
+      "required": [
+        "type",
+        "component"
       ],
       "additionalProperties": false
     },

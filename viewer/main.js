@@ -47,6 +47,7 @@ import { createValidator } from '../src/domain/validate.js'
 import { openPrototype } from '../src/use-cases/open-prototype.js'
 import { runJourney } from '../src/use-cases/run-journey.js'
 import { loadPrototype, loadSchemas, loadTable, TABLES } from '../src/adapters/load.js'
+import { createSandbox } from '../src/adapters/sandbox.js'
 import { createDisplay } from '../src/adapters/dom.js'
 import { createNotes } from '../src/adapters/notes.js'
 import { onShake } from '../src/adapters/shake.js'
@@ -99,6 +100,19 @@ const notes = createNotes(document, {
     history.replaceState(null, '', url)
   },
 })
+// The prototype's custom components, each in a sandboxed frame, with the
+// library's foundation so they look like the app.
+const LIBRARY = '../node_modules/govuk-mobile-prototype-components/src/foundation/'
+const sandbox = createSandbox(document, {
+  // Each is in the prototype, as text, which opening it has checked.
+  load: component => prototype['custom-components'][component],
+  styles: Promise.all(['tokens.css', 'base.css'].map(file => fetch(LIBRARY + file).then(response => response.text()))),
+  scheme: () => document.getElementById('app').getAttribute('colour-scheme') ?? undefined,
+  stopped: (component, why) => {
+    notice.textContent = `The component "${component}" was stopped: ${why}.`
+    notice.hidden = false
+  },
+})
 const show = createDisplay(document.getElementById('app'), {
   journey: {
     press: action => journey.press(action),
@@ -109,6 +123,7 @@ const show = createDisplay(document.getElementById('app'), {
   leave,
   frame: document.querySelector('govuk-prototype-frame'),
   notes: notes.show,
+  sandbox,
 })
 // Where the app fills the window, as on a phone, shaking it switches the
 // notes, as there's no room for their button.

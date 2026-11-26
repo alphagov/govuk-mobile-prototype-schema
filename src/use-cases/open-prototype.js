@@ -20,6 +20,8 @@ export async function openPrototype(id, { load, validate, loadTable, validateTab
   }
   const errors = validate(prototype)
   if (errors.length > 0) return { errors: errors.map(error => `${error.at || '/'}: ${error.message}`) }
+  const unknown = customUses(prototype).filter(({ component }) => !Object.hasOwn(prototype['custom-components'] ?? {}, component))
+  if (unknown.length > 0) return { errors: unknown.map(({ at, component }) => `${at}/component: the prototype has no custom component called "${component}"`) }
 
   const tables = {}
   for (const [name, version] of Object.entries(prototype.uses ?? {})) {
@@ -36,4 +38,21 @@ export async function openPrototype(id, { load, validate, loadTable, validateTab
     tables[name] = table
   }
   return { prototype, tables }
+}
+
+/**
+ * Where each custom component is used, and which: on any screen, however
+ * deep, as text can hold components too.
+ */
+function customUses(prototype) {
+  const uses = []
+  const visit = (value, at) => {
+    if (Array.isArray(value)) value.forEach((item, index) => visit(item, `${at}/${index}`))
+    else if (value && typeof value === 'object') {
+      if (value.type === 'custom') uses.push({ at, component: value.component })
+      for (const [key, inner] of Object.entries(value)) visit(inner, `${at}/${key}`)
+    }
+  }
+  for (const [name, screen] of Object.entries(prototype.screens ?? {})) visit(screen.components, `/screens/${name}/components`)
+  return uses
 }

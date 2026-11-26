@@ -1,0 +1,94 @@
+/**
+ * Draws a prototype's custom components, written in HTML, CSS and JavaScript,
+ * each in a sandboxed frame (viewer/sandbox/), so their code can't reach the
+ * viewer, its storage, other prototypes or the network.
+ *
+ * A frame is made with sandbox="allow-scripts" and nothing else: no
+ * allow-same-origin, so it has an empty origin of its own; no forms, popups,
+ * dialogs, downloads or navigating the viewer. Its page sets a policy that
+ * stops it connecting anywhere before any of the component's code runs.
+ *
+ * What a frame may say to the viewer is checked here, and nothing it says is
+ * ever run or added to the page as markup:
+ *
+ *   { type: 'ready' }            it can be sent its code
+ *   { type: 'size', height }     a number, clamped, which the frame is sized to
+ *   { type: 'value', value }     text or a number, cut short, set under its `name`
+ *   { type: 'press' }            presses its `action`, as written in the prototype
+ *
+ * A frame that loads a second page has navigated itself, which is the one
+ * way left to send something out. It's removed at once, and `stopped` is
+ * told, though by then that one request has gone.
+ */
+
+const MAX_HEIGHT = 2000
+const MAX_VALUE = 1000
+
+/**
+ * `load(component)` is a component's HTML, or a promise of it. `styles` resolves to the
+ * library's foundation CSS, as text, given to every frame so a component
+ * looks like the app. `scheme()` is the app's colour scheme, if it has one.
+ * `stopped(component, why)` is told when a frame is removed.
+ * Returns `draw(component, { change, press })`, which makes the element for
+ * one component: `change(name, value)` and `press(action)` are the journey's.
+ */
+export function createSandbox(document, { load, styles, scheme = () => undefined, stopped = () => {} }) {
+  const frames = new Map()
+
+  const window = document.defaultView
+  window.addEventListener('message', event => {
+    const frame = frames.get(event.source)
+    if (!frame) return
+    const message = event.data
+    if (typeof message !== 'object' || message === null) return
+    frame.handle(message)
+  })
+
+  return function draw(component, { change, press }) {
+    const element = document.createElement('iframe')
+    element.setAttribute('sandbox', 'allow-scripts')
+    element.setAttribute('referrerpolicy', 'no-referrer')
+    element.setAttribute('title', component.attributes?.label ?? component.component)
+    element.style.setProperty('display', 'block')
+    element.style.setProperty('width', '100%')
+    element.style.setProperty('border', '0')
+    element.style.setProperty('height', '0')
+    element.src = new URL('sandbox/index.html', document.baseURI).href
+
+    let loads = 0
+    element.addEventListener('load', () => {
+      loads += 1
+      if (loads > 1) stop('it tried to load another page')
+    })
+
+    const stop = why => {
+      frames.delete(element.contentWindow)
+      const notice = document.createElement('p')
+      notice.textContent = `This component was stopped: ${why}.`
+      notice.className = 'viewer-sandbox-stopped'
+      element.replaceWith(notice)
+      stopped(component.component, why)
+    }
+
+    const frame = {
+      async handle(message) {
+        if (message.type === 'ready') {
+          const [source, css] = await Promise.all([load(component.component), styles])
+          element.contentWindow?.postMessage({ type: 'start', source, styles: css, attributes: component.attributes ?? {}, scheme: scheme() }, '*')
+        } else if (message.type === 'size' && Number.isFinite(message.height)) {
+          element.style.setProperty('height', `${Math.min(Math.max(0, Math.ceil(message.height)), MAX_HEIGHT)}px`)
+        } else if (message.type === 'value' && component.name !== undefined) {
+          const { value } = message
+          if (typeof value === 'string') change(component.name, value.slice(0, MAX_VALUE))
+          else if (typeof value === 'number' && Number.isFinite(value)) change(component.name, String(value))
+        } else if (message.type === 'press' && component.action !== undefined) {
+          press(component.action)
+        }
+      },
+    }
+    // Known by its window, which is the only thing a message can't fake.
+    // The window exists once the frame is in the page.
+    queueMicrotask(() => { if (element.contentWindow) frames.set(element.contentWindow, frame) })
+    return element
+  }
+}
