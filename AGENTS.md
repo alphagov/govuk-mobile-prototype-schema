@@ -199,8 +199,13 @@ commit.
   of the prototype's `custom-components`, each `{ html, css, js }`. Opening
   a prototype checks that every one a screen uses is there. It takes
   `attributes`, all text, with values filled in; `name`, what the value it
-  sends is kept as; and `action`, what pressing it does, always as written,
-  never one it chooses. It's drawn in a sandboxed frame that sizes itself to
+  sends is kept as; `values`, the others it may send, by key, and what each
+  is kept as, and it can set no others; and `action`, what pressing it does,
+  always as written, never one it chooses. What it does at once comes to the
+  viewer as one message, done in order, as a value it sends can draw its
+  screen again and take its frame away. A value that outlives its screen,
+  such as a high score, is the prototype's, given as an attribute and sent
+  back. It's drawn in a sandboxed frame that sizes itself to
   what it draws. A frame that loads a second page has tried to leave, and is
   removed. WebRTC is taken away before its code runs, as no policy can stop
   it sending to any address.

@@ -7,6 +7,7 @@
  *   component.attributes         what the prototype gives it, filled in
  *   component.onAttributes(fn)   calls fn with them again whenever they change
  *   component.send(value)        sets the value it holds, under its `name`
+ *   component.send(value, key)   sets one of the others its `values` lists
  *   component.press()            presses its `action`
  *
  * Those are the only things that leave the frame, as messages the viewer
@@ -25,14 +26,21 @@
   // Kept before the component's code runs, so it can't swap them out.
   const post = message => viewer.postMessage(message, '*')
   const listeners = []
+  // What it does at once, sent together once its code has finished, so the
+  // viewer does it all, in order, before drawing anything again.
+  let steps = []
+  const step = what => {
+    if (steps.length === 0) queueMicrotask(() => post({ type: 'steps', steps: steps.splice(0) }))
+    steps.push(what)
+  }
   let started = false
   let attributes = Object.freeze({})
 
   const component = {
     get attributes() { return attributes },
     onAttributes(listener) { if (typeof listener === 'function') listeners.push(listener) },
-    send(value) { post({ type: 'value', value }) },
-    press() { post({ type: 'press' }) },
+    send(value, key) { step(key === undefined ? { value } : { value, key: String(key) }) },
+    press() { step({ press: true }) },
   }
   Object.defineProperty(window, 'component', { value: Object.freeze(component), enumerable: true })
 

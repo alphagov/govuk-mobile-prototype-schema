@@ -55,6 +55,7 @@ Its scripts talk to the prototype through one object, `component`:
 | `component.attributes` | What the prototype gives it, with `{{ }}` filled in |
 | `component.onAttributes(fn)` | Calls `fn` with them again whenever they change |
 | `component.send(value)` | Keeps a value, text or a number, under its `name`, as a field’s is |
+| `component.send(value, key)` | Keeps another, under what its `values` says that key is kept as |
 | `component.press()` | Does its `action`, as pressing a button does |
 
 ## Using one
@@ -62,11 +63,13 @@ Its scripts talk to the prototype through one object, `component`:
 A screen uses a custom component like any other, with `"type": "custom"` and its name:
 
 ```json
-{ "type": "custom", "component": "sky-hopper", "attributes": { "player": "{{ player }}" }, "name": "score", "action": { "go": "result" } }
+{ "type": "custom", "component": "sky-hopper", "attributes": { "player": "{{ player }}", "best": "{{ high-score }}" }, "name": "score", "values": { "best": "high-score" }, "action": { "go": "result" } }
 ```
 
 - `attributes` are text, and can show values, as text can.
 - `name` is what it sends is kept as, so other screens can show it, as `{{ score }}`, or test it, with a condition.
+- `values` lets it send more than one: each key it sends with, and what that’s kept as. Sky hopper sends a new high score with the key `best`, kept as `high-score`, which the first screen shows. It can set only the values named here, never another, such as the player’s name.
+- A value it holds between visits to its screen, such as a high score, is the prototype’s: give it to the component as an attribute, and have the component send it back when it changes. The component itself can keep nothing.
 - `action` is what `component.press()` does. It’s always the one written here: the component can’t choose another.
 - `when` and `note` work as they do on any component.
 
@@ -85,5 +88,5 @@ Code that tries is stopped. A component that tries to leave its frame is removed
 
 - **Work offline.** A custom component needs a connection, even in the installed app.
 - **Draw outside its box.** It’s as wide as the screen and as tall as it needs, but nothing it draws can go over the rest of the screen.
-- **Keep its state when its screen is drawn again,** as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value.
+- **Keep its state when its screen is drawn again,** as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value, as Sky hopper’s own `best` attribute does: so it sends a new high score only as it goes on to the next screen. What a component does at once, such as sending a value then pressing, is done together, so nothing is lost when its screen is drawn again.
 - **Run scripts in its HTML,** in a `<script>` or an `onclick=""`. Its JavaScript goes in `js`.

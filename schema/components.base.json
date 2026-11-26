@@ -61,6 +61,13 @@
           "description": "What the value it sends is kept as, for other screens to show or test.",
           "$ref": "common.schema.json#/$defs/identifier"
         },
+        "values": {
+          "description": "Other values it may send, each by the key it sends it with, and what it's kept as: `{ \"best\": \"high-score\" }`. It can set no others.",
+          "type": "object",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/identifier" },
+          "minProperties": 1
+        },
         "action": { "$ref": "#/$defs/action" },
         "when": { "$ref": "#/$defs/when" },
         "note": { "$ref": "#/$defs/note" }
