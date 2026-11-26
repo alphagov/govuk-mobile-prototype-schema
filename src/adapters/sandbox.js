@@ -1,12 +1,20 @@
 /**
  * Draws a prototype's custom components, written in HTML, CSS and JavaScript,
- * each in a sandboxed frame (viewer/sandbox/), so their code can't reach the
- * viewer, its storage, other prototypes or the network.
+ * each in a sandboxed frame, so their code can't reach the viewer, its
+ * storage, other prototypes or the network.
  *
  * A frame is made with sandbox="allow-scripts" and nothing else: no
  * allow-same-origin, so it has an empty origin of its own; no forms, popups,
- * dialogs, downloads or navigating the viewer. Its page sets a policy that
- * stops it connecting anywhere before any of the component's code runs.
+ * dialogs, downloads or navigating the viewer.
+ *
+ * Its page is written here, as its srcdoc, so it fetches nothing and works
+ * offline: a frame with an origin of its own is no page of the viewer's, so
+ * the viewer's service worker would never answer for it. The page has two
+ * policies. It keeps the viewer's, as a page written this way does, which
+ * lets no script run inline but the runtime, by its hash, and no style
+ * inline at all. And it has its own, before any of the component's code
+ * runs, which lets it connect nowhere and load nothing from anywhere. Each
+ * can only make the other stricter.
  *
  * What a frame may say to the viewer is checked here, and nothing it says is
  * ever run or added to the page as markup:
@@ -32,15 +40,26 @@ const MAX_HEIGHT = 2000
 const MAX_VALUE = 1000
 const MAX_STEPS = 50
 
+/** The frame's own policy, on top of the viewer's. */
+const POLICY = "default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+
 /**
- * `load(component)` is a component's `{ html, css, js }`, or a promise of it. `styles` resolves to the
+ * The page a frame is given: its policy, then the runtime
+ * (viewer/sandbox/runtime.js), inline, exactly as the viewer's policy has its
+ * hash.
+ */
+const page = runtime => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><meta name="referrer" content="no-referrer"><title>Custom component</title><script>${runtime}</script></head><body></body></html>`
+
+/**
+ * `load(component)` is a component's `{ html, css, js }`, or a promise of it.
+ * `runtime` is the text of viewer/sandbox/runtime.js. `styles` is the
  * library's foundation CSS, as text, given to every frame so a component
  * looks like the app. `scheme()` is the app's colour scheme, if it has one.
  * `stopped(component, why)` is told when a frame is removed.
  * Returns `draw(component, { change, press })`, which makes the element for
  * one component: `change(name, value)` and `press(action)` are the journey's.
  */
-export function createSandbox(document, { load, styles, scheme = () => undefined, stopped = () => {} }) {
+export function createSandbox(document, { load, runtime, styles, scheme = () => undefined, stopped = () => {} }) {
   const frames = new Map()
 
   const window = document.defaultView
@@ -61,7 +80,7 @@ export function createSandbox(document, { load, styles, scheme = () => undefined
     element.style.setProperty('width', '100%')
     element.style.setProperty('border', '0')
     element.style.setProperty('height', '0')
-    element.src = new URL('sandbox/index.html', document.baseURI).href
+    element.srcdoc = page(runtime)
 
     let loads = 0
     element.addEventListener('load', () => {

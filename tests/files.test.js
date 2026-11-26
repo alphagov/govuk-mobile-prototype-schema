@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
@@ -33,8 +34,8 @@ function loads(file, found = new Set()) {
   return found
 }
 
-// The sandbox's page and runtime are loaded by the frames it makes, not imported.
-const viewer = ['viewer/', 'viewer/index.html', 'viewer/viewer.css', 'viewer/manifest.webmanifest', 'viewer/icon.svg', 'viewer/sandbox/index.html', 'viewer/sandbox/runtime.js']
+// The sandbox's runtime is fetched, to write into each frame, not imported.
+const viewer = ['viewer/', 'viewer/index.html', 'viewer/viewer.css', 'viewer/manifest.webmanifest', 'viewer/icon.svg', 'viewer/sandbox/runtime.js']
 // Loaded by name, not by an import: every prototype, the bank's tables, and the schema's files.
 const loadedByName = [
   ...readdirSync('prototypes').map(file => `prototypes/${file}`),
@@ -60,4 +61,12 @@ test('it is the only dependency, and the docs site\'s builder the only ones for 
   const { dependencies = {}, devDependencies = {} } = JSON.parse(readFileSync('package.json', 'utf8'))
   assert.deepEqual(Object.keys(dependencies), ['govuk-mobile-prototype-components'])
   assert.deepEqual(Object.keys(devDependencies).sort(), ['@11ty/eleventy', '@x-govuk/govuk-eleventy-plugin'])
+})
+
+test('the viewer\'s policy lets the sandbox\'s runtime run inline, by its hash, and no other inline script', () => {
+  const runtime = readFileSync('viewer/sandbox/runtime.js', 'utf8')
+  const hash = `'sha256-${createHash('sha256').update(runtime).digest('base64')}'`
+  const policy = readFileSync('viewer/index.html', 'utf8').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
+  const scripts = policy.split(';').map(directive => directive.trim()).find(directive => directive.startsWith('script-src ')).split(/\s+/).slice(1)
+  assert.deepEqual(scripts, ["'self'", hash, 'blob:'], 'after changing runtime.js, put its new hash in viewer/index.html')
 })

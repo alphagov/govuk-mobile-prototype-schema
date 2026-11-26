@@ -16,7 +16,6 @@ const FILES = [
   'icon.svg',
   '../prototypes/app.json',
   '../prototypes/arcade.json',
-  'sandbox/index.html',
   'sandbox/runtime.js',
   '../bank/councils.json',
   '../schema/0/common.schema.json',

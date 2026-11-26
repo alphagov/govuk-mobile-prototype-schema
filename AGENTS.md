@@ -39,8 +39,8 @@ hand-written example.
   control or a game, is a custom component: HTML, CSS and JavaScript kept in
   the prototype's `custom-components`, as `html`, `css` and `js`, the three
   files a library component has. Its code runs only in a frame with
-  `sandbox="allow-scripts"` and a policy that lets it connect nowhere
-  (`viewer/sandbox/`). It's given its attributes, and can send a value and
+  `sandbox="allow-scripts"`, whose page the viewer writes as its `srcdoc`,
+  with a policy that lets it connect nowhere (`src/adapters/sandbox.js`). It's given its attributes, and can send a value and
   press its action, and nothing else. Nothing it sends is ever run, or added
   to the viewer's page as markup.
 - **Hosted only under alphagov.** A page that looks like GOV.UK, with fields
@@ -63,7 +63,7 @@ hand-written example.
 | `components/` | Components proposed for the library, which prototypes can use before they join it, such as Chat's saved details. Written as the library's are, with the library's foundation, and a definition marked `proposed`, so the schema includes them and they could join it as they are |
 | `bank/` | Synthetic data that prototypes take, such as which council serves a postcode, each table checked against its schema in `schema/0/` |
 | `viewer/` | The PWA: the page, with the library's frame around the phone, the service worker and manifest. `main.js` is the composition root, where adapters are made and handed to the use cases |
-| `viewer/sandbox/` | The page each custom component runs in, with its policy, and the runtime that gives the component its code and the `component` object |
+| `viewer/sandbox/` | The runtime each custom component's frame runs first, written into its page inline: it draws the component's code and gives it the `component` object |
 | `tools/serve.js` | A static file server for local use and the tests, from node's built-ins |
 | `tools/build.js` | Builds what's generated: the components schema |
 | `tools/compare.js` | Screenshots each prototype screen beside the library's hand-written example of it, and says where they differ |
@@ -209,6 +209,16 @@ commit.
   what it draws. A frame that loads a second page has tried to leave, and is
   removed. WebRTC is taken away before its code runs, as no policy can stop
   it sending to any address.
+- **A custom component's frame fetches nothing,** so it works offline: a
+  frame with an origin of its own is no page of the viewer's, and the
+  service worker would never answer for it. The viewer writes its page, as
+  its `srcdoc`, from the runtime it fetched once. That page keeps the
+  viewer's policy, as a page written this way does, and adds its own, which
+  lets it connect nowhere and load nothing. The viewer's policy lets the
+  runtime run inline by its hash, and `blob:` scripts, which the runtime
+  runs the component's `js` from; no other inline script, and no inline
+  style, so the runtime constructs its stylesheets. A test fails if the hash
+  isn't the runtime's.
 - **A test fails if the generated schema is stale,** so it can't drift from the
   pinned library.
 
@@ -254,8 +264,6 @@ commit.
 - **A new chat starts empty,** without the example's questions to try, which
   it offers once it can't answer what's asked. The comparison takes them out
   of the example.
-- **Custom components don't work offline.** The service worker doesn't
-  serve pages into sandboxed frames.
 - **Custom components restart when their screen is drawn again,** as a frame
   reloads when it's put back into the page.
 

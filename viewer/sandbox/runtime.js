@@ -12,7 +12,7 @@
  *
  * Those are the only things that leave the frame, as messages the viewer
  * checks. The frame has an origin of its own and may connect nowhere
- * (index.html), so the component can't reach the viewer, its storage, other
+ * (src/adapters/sandbox.js), so the component can't reach the viewer, its storage, other
  * prototypes or the network.
  *
  * A component is in three parts, as a library component is in three files:
@@ -72,23 +72,22 @@
     setAttributes(given)
     // The frame's own page has no background or margin, and the same colour
     // scheme as the app, so the browser doesn't paint it white behind.
-    const page = document.createElement('style')
-    page.textContent = `html, body { margin: 0; background: transparent; color-scheme: ${scheme === 'light' || scheme === 'dark' ? scheme : 'light dark'} }`
-    document.head.append(page)
-    for (const css of styles) {
-      const style = document.createElement('style')
-      style.textContent = css
-      document.head.append(style)
+    // Styles are constructed, not <style>s, as the frame's policy, the
+    // viewer's, allows no styles inline. So its CSS goes in `css`: a <style>
+    // or a style="" in its HTML does nothing.
+    const sheet = css => {
+      const constructed = new CSSStyleSheet()
+      constructed.replaceSync(css)
+      return constructed
     }
+    const page = `html, body { margin: 0; background: transparent; color-scheme: ${scheme === 'light' || scheme === 'dark' ? scheme : 'light dark'} }`
 
     const app = document.createElement('govuk-app')
     if (scheme) app.setAttribute('colour-scheme', scheme)
     document.body.append(app)
 
     const { html = '', css = '', js = '' } = source
-    const style = document.createElement('style')
-    style.textContent = css
-    document.head.append(style)
+    document.adoptedStyleSheets = [page, ...styles, css].map(sheet)
     // Parsed, not written, and any script in it taken out, so only its js runs.
     const parsed = new DOMParser().parseFromString(html, 'text/html')
     for (const script of parsed.querySelectorAll('script')) script.remove()

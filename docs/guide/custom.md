@@ -86,7 +86,6 @@ Code that tries is stopped. A component that tries to leave its frame is removed
 
 ## What it can’t do yet
 
-- **Work offline.** A custom component needs a connection, even in the installed app.
 - **Draw outside its box.** It’s as wide as the screen and as tall as it needs, but nothing it draws can go over the rest of the screen.
 - **Keep its state when its screen is drawn again,** as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value, as Sky hopper’s own `best` attribute does: so it sends a new high score only as it goes on to the next screen. What a component does at once, such as sending a value then pressing, is done together, so nothing is lost when its screen is drawn again.
-- **Run scripts in its HTML,** in a `<script>` or an `onclick=""`. Its JavaScript goes in `js`.
+- **Run scripts or styles in its HTML,** in a `<script>`, an `onclick=""`, a `<style>` or a `style=""`. Its JavaScript goes in `js`, and its CSS in `css`. A script can still set styles, as `element.style.color = …`.

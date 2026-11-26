@@ -57,7 +57,7 @@
       "additionalProperties": {
         "type": "object",
         "properties": {
-          "html": { "description": "What it draws. Scripts in it don't run: they go in `js`.", "type": "string", "minLength": 1 },
+          "html": { "description": "What it draws. Scripts and styles in it don't run: they go in `js` and `css`.", "type": "string", "minLength": 1 },
           "css": { "description": "Its styles, which can use the app's tokens, such as `var(--app-surface-list)`.", "type": "string" },
           "js": { "description": "Its script, run as a module once its HTML is drawn. It talks to the prototype through `component`.", "type": "string" }
         },
