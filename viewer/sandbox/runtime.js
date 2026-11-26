@@ -14,9 +14,11 @@
  * (index.html), so the component can't reach the viewer, its storage, other
  * prototypes or the network.
  *
- * A component is one HTML file: its markup, its <style>s and its <script>s,
- * classic or modules. Scripts are run from blob: URLs, as the policy allows
- * nothing inline: so an onclick="" attribute does nothing, by design.
+ * A component is in three parts, as a library component is in three files:
+ * its `html`, its `css` and its `js`. The CSS is added, then the HTML is
+ * drawn, then the JS is run as a module, from a blob: URL, as the policy
+ * allows no script inline: so a <script> in its HTML, or an onclick=""
+ * attribute, does nothing, by design.
  */
 (() => {
   const viewer = window.parent
@@ -75,21 +77,18 @@
     if (scheme) app.setAttribute('colour-scheme', scheme)
     document.body.append(app)
 
-    // Parsed, not written, so nothing in it runs until it's added below.
-    const parsed = new DOMParser().parseFromString(source, 'text/html')
-    for (const style of parsed.querySelectorAll('style')) {
-      const copy = document.createElement('style')
-      copy.textContent = style.textContent
-      document.head.append(copy)
-      style.remove()
-    }
-    const scripts = [...parsed.querySelectorAll('script')]
-    for (const script of scripts) script.remove()
+    const { html = '', css = '', js = '' } = source
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    // Parsed, not written, and any script in it taken out, so only its js runs.
+    const parsed = new DOMParser().parseFromString(html, 'text/html')
+    for (const script of parsed.querySelectorAll('script')) script.remove()
     app.append(...[...parsed.body.childNodes].map(node => document.importNode(node, true)))
-    for (const script of scripts) {
+    if (js) {
       const run = document.createElement('script')
-      if (script.type === 'module') run.type = 'module'
-      run.src = URL.createObjectURL(new Blob([script.textContent], { type: 'text/javascript' }))
+      run.type = 'module'
+      run.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }))
       document.body.append(run)
     }
 

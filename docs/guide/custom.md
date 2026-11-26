@@ -14,7 +14,7 @@ The [Sky hopper example](/examples/arcade/) has one: a game that takes the playe
 
 ## Writing one
 
-A prototype keeps its custom components in `custom-components`, by name. Each is one HTML file, as text: its markup, its `<style>`s and its `<script>`s.
+A prototype keeps its custom components in `custom-components`, by name. Each is in three parts, as a component in the library is in three files: its `html`, its `css` and its `js`. Only `html` is needed.
 
 ```json
 {
@@ -25,17 +25,28 @@ A prototype keeps its custom components in `custom-components`, by name. Each is
   "screens": {
     "count": {
       "components": [
-        { "type": "custom", "component": "counter", "attributes": { "label": "Taps" }, "name": "taps" }
+        {
+          "type": "custom",
+          "component": "counter",
+          "attributes": {
+            "label": "Taps"
+          },
+          "name": "taps"
+        }
       ]
     }
   },
   "custom-components": {
-    "counter": "<button class=\"counter\" type=\"button\"></button>\n<script>\n  const button = document.querySelector('.counter')\n  let taps = 0\n  const show = () => button.textContent = `${component.attributes.label}: ${taps}`\n  button.addEventListener('click', () => { taps += 1; show(); component.send(taps) })\n  show()\n</script>"
+    "counter": {
+      "html": "<button class=\"counter\" type=\"button\"></button>",
+      "css": ".counter { margin: 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--app-surface-list); }",
+      "js": "const button = document.querySelector('.counter')\nlet taps = 0\nconst show = () => button.textContent = `${component.attributes.label}: ${taps}`\nbutton.addEventListener('click', () => { taps += 1; show(); component.send(taps) })\nshow()"
+    }
   }
 }
 ```
 
-It’s drawn inside a `<govuk-app>`, with the library’s tokens, so its styles can use the app’s colours, type and spacing, such as `var(--app-surface-list)`, and it follows light and dark mode.
+Its CSS is added, then its HTML is drawn, then its JavaScript is run, as a module. It’s drawn inside a `<govuk-app>`, with the library’s tokens, so its styles can use the app’s colours, type and spacing, such as `var(--app-surface-list)`, and it follows light and dark mode.
 
 Its scripts talk to the prototype through one object, `component`:
 
@@ -75,4 +86,4 @@ Code that tries is stopped. A component that tries to leave its frame is removed
 - **Work offline.** A custom component needs a connection, even in the installed app.
 - **Draw outside its box.** It’s as wide as the screen and as tall as it needs, but nothing it draws can go over the rest of the screen.
 - **Keep its state when its screen is drawn again,** as it is when something else on it changes. Sending a value doesn’t draw the screen again, unless something on it shows that value.
-- **Run inline event handlers,** such as `onclick=""`. Add listeners in a script instead.
+- **Run scripts in its HTML,** in a `<script>` or an `onclick=""`. Its JavaScript goes in `js`.

@@ -25,7 +25,7 @@ const MAX_HEIGHT = 2000
 const MAX_VALUE = 1000
 
 /**
- * `load(component)` is a component's HTML, or a promise of it. `styles` resolves to the
+ * `load(component)` is a component's `{ html, css, js }`, or a promise of it. `styles` resolves to the
  * library's foundation CSS, as text, given to every frame so a component
  * looks like the app. `scheme()` is the app's colour scheme, if it has one.
  * `stopped(component, why)` is told when a frame is removed.

@@ -37,7 +37,8 @@ hand-written example.
   checked by the schema, and is safe to open.
 - **Code only in a sandbox.** What the schema can't describe, such as a new
   control or a game, is a custom component: HTML, CSS and JavaScript kept in
-  the prototype's `custom-components`. Its code runs only in a frame with
+  the prototype's `custom-components`, as `html`, `css` and `js`, the three
+  files a library component has. Its code runs only in a frame with
   `sandbox="allow-scripts"` and a policy that lets it connect nowhere
   (`viewer/sandbox/`). It's given its attributes, and can send a value and
   press its action, and nothing else. Nothing it sends is ever run, or added
@@ -195,7 +196,7 @@ commit.
 - **The viewer checks a prototype before running it,** and says what's wrong
   instead. The engine trusts what it's given.
 - **A custom component is `{ "type": "custom", "component": name }`,** one
-  of the prototype's `custom-components`, each one HTML file as text. Opening
+  of the prototype's `custom-components`, each `{ html, css, js }`. Opening
   a prototype checks that every one a screen uses is there. It takes
   `attributes`, all text, with values filled in; `name`, what the value it
   sends is kept as; and `action`, what pressing it does, always as written,
