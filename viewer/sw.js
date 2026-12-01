@@ -3,7 +3,7 @@
 // Network first, so a change to any file is seen as soon as there is a
 // connection, and the cache is only the fallback. FILES is everything the
 // viewer loads, and tests/files.test.js fails if it's anything else.
-const CACHE = 'viewer-4'
+const CACHE = 'viewer-5'
 
 const LIBRARY = '../node_modules/govuk-mobile-prototype-components/'
 
@@ -97,6 +97,7 @@ const FILES = [
   `${LIBRARY}src/components/labelled-icon/labelled-icon.html`,
   `${LIBRARY}src/components/labelled-icon/labelled-icon.js`,
   `${LIBRARY}src/components/number-plate/DVLA-VRM.ttf`,
+  `${LIBRARY}src/components/number-plate/dvla-vrm.css`,
   `${LIBRARY}src/components/number-plate/number-plate.css`,
   `${LIBRARY}src/components/number-plate/number-plate.html`,
   `${LIBRARY}src/components/number-plate/number-plate.js`,
