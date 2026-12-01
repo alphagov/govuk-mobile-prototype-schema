@@ -96,6 +96,12 @@ on your machine, not by GitHub Actions. Run it from a clean checkout
 of `main`: it refuses to deploy uncommitted changes, so what's live is always a
 commit.
 
+## Continuous integration
+
+`.github/workflows/test.yml` runs the tests and builds the docs site on every
+pull request, and on `main`, on the lowest Node `engines` allows. It installs
+with `--ignore-scripts`, and its checkout keeps no token.
+
 ## Releasing
 
 A release is a tag, `vX.Y.Z`, made by the Release workflow
