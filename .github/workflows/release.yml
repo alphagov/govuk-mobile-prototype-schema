@@ -1,0 +1,119 @@
+name: Release
+
+# Makes a release that's installed from GitHub at its tag, as the server in
+# govuk-mobile-prototype-system installs it:
+#
+#   npm install github:alphagov/govuk-mobile-prototype-schema#v1.2.3
+#
+# A release is a commit on top of main that sets the version in package.json,
+# and only the tag points to that commit. main keeps 0.0.0, as it isn't a
+# release. What a release installs is package.json's `files`: what the viewer
+# reads, and the prototypes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as 0.1.0, without the v
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+# Two releases at once could both pass the check on the latest tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
+    steps:
+      # Always main, whichever branch the workflow was run from. All the history
+      # and tags, to find the latest release and write notes since it. The
+      # token isn't left in .git/config, where anything npm installs could
+      # read it: only the step that pushes the tag is given it.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Check the version
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Give the version as three numbers, such as 0.1.0, not '$VERSION'."
+            exit 1
+          fi
+
+          # The checkout fetched every tag, so this asks nothing of the
+          # network, where a refusal would look like no tag.
+          if git rev-parse --quiet --verify "refs/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG has already been released."
+            exit 1
+          fi
+
+          latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          if [ -n "$latest" ]; then
+            highest=$(printf '%s\n' "${latest#v}" "$VERSION" | sort -V | tail -n 1)
+            if [ "$highest" != "$VERSION" ] || [ "$latest" = "$TAG" ]; then
+              echo "::error::$TAG must be greater than the latest release, $latest."
+              exit 1
+            fi
+          fi
+          echo "LATEST=$latest" >> "$GITHUB_ENV"
+
+      # The lowest Node that package.json's engines allows, so a release works
+      # on it.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # With --ignore-scripts, as .npmrc says too, so no package's install
+      # script runs while the job can push. Nothing here needs one: the only
+      # ones are the docs server's optional file watchers. The component
+      # library is public, so it needs no key.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Everything, including that the generated schema isn't stale and that
+      # installing a release runs nothing, so a broken one isn't released.
+      - name: Test
+        run: npm test
+
+      - name: Set the version
+        run: npm version "$VERSION" --no-git-tag-version
+
+      - name: Make the release commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit --quiet --message "Release $TAG"
+          git tag --annotate "$TAG" --message "$TAG"
+
+      # Only the tag. Main stays as it was. The token is given to this step
+      # alone, as the checkout didn't keep it.
+      - name: Push the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG"
+
+      # Notes list the pull requests merged since the latest release.
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "$TAG" \
+            --generate-notes \
+            ${LATEST:+--notes-start-tag "$LATEST"}

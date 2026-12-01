@@ -1,5 +1,6 @@
 {
   "name": "govuk-mobile-prototype-schema",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "description": "Prototype journeys through the GOV.UK app by writing them as JSON, drawn by the GOV.UK app prototype components.",
@@ -8,6 +9,14 @@
     "type": "git",
     "url": "git+https://github.com/alphagov/govuk-mobile-prototype-schema.git"
   },
+  "files": [
+    "viewer",
+    "src",
+    "schema/0",
+    "bank",
+    "components",
+    "prototypes"
+  ],
   "engines": {
     "node": ">=22"
   },

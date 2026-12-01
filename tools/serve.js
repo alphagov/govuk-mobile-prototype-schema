@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 /** The only directories served, each as a path from the root. */
-const SERVED = [['viewer'], ['src'], ['components'], ['prototypes'], ['bank'], ['schema', '0'], ['node_modules', 'govuk-mobile-prototype-components']]
+export const SERVED = [['viewer'], ['src'], ['components'], ['prototypes'], ['bank'], ['schema', '0'], ['node_modules', 'govuk-mobile-prototype-components']]
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',

@@ -41,6 +41,26 @@ part of the schema. It's published, with the viewer, at
 [`AGENTS.md`](AGENTS.md) says how the code is built, and the rules for
 working on it.
 
+## Releasing
+
+A release is a tag, `vX.Y.Z`, made by the [Release workflow](.github/workflows/release.yml), which is installed from GitHub at its tag:
+
+```sh
+npm install github:alphagov/govuk-mobile-prototype-schema#v0.1.0
+```
+
+To make one:
+
+1. Go to **Actions**, then **Release**, then **Run workflow**.
+2. Enter the version, such as `0.1.0`, without the `v`. It must be greater than the latest release.
+3. Run it.
+
+It checks out `main`, installs, and runs `npm test`, so a failing test stops the release. Then it makes a commit on top of `main` with the new version in `package.json`, tags it `vX.Y.Z`, and pushes only the tag. Last, it makes a GitHub release, with notes listing the pull requests merged since the last one.
+
+So a release's tag points to a commit that isn't on any branch. `main`'s `package.json` says `0.0.0`, because `main` isn't a release. Only a release's commit has its version. The tags are the list of versions.
+
+A release installs only what `package.json`'s `files` lists: the viewer and everything it reads (`viewer`, `src`, `schema/0`, `bank`, `components`) and the prototypes. Not the tests, tools or docs.
+
 ## Licence
 
 [MIT](LICENSE)

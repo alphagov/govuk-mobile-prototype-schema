@@ -92,10 +92,28 @@ npm run deploy # the docs site, with the viewer, to GitHub Pages; see below
 commits it to the `gh-pages` branch, which GitHub Pages serves as it is, at
 <https://alphagov.github.io/govuk-mobile-prototype-schema/>, built with that
 path as its prefix. It's built
-on your machine, not by GitHub Actions, as installing the component library
-needs your own access to its private repository. Run it from a clean checkout
+on your machine, not by GitHub Actions. Run it from a clean checkout
 of `main`: it refuses to deploy uncommitted changes, so what's live is always a
 commit.
+
+## Releasing
+
+A release is a tag, `vX.Y.Z`, made by the Release workflow
+(`.github/workflows/release.yml`), run by hand from Actions, as the
+component library's are; the README says how. The server in
+govuk-mobile-prototype-system installs it at its tag, and serves the viewer
+from it. It installs only what `files` in `package.json` lists: every
+directory the viewer reads, the same as `tools/serve.js` serves, and the
+prototypes. A test fails if the two differ, or if `package.json` has a script
+npm would run on install. `main`'s `package.json` says `0.0.0`: only a
+release's commit, which is on no branch, has its version.
+
+**No install scripts run.** `.npmrc` says `ignore-scripts=true`, and the
+workflow passes `--ignore-scripts` too, so no package's install script runs
+in a job that can push; its checkout keeps no token, which only the step
+pushing the tag is given. The only packages with install scripts are the
+docs server's optional file watchers, and it watches without them. A package
+that needs one is a decision for the owner, like any dependency.
 
 ## The component library
 

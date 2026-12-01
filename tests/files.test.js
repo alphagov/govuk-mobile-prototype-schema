@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
+import { SERVED } from '../tools/serve.js'
 
 // The service worker keeps FILES for use offline. Installing it fails outright
 // if any one is missing, and the viewer breaks offline if any it loads isn't
@@ -69,4 +70,22 @@ test('the viewer\'s policy lets the sandbox\'s runtime run inline, by its hash, 
   const policy = readFileSync('viewer/index.html', 'utf8').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
   const scripts = policy.split(';').map(directive => directive.trim()).find(directive => directive.startsWith('script-src ')).split(/\s+/).slice(1)
   assert.deepEqual(scripts, ["'self'", hash, 'blob:'], 'after changing runtime.js, put its new hash in viewer/index.html')
+})
+
+// A release is installed from GitHub at its tag, by the server in
+// govuk-mobile-prototype-system, which serves the viewer from it. npm gives it
+// only what `files` lists: every directory the viewer reads, and nothing for
+// working on this repository, such as tests, tools and docs.
+test('a release installs every directory the viewer reads, and nothing else', () => {
+  const { files } = JSON.parse(readFileSync('package.json', 'utf8'))
+  const served = SERVED.filter(([top]) => top !== 'node_modules').map(path => path.join('/'))
+  assert.deepEqual([...files].sort(), served.sort())
+})
+
+// npm runs these when it installs from GitHub, and they'd need the
+// development dependencies. Installing a release runs nothing.
+test('installing it runs nothing', () => {
+  const { scripts = {} } = JSON.parse(readFileSync('package.json', 'utf8'))
+  const run = ['preinstall', 'install', 'postinstall', 'prepare', 'prepack', 'postpack'].filter(name => scripts[name])
+  assert.deepEqual(run, [])
 })
