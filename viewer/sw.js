@@ -3,7 +3,7 @@
 // Network first, so a change to any file is seen as soon as there is a
 // connection, and the cache is only the fallback. FILES is everything the
 // viewer loads, and tests/files.test.js fails if it's anything else.
-const CACHE = 'viewer-5'
+const CACHE = 'viewer-6'
 
 const LIBRARY = '../node_modules/govuk-mobile-prototype-components/'
 
@@ -161,6 +161,7 @@ const FILES = [
   '../components/chat-saved-details/chat-saved-details.html',
   '../components/chat-saved-details/chat-saved-detail.html',
   '../components/chat-saved-details/chat-saved-details.css',
+  '../src/domain/check.js',
   '../src/domain/validate.js',
   '../src/use-cases/open-prototype.js',
   '../src/use-cases/run-journey.js',

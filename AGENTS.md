@@ -219,6 +219,13 @@ that needs one is a decision for the owner, like any dependency.
   states of a screen, to look at.
 - **The viewer checks a prototype before running it,** and says what's wrong
   instead. The engine trusts what it's given.
+- **The checks are `src/domain/check.js`, and nowhere else.** The viewer
+  makes them through `openPrototype`, and the server in
+  govuk-mobile-prototype-system makes them on every prototype saved to it,
+  reading the schema's files and the bank's tables from a release. So it stays
+  pure and importable in node, and `SCHEMA_FILES` and `TABLES` say what to
+  read. `tests/check.test.js` is that contract: it checks as a node caller
+  does, and that the viewer's errors are the same.
 - **A custom component is `{ "type": "custom", "component": name }`,** one
   of the prototype's `custom-components`, each `{ html, css, js }`. Opening
   a prototype checks that every one a screen uses is there. It takes

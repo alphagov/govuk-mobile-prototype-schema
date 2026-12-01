@@ -43,10 +43,10 @@ import '../node_modules/govuk-mobile-prototype-components/src/components/text-fi
 import '../components/chat-remembered/chat-remembered.js'
 import '../components/chat-saved-details/chat-saved-details.js'
 
-import { createValidator } from '../src/domain/validate.js'
+import { createChecker } from '../src/domain/check.js'
 import { openPrototype } from '../src/use-cases/open-prototype.js'
 import { runJourney } from '../src/use-cases/run-journey.js'
-import { loadPrototype, loadSchemas, loadTable, TABLES } from '../src/adapters/load.js'
+import { loadPrototype, loadSchemas, loadTable } from '../src/adapters/load.js'
 import { createSandbox } from '../src/adapters/sandbox.js'
 import { createDisplay } from '../src/adapters/dom.js'
 import { createNotes } from '../src/adapters/notes.js'
@@ -61,17 +61,14 @@ function leave(url) {
   notice.hidden = false
 }
 
-const PROTOTYPE = 'https://prototype-kit.invalid/schema/0/prototype.schema.json'
-const check = createValidator(await loadSchemas(fetch))
+const { validate, validateTable } = createChecker(await loadSchemas(fetch))
 
 const id = new URLSearchParams(location.search).get('prototype') ?? 'app'
 const { prototype, tables, errors } = await openPrototype(id, {
   load: id => loadPrototype(fetch, id),
-  validate: prototype => check(PROTOTYPE, prototype),
+  validate,
   loadTable: name => loadTable(fetch, name),
-  validateTable: (name, table) => TABLES.includes(name)
-    ? check(`https://prototype-kit.invalid/schema/0/${name}.schema.json`, table)
-    : [{ at: '', message: `the bank has no schema for "${name}"` }],
+  validateTable,
 })
 if (errors) {
   notice.replaceChildren(`This prototype can't be shown:`, ...errors.map(error => {

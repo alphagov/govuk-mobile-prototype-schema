@@ -1,3 +1,5 @@
+import { SCHEMA_FILES } from '../domain/check.js'
+
 /**
  * Loads a prototype by its id, from the prototypes the viewer is served with.
  * `fetch` is the browser's, or a fake one in a test.
@@ -23,14 +25,9 @@ export async function loadTable(fetch, name) {
   return response.json()
 }
 
-/**
- * The schema's files: a prototype's, and one for each of the bank's tables,
- * named after it, which the table is checked against.
- */
-export const SCHEMA_FILES = ['common', 'components', 'prototype', 'councils']
-
-/** The bank's tables, which have a schema of their own. */
-export const TABLES = ['councils']
+// The schema's files and the bank's tables are the domain's, so a node
+// caller finds them without this, the browser's loader.
+export { SCHEMA_FILES, TABLES } from '../domain/check.js'
 
 /** Loads the schema's files, parsed. */
 export async function loadSchemas(fetch) {
