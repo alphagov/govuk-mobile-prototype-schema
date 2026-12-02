@@ -67,7 +67,7 @@ Save it as `prototypes/first.json` and open <http://localhost:8000/viewer/?proto
 
 ## When something’s wrong
 
-The viewer checks a prototype against the schema before running it. If it doesn’t match, the viewer lists what’s wrong, and where, instead of running it.
+The viewer checks a prototype against the schema before running it, and that every screen it names, such as where it starts or where a button goes, is one it has. If anything’s wrong, the viewer lists what, and where, instead of running it.
 
 An editor that knows JSON Schema can check it as you type, too. Tell it that files in `prototypes/` follow `schema/0/prototype.schema.json`, as VS Code’s `json.schemas` setting does:
 
