@@ -302,6 +302,19 @@ that needs one is a decision for the owner, like any dependency.
 - **Custom components restart when their screen is drawn again,** as a frame
   reloads when it's put back into the page.
 
+## Gaps found in the library
+
+- **A choice has nowhere to show an error.** Only `text-field` takes an
+  `error`. A grouped list, its selectable rows and a segmented control take
+  none, so the engine gives a choice no error, and a message on its
+  `required` is never seen: the person is kept on the screen and not told
+  why. Until the library has somewhere, a choice's `required` goes without a
+  message, which disables the submit button, as the app does. What it would
+  need: an `error` on `govuk-app-grouped-list` and
+  `govuk-app-segmented-control`, drawn above the choices as a text field's
+  is above its field, and read out with them. The engine would then give a
+  choice's error to the component its choices are in.
+
 ## Open questions
 
 - Should a prototype's vocabulary be exactly the library's, or a layer over
