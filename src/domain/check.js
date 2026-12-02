@@ -40,12 +40,15 @@ export function createChecker(documents) {
 
 /**
  * What's wrong with a prototype itself: against the schema, then that each
- * custom component it uses is one it has, and that each image is the kind its
- * name says. Stops at the first of those that finds anything.
+ * screen it names is one it has, that each custom component it uses is one
+ * it has, and that each image is the kind its name says. Stops at the first
+ * of those that finds anything.
  */
 export function checkPrototype(prototype, validate) {
   const errors = validate(prototype)
   if (errors.length > 0) return errors.map(error => `${error.at || '/'}: ${error.message}`)
+  const missing = screensNamed(prototype).filter(({ screen }) => !Object.hasOwn(prototype.screens, screen))
+  if (missing.length > 0) return missing.map(({ at, screen }) => `${at}: the prototype has no screen called "${screen}"`)
   const unknown = customUses(prototype).filter(({ component }) => !Object.hasOwn(prototype['custom-components'] ?? {}, component))
   if (unknown.length > 0) return unknown.map(({ at, component }) => `${at}/component: the prototype has no custom component called "${component}"`)
   return Object.entries(prototype['custom-components'] ?? {}).flatMap(([name, { images = {} }]) =>
@@ -77,18 +80,46 @@ function imageType(file) {
 }
 
 /**
- * Where each custom component is used, and which: on any screen, however
- * deep, as text can hold components too.
+ * Where each screen is named, and which: where the prototype starts, and
+ * wherever a screen's `next` or `after`, or a component's action, goes to
+ * one or shows its tab.
  */
-function customUses(prototype) {
-  const uses = []
-  const visit = (value, at) => {
-    if (Array.isArray(value)) value.forEach((item, index) => visit(item, `${at}/${index}`))
-    else if (value && typeof value === 'object') {
-      if (value.type === 'custom') uses.push({ at, component: value.component })
-      for (const [key, inner] of Object.entries(value)) visit(inner, `${at}/${key}`)
+function screensNamed(prototype) {
+  const named = [{ at: '/start', screen: prototype.start }]
+  for (const [name, screen] of Object.entries(prototype.screens)) {
+    const at = `/screens/${name}`
+    ;(screen.next ?? []).forEach((next, index) => {
+      if (next.go !== undefined) named.push({ at: `${at}/next/${index}/go`, screen: next.go })
+    })
+    if (screen.after) named.push({ at: `${at}/after/go`, screen: screen.after.go })
+  }
+  for (const { at, component: { action } } of components(prototype)) {
+    for (const key of ['go', 'tab']) {
+      if (typeof action?.[key] === 'string') named.push({ at: `${at}/action/${key}`, screen: action[key] })
     }
   }
-  for (const [name, screen] of Object.entries(prototype.screens ?? {})) visit(screen.components, `/screens/${name}/components`)
-  return uses
+  return named
+}
+
+/** Where each custom component is used, and which. */
+function customUses(prototype) {
+  return components(prototype).filter(({ component }) => component.type === 'custom')
+    .map(({ at, component }) => ({ at, component: component.component }))
+}
+
+/**
+ * Every component, with where it is: on any screen, however deep, among
+ * another's children or in its text, which can hold components too.
+ */
+function components(prototype) {
+  const found = []
+  const visit = (list, at) => list.forEach((component, index) => {
+    if (typeof component !== 'object') return
+    found.push({ at: `${at}/${index}`, component })
+    for (const key of ['children', 'text']) {
+      if (Array.isArray(component[key])) visit(component[key], `${at}/${index}/${key}`)
+    }
+  })
+  for (const [name, screen] of Object.entries(prototype.screens)) visit(screen.components, `/screens/${name}/components`)
+  return found
 }

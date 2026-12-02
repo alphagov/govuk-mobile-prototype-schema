@@ -219,6 +219,9 @@ that needs one is a decision for the owner, like any dependency.
   states of a screen, to look at.
 - **The viewer checks a prototype before running it,** and says what's wrong
   instead. The engine trusts what it's given.
+- **A screen a prototype names must be one it has:** where it starts, and
+  wherever a `go` or a `tab` names one, in an action, a `next` or an
+  `after`. The checks say where each is that isn't.
 - **The checks are `src/domain/check.js`, and nowhere else.** The viewer
   makes them through `openPrototype`, and the server in
   govuk-mobile-prototype-system makes them on every prototype saved to it,
