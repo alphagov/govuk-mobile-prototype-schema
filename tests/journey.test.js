@@ -949,3 +949,59 @@ describe('state', () => {
     assert.equal(shown(j, typed)[0].value, 'x')
   })
 })
+
+describe('changing an answer from a check your answers screen', () => {
+  // Nothing of the engine's own: a row that gives a value when it's pressed,
+  // and a `next` that tests it, as the guide's Moving between screens says.
+  const changing = { is: { changing: 'yes' } }
+  const question = (name, next) => ({ next, components: [{ type: 'text-field', name }, SUBMIT] })
+  const answer = name => ({ type: 'grouped-list-row', name: 'changing', attributes: { type: 'detail', value: 'yes', detail: `{{ ${name} }}` }, text: name, action: { go: name } })
+  const j = journey({
+    begin: { components: [{ type: 'button', name: 'changing', attributes: { value: 'no' }, text: 'Start', action: { go: 'kind' } }] },
+    kind: question('kind', [
+      { when: { all: [changing, { is: { kind: 'Hedge' } }, { missing: 'length' }] }, go: 'length' },
+      { when: changing, go: 'check' },
+      { go: 'height' },
+    ]),
+    height: question('height', [{ when: changing, go: 'check' }, { when: { is: { kind: 'Hedge' } }, go: 'length' }, { go: 'check' }]),
+    length: question('length', [{ go: 'check' }]),
+    check: { components: [{ type: 'grouped-list', children: [answer('kind'), answer('height')] }] },
+  })
+  const at = state => view(j, state).screen
+  /** Presses a button on the screen, which gives its own value first, as the display does. */
+  const pressed = (state, { name, attributes, action }) => press(j, change(state, name, attributes.value), action)
+  const answered = (state, name, value) => press(j, change(state, name, value), 'submit')
+  const row = (state, index) => shown(j, state)[0].children[index]
+
+  const started = pressed(start(j.prototype), shown(j, start(j.prototype))[0])
+  const checking = answered(answered(started, 'kind', 'Topiary'), 'height', '2')
+
+  test('the questions are asked in turn the first time', () => {
+    assert.equal(at(answered(started, 'kind', 'Topiary')), 'height')
+    assert.equal(at(checking), 'check')
+  })
+
+  test('a question reached from its answer comes back when it is submitted', () => {
+    const question = pressed(checking, row(checking, 1))
+    assert.equal(at(question), 'height')
+    const changed = answered(question, 'height', '3')
+    assert.equal(at(changed), 'check')
+    assert.equal(row(changed, 1).attributes.detail, '3')
+  })
+
+  test('an answer others depend on asks what is now missing before it comes back', () => {
+    const hedge = answered(pressed(checking, row(checking, 0)), 'kind', 'Hedge')
+    assert.equal(at(hedge), 'length')
+    assert.equal(at(answered(hedge, 'length', '12')), 'check')
+  })
+
+  test('going back after a change goes to the question changed', () => {
+    assert.equal(at(back(answered(pressed(checking, row(checking, 1)), 'height', '3'))), 'height')
+  })
+
+  test('starting again asks every question in turn', () => {
+    const changed = answered(pressed(checking, row(checking, 1)), 'height', '3')
+    const again = pressed(press(j, changed, { go: 'begin', history: 'reset' }), shown(j, start(j.prototype))[0])
+    assert.equal(at(answered(again, 'kind', 'Topiary')), 'height')
+  })
+})

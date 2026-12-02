@@ -60,3 +60,41 @@ A screen’s `next` says where `submit` leads, once its fields are valid. Each i
   { "when": { "present": "match.addresses" }, "go": "choose-council" }
 ]
 ```
+
+## Changing an answer
+
+A “Check your answers” screen lists each answer, and pressing one goes to its question to change it. Submitting that question should come back, not carry on to the questions after it. No new part of the language is needed: a row says an answer is being changed, and each question’s `next` tests for it.
+
+Each answer’s row is [a button that gives a value](/guide/values/#a-button-that-gives-a-value): pressing it sets `changing` to `yes`, then goes to its question:
+
+```json
+{ "type": "grouped-list-row", "name": "changing", "attributes": { "type": "detail", "value": "yes", "detail": "{{ height }} metres" }, "text": "Height", "action": { "go": "height" } }
+```
+
+Each question’s `next` tries that first, and otherwise carries on as it did:
+
+```json
+"next": [
+  { "when": { "is": { "changing": "yes" } }, "go": "check" },
+  { "when": { "is": { "kind": "Hedge" } }, "go": "hedge-length" },
+  { "go": "postcode" }
+]
+```
+
+An answer that others depend on asks for what’s now missing before it comes back. Changing the kind of shrub to a hedge asks how long the hedge will be, if that hasn’t been given:
+
+```json
+"next": [
+  { "when": { "all": [{ "is": { "changing": "yes" } }, { "is": { "kind": "Hedge" } }, { "missing": "length" }] }, "go": "hedge-length" },
+  { "when": { "is": { "changing": "yes" } }, "go": "check" },
+  { "go": "height" }
+]
+```
+
+The button that starts the journey sets `changing` to `no`, so someone who starts again is asked every question in turn:
+
+```json
+{ "type": "button", "name": "changing", "attributes": { "value": "no" }, "text": "Start", "action": { "go": "kind" } }
+```
+
+Going back from “Check your answers” after a change goes to the question that was changed, as a browser’s back button does on GOV.UK.
