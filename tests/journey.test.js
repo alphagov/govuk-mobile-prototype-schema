@@ -448,6 +448,20 @@ describe('validation', () => {
     assert.equal(shown(j, change(state, 'a', 'x'))[1].disabled, false)
   })
 
+  test('a choice that is required without a message disables the submit button until one is chosen', () => {
+    // The only way to require a choice yet: the library's lists take no
+    // error, so a choice is given none, and a message would never be seen.
+    const row = value => ({ type: 'grouped-list-row', name: 'kind', attributes: { type: 'selectable', value }, chosen: { icon: 'check' }, text: value })
+    const j = journey({ one: { components: [
+      { type: 'grouped-list', children: [{ ...row('Hedge'), validation: [{ rule: 'required' }] }, row('Topiary')] },
+      SUBMIT,
+    ], next: [{ go: 'one' }] } })
+    const state = start(j.prototype)
+    assert.equal(shown(j, state)[1].disabled, true)
+    assert.equal(shown(j, change(state, 'kind', 'Topiary'))[1].disabled, false)
+    assert.equal('error' in shown(j, state)[0].children[0], false)
+  })
+
   test('a disabled submit button leaves other buttons alone', () => {
     const j = journey({ one: { components: [
       { type: 'text-field', name: 'a', validation: [{ rule: 'required' }] },

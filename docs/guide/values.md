@@ -26,7 +26,13 @@ A toggle or checkbox holds `true` or `false`, and keeps its state when its scree
 
 ## Validation
 
-`validation` is checked, in order, when the screen is submitted. The first rule that fails shows its message against the field, and the person stays on the screen. The rules are `required`, `pattern`, `min-length` and `max-length`. `required` without a `message` just does nothing, as the app does when no council is chosen.
+`validation` is checked, in order, when the screen is submitted. The first rule that fails shows its message against the field, and the person stays on the screen. The rules are `required`, `pattern`, `min-length` and `max-length`. `required` without a `message` disables the screen’s submit button until something is given, as the app does when no council is chosen.
+
+Only a text field shows a message. A [choice](#choices) has nowhere to show one yet, as the component library’s lists and segmented controls take no error. So write a choice’s `required` without a `message`, and the person can’t go on until they choose:
+
+```json
+{ "type": "grouped-list-row", "attributes": { "type": "selectable", "value": "Hedge" }, "text": "Hedge", "name": "kind", "chosen": { "icon": "check" }, "validation": [{ "rule": "required" }] }
+```
 
 ## Choices
 
