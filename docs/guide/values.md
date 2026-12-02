@@ -34,6 +34,15 @@ Only a text field shows a message. A [choice](#choices) has nowhere to show one 
 { "type": "grouped-list-row", "attributes": { "type": "selectable", "value": "Hedge" }, "text": "Hedge", "name": "kind", "chosen": { "icon": "check" }, "validation": [{ "rule": "required" }] }
 ```
 
+The component library’s rule for a disabled button is: “Disable a button only while the screen is waiting for something the user has to give first, such as a postcode, and make it clear what that is.” So the screen’s heading or text must say what to choose. The GOV.UK Design System says to [avoid disabled buttons](https://design-system.service.gov.uk/components/button/#disabled-buttons) where you can, as they have poor contrast and can confuse people: use one only where it’s clear what’s missing.
+
+A button waiting on something else, which no field requires, can be written twice, each with a `when`:
+
+```json
+{ "type": "button", "when": { "missing": "kind" }, "attributes": { "disabled": true }, "text": "Continue" },
+{ "type": "button", "when": { "present": "kind" }, "attributes": { "type": "submit" }, "text": "Continue", "action": "submit" }
+```
+
 ## Choices
 
 A choice is one of several components with the same `name`, each with a `value` of its own, such as the segments of a segmented control or a list’s selectable rows. Choosing one sets the name to its value. Its `chosen` attributes are among its attributes only while it’s the one chosen. The one written with them already is where it starts:
