@@ -132,6 +132,14 @@ that needs one is a decision for the owner, like any dependency.
   found a gap in it: a prototype's custom component fills it for that
   prototype, and a proposed component, in `components/`, fills it for the
   library.
+- **No link it draws goes anywhere.** The library draws a real link to
+  whatever address it's given, and a prototype can give any, so the adapter
+  never gives it one: an `href`, or an attribute ending `-href`, is drawn as
+  `#link-1`, and the address is kept for the viewer to say where the link
+  would have gone. Stopping the press wouldn't be enough, as a browser can
+  open a link in a new tab. It's still a link to the keyboard and a screen
+  reader. A test fails if a template of the library's draws a link from an
+  attribute of any other name.
 - **Pinned to a tag,** installed from GitHub with npm, and recorded in the
   lockfile. The version moves only on purpose. A test fails if it isn't pinned
   to a tag, or if anything else is a dependency.
@@ -285,13 +293,16 @@ that needs one is a decision for the owner, like any dependency.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there's one test, `tests/offline.test.js`: a prototype
-  that's withdrawn can't be opened offline. `tools/chrome.js` drives the
+- **In the browser,** there are two tests: in `tests/offline.test.js`, a
+  prototype that's withdrawn can't be opened offline, and in
+  `tests/links.test.js`, no link the app prototype draws goes anywhere.
+  `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
-  rather than a package. It's skipped where Chrome isn't installed, as it
-  isn't where pull requests are tested, so `tests/service-worker.test.js`
-  holds the same rules everywhere, running the worker as it is, with fakes
-  for the browser's caches and network.
+  rather than a package. They're skipped where Chrome isn't installed, as it
+  isn't where pull requests are tested, so each has tests beside it that
+  hold the same rules everywhere, with fakes: of the browser's caches and
+  network in `tests/service-worker.test.js`, and of a page in
+  `tests/links.test.js`.
 - **Each prototype screen matches the library's example of it.** `npm run
   compare` screenshots both, in light and dark, with the glass turned off,
   and writes the two beside where they differ to `.compare/`. It needs the
