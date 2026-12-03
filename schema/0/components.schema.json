@@ -61,6 +61,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -76,6 +77,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -91,6 +93,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -106,6 +109,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -121,6 +125,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -136,6 +141,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -151,6 +157,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -166,6 +173,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -181,6 +189,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -196,6 +205,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -211,6 +221,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -226,6 +237,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -241,6 +253,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -256,6 +269,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -271,6 +285,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -286,6 +301,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -301,6 +317,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -316,6 +333,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -331,6 +349,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -346,6 +365,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -361,6 +381,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -376,6 +397,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -391,6 +413,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -406,6 +429,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -421,6 +445,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -436,6 +461,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -451,6 +477,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -466,6 +493,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -481,6 +509,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -496,6 +525,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -511,6 +541,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -526,6 +557,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -541,6 +573,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -556,6 +589,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -571,6 +605,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -586,6 +621,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -601,6 +637,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -616,6 +653,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -631,6 +669,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -646,6 +685,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -661,6 +701,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -676,6 +717,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -949,6 +991,7 @@
                     "allOf": [
                       {
                         "if": {
+                          "type": "object",
                           "required": [
                             "type"
                           ],
@@ -964,6 +1007,7 @@
                       },
                       {
                         "if": {
+                          "type": "object",
                           "required": [
                             "type"
                           ],
@@ -3481,6 +3525,7 @@
                     "allOf": [
                       {
                         "if": {
+                          "type": "object",
                           "required": [
                             "type"
                           ],
@@ -3496,6 +3541,7 @@
                       },
                       {
                         "if": {
+                          "type": "object",
                           "required": [
                             "type"
                           ],
@@ -3947,6 +3993,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -3962,6 +4009,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4025,6 +4073,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4040,6 +4089,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4106,6 +4156,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4121,6 +4172,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4136,6 +4188,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4151,6 +4204,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4166,6 +4220,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4229,6 +4284,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4244,6 +4300,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4307,6 +4364,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4322,6 +4380,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4385,6 +4444,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4400,6 +4460,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4464,6 +4525,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4479,6 +4541,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4494,6 +4557,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4557,6 +4621,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4572,6 +4637,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4635,6 +4701,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4650,6 +4717,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4713,6 +4781,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4728,6 +4797,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4791,6 +4861,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4806,6 +4877,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4869,6 +4941,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4884,6 +4957,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4947,6 +5021,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -4962,6 +5037,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -5025,6 +5101,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -5040,6 +5117,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -5103,6 +5181,7 @@
       "allOf": [
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],
@@ -5118,6 +5197,7 @@
         },
         {
           "if": {
+            "type": "object",
             "required": [
               "type"
             ],

@@ -67,6 +67,10 @@ export function componentSchema(base, definitions) {
 /**
  * A component of one of `types`, checked as the one its `type` names, by the
  * definition of that name, or of the name `refs` gives it instead.
+ *
+ * Each `if` holds only for an object. Without that, something that isn't
+ * one, such as a number, would have no `type` to rule any definition out, be
+ * checked against them all, and be told it isn't an object once for each.
  */
 function choice(description, types, refs = {}) {
   return {
@@ -75,7 +79,7 @@ function choice(description, types, refs = {}) {
     required: ['type'],
     properties: { type: { enum: types } },
     allOf: types.map(type => ({
-      if: { required: ['type'], properties: { type: { const: type } } },
+      if: { type: 'object', required: ['type'], properties: { type: { const: type } } },
       then: { $ref: `#/$defs/${refs[type] ?? type}` },
     })),
   }

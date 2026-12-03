@@ -229,6 +229,13 @@ that needs one is a decision for the owner, like any dependency.
   pure and importable in node, and `SCHEMA_FILES` and `TABLES` say what to
   read. `tests/check.test.js` is that contract: it checks as a node caller
   does, and that the viewer's errors are the same.
+- **The checks finish, whatever they're given,** and never throw: the
+  server makes them on its one thread, on up to 5MB from anyone with a
+  token. They list the first 100 errors, say there are more, and stop
+  looking. Nothing compares every item of a list with every other, and
+  something that isn't a component is told so once, not once for each kind
+  of component. `tests/validate.test.js` holds each by counting the work
+  done, not by a clock.
 - **A custom component is `{ "type": "custom", "component": name }`,** one
   of the prototype's `custom-components`, each `{ html, css, js }`. Opening
   a prototype checks that every one a screen uses is there. It takes
