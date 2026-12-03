@@ -51,7 +51,7 @@
       "additionalProperties": { "$ref": "#/$defs/derivation" }
     },
     "custom-components": {
-      "description": "Components of the prototype's own, by name, each in three parts, as a component library's component is in three files: its `html`, its `css` and its `js`. A screen uses one with `{ \"type\": \"custom\", \"component\": name }`. Its code runs only in a sandboxed frame, so it can't reach the viewer, other prototypes or the network.",
+      "description": "Components of the prototype's own, by name, each in three parts, as a component library's component is in three files: its `html`, its `css` and its `js`. A screen uses one with `{ \"type\": \"custom\", \"component\": name }`. Its code runs only in a sandboxed frame, so it can't reach the viewer or other prototypes, and can't fetch or load anything. The frame doesn't cut it off from the network completely: it can still send a little of what it's given, or what's typed into it, to an address of its choosing. So it's code to trust as much as whoever wrote it, and to give nothing secret.",
       "type": "object",
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
       "additionalProperties": {

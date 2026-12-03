@@ -12,9 +12,10 @@
  *   component.images             its pictures, by file name, as data URLs
  *
  * Those are the only things that leave the frame, as messages the viewer
- * checks. The frame has an origin of its own and may connect nowhere
- * (src/adapters/sandbox.js), so the component can't reach the viewer, its storage, other
- * prototypes or the network.
+ * checks. The frame has an origin of its own and may fetch and load nothing
+ * (src/adapters/sandbox.js), so the component can't reach the viewer, its
+ * storage or other prototypes. It isn't cut off from the network: see there
+ * for what a policy doesn't stop, and why nothing here tries to.
  *
  * A component is in three parts, as a library component is in three files:
  * its `html`, its `css` and its `js`. The CSS is added, then the HTML is
@@ -52,10 +53,13 @@
   }
   Object.defineProperty(window, 'component', { value: Object.freeze(component), enumerable: true })
 
-  // WebRTC is the one way out a policy can't close: it sends to any address
-  // it's given, over UDP. Nothing a prototype needs uses it, so it's removed
-  // before the component's code runs. A frame inside this one would bring it
-  // back, so the policy allows none (index.html).
+  // WebRTC is a way out a policy can't close: it sends to any address it's
+  // given, over UDP, as much as it likes. Nothing a prototype needs uses it,
+  // so it's removed before the component's code runs. A frame inside this
+  // one would bring it back, so the policy allows none (index.html). It
+  // isn't the only way out: a resource hint, such as a preconnect link,
+  // still reaches an address, with a little in its name. That one can't be
+  // taken away for good, so it's said, not stopped (src/adapters/sandbox.js).
   for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCRtpSender', 'RTCRtpReceiver', 'RTCIceCandidate', 'RTCSessionDescription']) {
     delete window[name]
   }

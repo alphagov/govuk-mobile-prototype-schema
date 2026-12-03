@@ -24,7 +24,7 @@ It’s written in a small language, with the features most languages have, and n
 
 What the app does, such as going to a screen, presenting a sheet or switching tab, is done by [actions](/guide/moving/), as a language calls its platform.
 
-It has no functions, no recursion and no arithmetic, so a prototype always finishes, can be checked against the schema, and is safe to open, whoever wrote it.
+It has no functions, no recursion and no arithmetic, so a prototype always finishes, can be checked against the schema, and is safe to open, whoever wrote it. The one exception is a [custom component](/guide/custom/), which is code: trust it as much as whoever wrote it.
 
 Each page here covers one part, with examples taken from [the app prototype](/examples/), which recreates the component library’s own examples.
 

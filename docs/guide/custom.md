@@ -8,7 +8,7 @@ order: 7
 
 ## When to write one
 
-A custom component is for what the library’s components can’t do: a new kind of picture, a control that behaves in a new way, or a game. It’s written in HTML, CSS and JavaScript, kept inside the prototype, and run in a sandbox, so anyone’s prototype is still safe to open.
+A custom component is for what the library’s components can’t do: a new kind of picture, a control that behaves in a new way, or a game. It’s written in HTML, CSS and JavaScript, kept inside the prototype, and run in a sandbox, which keeps it apart from the viewer and from other prototypes. It’s still code: [trust it as much as whoever wrote it](#the-sandbox).
 
 The [Sky hopper example](/examples/arcade/) has one: a game that takes the player’s name and sends back their score.
 
@@ -94,14 +94,24 @@ A screen uses a custom component like any other, with `"type": "custom"` and its
 
 ## The sandbox
 
-Each custom component runs in a frame of its own, with `sandbox="allow-scripts"` and a policy that lets it connect nowhere. So its code can’t:
+Each custom component runs in a frame of its own, with `sandbox="allow-scripts"` and a policy that lets it load and fetch nothing. So its code can’t:
 
 - reach the viewer, its storage, or any other prototype
-- send anything over the network, load anything from elsewhere, or open other pages
+- fetch or load anything from elsewhere, or open other pages
 - submit forms, open windows or show dialogs
 - do anything to the prototype except send a value and press its action
 
 Code that tries is stopped. A component that tries to leave its frame is removed, and the viewer says so.
+
+### What the sandbox doesn’t stop
+
+The sandbox doesn’t cut a component off from the network completely. A browser will still look up, and connect to, an address a component names, without loading anything from it. The address’s name can carry a little of what the component knows: the attributes it was given, and what’s typed into it. This was shown in Chrome. Nothing in the viewer can fully stop it, as a component’s code runs its own frame.
+
+So treat a custom component as code from whoever wrote the prototype, and trust it as much as you trust them:
+
+- **Give it only what it needs.** Don’t pass a value to a custom component, as an attribute, that you wouldn’t give its author.
+- **Type nothing real into one,** such as a password or your own details. That’s so for any prototype: they’re for trying, with made-up details.
+- **Read the code** of a prototype you didn’t write before sharing it with other people.
 
 ## What it can’t do yet
 

@@ -40,9 +40,13 @@ hand-written example.
   the prototype's `custom-components`, as `html`, `css` and `js`, the three
   files a library component has. Its code runs only in a frame with
   `sandbox="allow-scripts"`, whose page the viewer writes as its `srcdoc`,
-  with a policy that lets it connect nowhere (`src/adapters/sandbox.js`). It's given its attributes, and can send a value and
-  press its action, and nothing else. Nothing it sends is ever run, or added
-  to the viewer's page as markup.
+  with a policy that lets it load and fetch nothing
+  (`src/adapters/sandbox.js`). It's given its attributes, and can send the
+  prototype a value and press its action, and nothing else. Nothing it sends
+  is ever run, or added to the viewer's page as markup. That keeps it from
+  the viewer, not from the network: it can still send a little of what it's
+  given to an address of its choosing, so it's code to trust as much as
+  whoever wrote it. See "Custom code can still send a little out", below.
 - **Hosted only under alphagov.** A page that looks like GOV.UK, with fields
   to fill in, on an address that isn't gov.uk, is what phishing looks like:
   Google Safe Browsing flagged an earlier copy of this site, on a domain of
@@ -265,12 +269,25 @@ that needs one is a decision for the owner, like any dependency.
   what it draws. A frame that loads a second page has tried to leave, and is
   removed. WebRTC is taken away before its code runs, as no policy can stop
   it sending to any address.
+- **Custom code can still send a little out.** A browser doesn't apply a
+  policy to everything a page can ask of it. A component that adds
+  `<link rel="preconnect" href="https://anything.example">` to its frame
+  makes Chrome look that name up and connect to it, and the name can carry
+  a little of what the component was given as attributes, or what was typed
+  into it: a code review showed it in Chrome 158, on 2 December 2026. Other
+  browsers, and other hints such as `dns-prefetch`, weren't tried. Fetching,
+  sockets, pictures, other pages and windows were all stopped. The runtime
+  doesn't try to stop this one: the component's code runs its own frame, so
+  anything the runtime took away, it could put back. So nothing here says
+  custom code can't reach the network, a prototype should give a custom
+  component nothing it wouldn't give its author, and a person should type
+  nothing real into one.
 - **A custom component's frame fetches nothing,** so it works offline: a
   frame with an origin of its own is no page of the viewer's, and the
   service worker would never answer for it. The viewer writes its page, as
   its `srcdoc`, from the runtime it fetched once. That page keeps the
   viewer's policy, as a page written this way does, and adds its own, which
-  lets it connect nowhere and load nothing. The viewer's policy lets the
+  lets it load and fetch nothing. The viewer's policy lets the
   runtime run inline by its hash, and `blob:` scripts, which the runtime
   runs the component's `js` from; no other inline script, and no inline
   style, so the runtime constructs its stylesheets. A test fails if the hash
@@ -347,6 +364,8 @@ that needs one is a decision for the owner, like any dependency.
 - Who decides when the library's pinned version moves, and what checks it?
 - Once a prototype matches its hand-written example, should the library's
   examples be generated from prototypes, so there's one of each, not two?
+- Custom code can send a little of what it's given to any address. Who may
+  give a prototype with custom code to the people invited to see it?
 - Custom components can't leave their frame for anywhere outside the
   viewer's own site, as the viewer's policy allows frames only from there.
   On alphagov.github.io, that's every alphagov Pages site: should the viewer

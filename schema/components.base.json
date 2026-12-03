@@ -43,7 +43,7 @@
       "additionalProperties": false
     },
     "custom": {
-      "description": "One of the prototype's custom components, from its `custom-components`, written in HTML, CSS and JavaScript. It's drawn in a sandboxed frame, so its code can't reach the viewer, other prototypes or the network. It can hold a value, set under its `name`, and press its `action`.",
+      "description": "One of the prototype's custom components, from its `custom-components`, written in HTML, CSS and JavaScript. It's drawn in a sandboxed frame, so its code can't reach the viewer or other prototypes, and can't fetch or load anything. It isn't cut off from the network completely, so give it nothing secret: see `custom-components`. It can hold a value, set under its `name`, and press its `action`.",
       "type": "object",
       "properties": {
         "type": { "const": "custom" },
