@@ -1,7 +1,15 @@
 /**
  * Draws a prototype's custom components, written in HTML, CSS and JavaScript,
  * each in a sandboxed frame, so their code can't reach the viewer, its
- * storage, other prototypes or the network.
+ * storage or other prototypes, and can't fetch or load anything.
+ *
+ * That isn't being cut off from the network. A browser doesn't apply a
+ * policy to everything a page can ask of it: a component that adds
+ * <link rel="preconnect"> to its frame makes Chrome look up, and connect to,
+ * an address of its choosing, whose name can carry a little of what the
+ * component was given. Nothing here tries to stop that, as the component's
+ * code runs its own frame, and could undo whatever was done. So custom code
+ * is trusted as much as whoever wrote it, and no more is promised.
  *
  * A frame is made with sandbox="allow-scripts" and nothing else: no
  * allow-same-origin, so it has an empty origin of its own; no forms, popups,
@@ -13,7 +21,7 @@
  * policies. It keeps the viewer's, as a page written this way does, which
  * lets no script run inline but the runtime, by its hash, and no style
  * inline at all. And it has its own, before any of the component's code
- * runs, which lets it connect nowhere and load nothing from anywhere. Each
+ * runs, which lets it fetch nothing and load nothing from anywhere. Each
  * can only make the other stricter.
  *
  * What a frame may say to the viewer is checked here, and nothing it says is
