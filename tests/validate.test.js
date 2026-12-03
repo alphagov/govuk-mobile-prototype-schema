@@ -434,4 +434,90 @@ describe('size', () => {
     assert.equal(errors[0].message, 'is nested more than 64 levels deep')
     assert.equal(errors[0].at.split('/').length - 1, 65)
   })
+
+  // What these hold is how much work is done, not how long it takes, so they
+  // pass or fail the same on any machine.
+
+  /** `list`, counting each time one of its items is read. */
+  function counted(list) {
+    const reads = { count: 0 }
+    const watched = new Proxy(list, {
+      get(target, key) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads.count++
+        return target[key]
+      },
+    })
+    return { watched, reads }
+  }
+
+  test('no more than the first 100 errors are returned, with one more to say so', () => {
+    const errors = check({ items: { type: 'string' } }, Array(150).fill(1))
+    assert.equal(errors.length, 101)
+    assert.deepEqual(errors[0], { at: '/0', keyword: 'type', message: 'expected string, got number' })
+    assert.deepEqual(errors[99], { at: '/99', keyword: 'type', message: 'expected string, got number' })
+    assert.deepEqual(errors[100], { at: '', keyword: 'errors', message: 'has more than 100 errors: these are the first 100' })
+  })
+
+  test('exactly 100 errors are all returned, and nothing more', () => {
+    const errors = check({ items: { type: 'string' } }, Array(100).fill(1))
+    assert.equal(errors.length, 100)
+    assert.ok(errors.every(error => error.keyword === 'type'))
+  })
+
+  test('a great many errors are no crash', () => {
+    // Gathering errors by spreading one list into another overflows the
+    // stack once a list is long enough: this many did.
+    for (const schema of [{ items: { type: 'string' } }, { items: { allOf: [{ type: 'string' }, { type: 'null' }] } }]) {
+      assert.equal(check(schema, Array(200_000).fill(1)).length, 101)
+    }
+    const keys = Object.fromEntries(Array.from({ length: 200_000 }, (_, index) => [`k${index}`, 1]))
+    assert.equal(check({ additionalProperties: false }, keys).length, 101)
+    assert.equal(check({ additionalProperties: { type: 'string' } }, keys).length, 101)
+    assert.equal(check({ propertyNames: { maxLength: 1 } }, keys).length, 101)
+  })
+
+  test('it stops looking once it has more errors than it returns', () => {
+    const { watched, reads } = counted(Array(10_000).fill(1))
+    assert.equal(check({ items: { type: 'string' } }, watched).length, 101)
+    assert.equal(reads.count, 101)
+  })
+
+  test('stopping early changes no answer', () => {
+    const wrong = Array(500).fill(1)
+    // An option with more errors than are returned is still an option that failed…
+    assert.deepEqual(check({ oneOf: [{ items: { type: 'string' } }, { type: 'array' }] }, wrong), [])
+    assert.equal(check({ oneOf: [{ items: { type: 'string' } }, { type: 'object' }] }, wrong)[0].keyword, 'oneOf')
+    // …and so is an `if`.
+    assert.deepEqual(check({ if: { items: { type: 'string' } }, then: false }, wrong), [])
+  })
+
+  test('uniqueItems reads each item once, however many there are', () => {
+    // Comparing every pair reads each item once for every other.
+    const names = Array.from({ length: 2_000 }, (_, index) => `name-${index}`)
+    const { watched, reads } = counted(names)
+    assert.deepEqual(check({ uniqueItems: true }, watched), [])
+    assert.equal(reads.count, 2_000)
+
+    const twice = counted([...names, 'name-7'])
+    assert.deepEqual(check({ uniqueItems: true }, twice.watched), [
+      { at: '', keyword: 'uniqueItems', message: 'items 7 and 2000 are equal' },
+    ])
+  })
+
+  test('uniqueItems reads compound items once too', () => {
+    const { watched, reads } = counted(Array.from({ length: 2_000 }, (_, index) => ({ name: index, in: [index] })))
+    assert.deepEqual(check({ uniqueItems: true }, watched), [])
+    assert.equal(reads.count, 2_000)
+  })
+
+  test('uniqueItems rejects an item nested too deep, and doesn\'t follow it', () => {
+    const deep = () => {
+      let value = []
+      for (let i = 0; i < 100_000; i++) value = [value]
+      return value
+    }
+    assert.deepEqual(check({ uniqueItems: true }, [deep(), deep()]), [
+      { at: '/0', keyword: 'depth', message: 'is nested more than 64 levels deep' },
+    ])
+  })
 })

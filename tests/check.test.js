@@ -43,6 +43,7 @@ const broken = {
   },
   'a table the bank hasn\'t got': { ...app, uses: { ...app.uses, weather: '0' } },
   'a table at another version': { ...app, uses: { ...app.uses, councils: '9' } },
+  'more wrong than is listed': { ...app, screens: { ...app.screens, [app.start]: { components: Array(3000).fill(7) } } },
 }
 
 test('finds what\'s wrong, in the same words the viewer shows', async () => {
@@ -112,4 +113,52 @@ test('a screen named for something else is no screen to find', () => {
     ],
     next: [{ when: { missing: 'a' }, error: { field: 'a', message: 'Enter it' } }, { go: 'one', history: 'replace' }],
   })), [])
+})
+
+test('a component that isn\'t an object is told so once', () => {
+  // Not once for each kind of component there is.
+  assert.deepEqual(check(small({ components: [7, { type: 'text', text: 'One' }, 'text'] })), [
+    '/screens/one/components/0: expected object, got number',
+    '/screens/one/components/2: expected object, got string',
+  ])
+  assert.deepEqual(check(small({ components: [{ type: 'text', text: ['One ', 7] }] })).length, 1)
+})
+
+test('lists the first hundred things wrong, and says there are more', () => {
+  const errors = check(small({ components: Array(3000).fill(7) }))
+  assert.equal(errors.length, 101)
+  assert.equal(errors[0], '/screens/one/components/0: expected object, got number')
+  assert.equal(errors[99], '/screens/one/components/99: expected object, got number')
+  assert.equal(errors[100], '/: has more than 100 errors: these are the first 100')
+})
+
+test('5MB of anything is checked, never thrown at, and answered in a few lines', () => {
+  // The most the server in govuk-mobile-prototype-system takes. Each of
+  // these is small to write and was a great deal of work, or a crash, to
+  // check. That each is quick is held by what's counted in
+  // tests/validate.test.js, not by a clock here.
+  const size = 5 * 1024 * 1024
+  const fill = item => Array(Math.floor(size / (JSON.stringify(item).length + 1))).fill(item)
+  const deep = () => JSON.parse('['.repeat(size / 2) + ']'.repeat(size / 2))
+  const many = (key, value) => Object.fromEntries(Array.from({ length: 300_000 }, (_, index) => [key(index), value]))
+  const hostile = {
+    'numbers for components': small({ components: fill(7) }),
+    'components with no type': small({ components: fill({}) }),
+    'components of no known type': small({ components: fill({ type: 'x' }) }),
+    'text that isn\'t': small({ components: fill({ type: 'text', text: [7] }) }),
+    'keys nothing reads': { ...small({}), ...many(index => `k${index}`, 7) },
+    'screens that aren\'t': { ...small({}), screens: many(index => `K${index}`, 7) },
+    'a list of anything': fill(7),
+    'a list of lists': fill([]),
+    'nothing but depth': deep(),
+    'depth where a title goes': { ...small({}), title: deep() },
+    'a very long title': { ...small({}), title: 'a'.repeat(size) },
+    'a very long name': { ...small({}), id: 'a'.repeat(size) },
+    'very long text': small({ components: [{ type: 'text', text: '{{ a '.repeat(size / 5) }] }),
+  }
+  for (const [what, prototype] of Object.entries(hostile)) {
+    const errors = check(prototype)
+    assert.ok(errors.length <= 101, what)
+    assert.ok(errors.join('\n').length < 100_000, what)
+  }
 })

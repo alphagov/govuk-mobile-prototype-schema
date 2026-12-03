@@ -24,6 +24,14 @@
 /** How deeply a value may nest before it is rejected rather than followed. */
 const MAX_DEPTH = 64
 
+/**
+ * How many errors are reported. A value with more is still wrong, and whoever
+ * wrote it mends the first few before reading the rest, so nothing is gained
+ * by finding them all, and a small value with a great many could otherwise
+ * take as long, and as much room, as it liked.
+ */
+const MAX_ERRORS = 100
+
 /** Keywords that describe or organise a schema, and check nothing. */
 const ANNOTATIONS = new Set(['$schema', '$id', '$defs', 'title', 'description', 'default'])
 
@@ -71,7 +79,8 @@ export function createValidator(documents) {
    * Returns all of them rather than stopping at the first, because the
    * callers are an editor showing a designer what is wrong and an agent being
    * told why its output was rejected. Both need the whole list. An empty list
-   * means valid.
+   * means valid. No more than the first MAX_ERRORS are returned, with one more
+   * after them to say so.
    *
    * `at` is a JSON Pointer into the value, so '' is the value itself.
    * `keyword` is the check that failed. An error from `oneOf` carries the
@@ -80,7 +89,10 @@ export function createValidator(documents) {
   return function validate(id, value) {
     const found = resolve(registry, id, id)
     if (found === undefined) throw new Error(`no schema at ${id}`)
-    return evaluate(found.schema, value, { at: '', depth: 0, base: found.base, registry, refs: new Set() })
+    const place = { at: '', depth: 0, base: found.base, registry, refs: new Set() }
+    const errors = evaluate(found.schema, value, place)
+    if (errors.length <= MAX_ERRORS) return errors
+    return [...errors.slice(0, MAX_ERRORS), error(place, 'errors', `has more than ${MAX_ERRORS} errors: these are the first ${MAX_ERRORS}`)]
   }
 }
 
@@ -139,9 +151,26 @@ function evaluate(schema, value, place) {
   if (schema === true) return []
   if (schema === false) return [{ at: place.at, keyword: 'false', message: 'is not allowed' }]
 
+  return gather(Object.keys(schema), keyword => Object.hasOwn(CHECKS, keyword)
+    ? CHECKS[keyword](schema[keyword], value, schema, place)
+    : [])
+}
+
+/**
+ * The errors `find` gives for each of `items`, in order, stopping once there
+ * are more than will be reported: one more than MAX_ERRORS at most, which
+ * says there are more.
+ *
+ * Stopping early changes no answer. `if` and `oneOf` ask only whether there
+ * were any errors, and a list cut short still has some.
+ */
+function gather(items, find) {
   const errors = []
-  for (const [keyword, argument] of Object.entries(schema)) {
-    if (Object.hasOwn(CHECKS, keyword)) errors.push(...CHECKS[keyword](argument, value, schema, place))
+  for (const item of items) {
+    for (const each of find(item)) {
+      errors.push(each)
+      if (errors.length > MAX_ERRORS) return errors
+    }
   }
   return errors
 }
@@ -183,9 +212,8 @@ const CHECKS = {
 
   properties(schemas, value, schema, place) {
     if (jsonType(value) !== 'object') return []
-    return Object.keys(schemas)
-      .filter(key => Object.hasOwn(value, key))
-      .flatMap(key => evaluate(schemas[key], value[key], inside(place, key)))
+    const present = Object.keys(schemas).filter(key => Object.hasOwn(value, key))
+    return gather(present, key => evaluate(schemas[key], value[key], inside(place, key)))
   },
 
   additionalProperties(rule, value, schema, place) {
@@ -195,16 +223,16 @@ const CHECKS = {
     if (rule === false) {
       // Reported at the object, by name, rather than as `false` at each key:
       // "unexpected property" says what to do about it.
-      return extra.map(key => error(place, 'additionalProperties', `unexpected property "${key}"`))
+      return gather(extra, key => [error(place, 'additionalProperties', `unexpected property "${key}"`)])
     }
-    return extra.flatMap(key => evaluate(rule, value[key], inside(place, key)))
+    return gather(extra, key => evaluate(rule, value[key], inside(place, key)))
   },
 
   propertyNames(rule, value, schema, place) {
     if (jsonType(value) !== 'object') return []
     // A key has no location of its own in JSON Pointer, so its errors are
     // reported at the object, and the message says which key.
-    return Object.keys(value).flatMap(key => evaluate(rule, key, place)
+    return gather(Object.keys(value), key => evaluate(rule, key, place)
       .map(each => ({ ...each, message: `property name "${key}" ${each.message}` })))
   },
 
@@ -238,7 +266,7 @@ const CHECKS = {
 
   items(rule, value, schema, place) {
     if (!Array.isArray(value)) return []
-    return value.flatMap((item, index) => evaluate(rule, item, inside(place, index)))
+    return gather(value.keys(), index => evaluate(rule, value[index], inside(place, index)))
   },
 
   minItems(minimum, value, schema, place) {
@@ -248,12 +276,17 @@ const CHECKS = {
 
   uniqueItems(unique, value, schema, place) {
     if (!unique || !Array.isArray(value)) return []
-    // Reports the first pair found. Comparing every pair is quadratic, so the
-    // size of what reaches here has to be capped before it is parsed.
-    for (let i = 0; i < value.length; i++) {
-      for (let j = i + 1; j < value.length; j++) {
-        if (equal(value[i], value[j])) return [error(place, 'uniqueItems', `items ${i} and ${j} are equal`)]
-      }
+    // Reports the first pair found. Each item is looked at once, and found
+    // again by how it's written, so a list twice as long takes twice as long,
+    // not four times: comparing every pair would let a long list of short
+    // names hold up whoever is checking it for minutes.
+    const seen = new Map()
+    for (let index = 0; index < value.length; index++) {
+      const item = inside(place, index)
+      const key = written(value[index], item.depth)
+      if (key === undefined) return [error(item, 'depth', `is nested more than ${MAX_DEPTH} levels deep`)]
+      if (seen.has(key)) return [error(place, 'uniqueItems', `items ${seen.get(key)} and ${index} are equal`)]
+      seen.set(key, index)
     }
     return []
   },
@@ -273,7 +306,7 @@ const CHECKS = {
   pattern(source, value, schema, place) {
     // These patterns are the schema's own, never a prototype's, so running
     // them here cannot be used to hang the validator.
-    if (typeof value !== 'string' || new RegExp(source, 'u').test(value)) return []
+    if (typeof value !== 'string' || compiled(source).test(value)) return []
     return [error(place, 'pattern', `does not match the pattern ${source}`)]
   },
 
@@ -297,7 +330,7 @@ const CHECKS = {
   // Combining schemas
 
   allOf(schemas, value, schema, place) {
-    return schemas.flatMap(each => evaluate(each, value, place))
+    return gather(schemas, each => evaluate(each, value, place))
   },
 
   if(condition, value, schema, place) {
@@ -343,6 +376,19 @@ const CHECKS = {
  * resolved against. Only JSON Pointer fragments are supported, not anchors.
  */
 function resolve(registry, reference, base) {
+  // Worked out once for each reference, not each time it's followed: a long
+  // prototype follows the same few many thousands of times.
+  if (!resolved.has(registry)) resolved.set(registry, new Map())
+  const known = resolved.get(registry)
+  const key = `${base} ${reference}`
+  if (!known.has(key)) known.set(key, find(registry, reference, base))
+  return known.get(key)
+}
+
+/** What each reference in a set of documents has resolved to. */
+const resolved = new WeakMap()
+
+function find(registry, reference, base) {
   const url = new URL(reference, base)
   const fragment = decodeURIComponent(url.hash.slice(1))
   const id = withoutFragment(url.href)
@@ -394,6 +440,26 @@ function equal(a, b) {
 }
 
 /**
+ * A JSON value written out so that two are written the same exactly when
+ * they're equal: an object's keys in order, whatever order it has them in.
+ * `depth` is how deep in the whole value it is, and one nested deeper than
+ * MAX_DEPTH is undefined, not followed, as `evaluate` rejects one.
+ */
+function written(value, depth) {
+  if (depth > MAX_DEPTH) return undefined
+  const type = jsonType(value)
+  if (type !== 'array' && type !== 'object') return JSON.stringify(value)
+  const keys = type === 'array' ? value.keys() : Object.keys(value).sort()
+  const parts = []
+  for (const key of keys) {
+    const part = written(value[key], depth + 1)
+    if (part === undefined) return undefined
+    parts.push(type === 'array' ? part : `${JSON.stringify(key)}:${part}`)
+  }
+  return type === 'array' ? `[${parts.join(',')}]` : `{${parts.join(',')}}`
+}
+
+/**
  * The length of a string in characters. `.length` counts UTF-16 code units,
  * so it calls an emoji two characters; spreading the string counts code points.
  */
@@ -420,6 +486,17 @@ function isDate(string) {
   const lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   return month >= 1 && month <= 12 && day >= 1 && day <= lengths[month - 1]
 }
+
+/**
+ * A schema's pattern as a regular expression, compiled once, not each time
+ * it's tested: there are only as many as the schemas have.
+ */
+function compiled(source) {
+  if (!patterns.has(source)) patterns.set(source, new RegExp(source, 'u'))
+  return patterns.get(source)
+}
+
+const patterns = new Map()
 
 /** A regular expression the browser can compile, with the same flag `pattern` uses. */
 function isRegex(string) {
