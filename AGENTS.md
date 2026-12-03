@@ -139,6 +139,17 @@ that needs one is a decision for the owner, like any dependency.
   library's directory and the viewer's, nothing more.
 - **Offline.** The service worker's `FILES` lists every library file the viewer
   loads. A test checks each exists.
+- **The service worker keeps `FILES`, and nothing else,** so the prototypes
+  the viewer comes with open offline, and one from anywhere else never
+  does: a server that gives a prototype only to the people it has invited
+  can withdraw it, and nothing on a phone still opens it. It keeps nothing
+  from a query, such as an invitation's key, and no answer that says
+  `no-store`. Anything else is the browser's to fetch, as if the worker
+  weren't there.
+- **Its caches are called `viewer-` and a number, and it touches no
+  others:** a cache belongs to the whole site, which on alphagov.github.io
+  is every alphagov Pages site. The number goes up when phones must drop
+  what they kept before.
 
 ## The schema
 
@@ -274,9 +285,13 @@ that needs one is a decision for the owner, like any dependency.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there are no tests yet. `tools/chrome.js` drives the
+- **In the browser,** there's one test, `tests/offline.test.js`: a prototype
+  that's withdrawn can't be opened offline. `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
-  rather than a package; a browser test would use it too.
+  rather than a package. It's skipped where Chrome isn't installed, as it
+  isn't where pull requests are tested, so `tests/service-worker.test.js`
+  holds the same rules everywhere, running the worker as it is, with fakes
+  for the browser's caches and network.
 - **Each prototype screen matches the library's example of it.** `npm run
   compare` screenshots both, in light and dark, with the glass turned off,
   and writes the two beside where they differ to `.compare/`. It needs the

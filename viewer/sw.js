@@ -1,9 +1,20 @@
 // The viewer's service worker: lets it open with no network.
 //
+// It keeps FILES, and nothing else. FILES is everything the viewer loads,
+// with the prototypes it comes with, and tests/files.test.js fails if it's
+// anything else. So a prototype from anywhere else, such as one a server
+// gives to the people it has invited, is never kept: once the server stops
+// giving it, it can't be opened, with a connection or without.
+//
 // Network first, so a change to any file is seen as soon as there is a
-// connection, and the cache is only the fallback. FILES is everything the
-// viewer loads, and tests/files.test.js fails if it's anything else.
-const CACHE = 'viewer-6'
+// connection, and the cache is only the fallback.
+//
+// A cache belongs to the whole site, which this viewer may share with others,
+// as it does on alphagov.github.io. Every cache of the viewer's is called
+// OURS and a number, and it touches no others. The number goes up when what
+// was kept before must be dropped: 7, as 6 kept every file it was ever given.
+const OURS = 'viewer-'
+const CACHE = `${OURS}7`
 
 const LIBRARY = '../node_modules/govuk-mobile-prototype-components/'
 
@@ -173,6 +184,26 @@ const FILES = [
   '../src/adapters/shake.js',
 ]
 
+/** The address of each of FILES, which is what it's kept under. */
+const KEPT = new Set(FILES.map(file => new URL(file, self.location).href))
+
+/**
+ * The address a request is kept under, if it's for one of FILES: its own,
+ * without its query, which says which prototype to open and is no part of
+ * the file. So nothing in a query, such as an invitation's key, is kept.
+ */
+function keptAs(request) {
+  const url = new URL(request.url)
+  url.search = ''
+  url.hash = ''
+  return request.method === 'GET' && KEPT.has(url.href) ? url.href : undefined
+}
+
+/** Whether the server says a response mustn't be kept, as it does one it made for one person. */
+function mustNotBeKept(response) {
+  return /(^|,)\s*no-store\s*(,|$)/i.test(response.headers.get('Cache-Control') ?? '')
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()))
 })
@@ -180,25 +211,27 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(names => Promise.all(names.filter(name => name !== CACHE).map(name => caches.delete(name))))
+      .then(names => Promise.all(names.filter(name => name.startsWith(OURS) && name !== CACHE).map(name => caches.delete(name))))
       .then(() => self.clients.claim()),
   )
 })
 
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url)
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return
+  // Anything that isn't one of FILES is the browser's to fetch, as if this
+  // weren't here: never kept, and never answered from what is.
+  const address = keptAs(event.request)
+  if (address === undefined) return
 
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        if (response.ok) {
+        if (response.ok && !mustNotBeKept(response)) {
           const copy = response.clone()
-          caches.open(CACHE).then(cache => cache.put(event.request, copy))
+          event.waitUntil(caches.open(CACHE).then(cache => cache.put(address, copy)))
         }
         return response
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(() => caches.open(CACHE).then(cache => cache.match(address)))
       .then(response => response ?? new Response('Offline', { status: 503 })),
   )
 })
