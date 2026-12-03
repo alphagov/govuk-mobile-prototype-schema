@@ -27,10 +27,26 @@
  * an action, and a navigation bar with a back button. Inside a
  * <govuk-app highlight-actions>, the library rings what works when a tap goes
  * nowhere, so whoever is trying the prototype can see what does something.
+ *
+ * No link drawn goes anywhere. The library draws a real link to whatever
+ * address it's given, and a prototype can give any: a link that looks like
+ * GOV.UK's, to a site that isn't, is what phishing looks like. Stopping the
+ * press isn't enough, as a browser has other ways to follow a link, such as
+ * opening it in a new tab. So the library is never given a prototype's
+ * address. It's given one that goes nowhere, `#link-1`, and the address is
+ * kept here, for `leave` to say where the link would have gone. It's still a
+ * link, to the keyboard and to a screen reader.
  */
 
 /** A type, or an attribute's name, that can be part of an element's name. */
 const NAME = /^[a-z][a-z0-9-]*$/
+
+/**
+ * Whether an attribute says where a link goes: the library calls each one
+ * `href`, or something ending `-href`, such as a navigation bar's
+ * `back-href`. tests/links.test.js fails if it ever calls one anything else.
+ */
+export const isAddress = attribute => attribute === 'href' || attribute.endsWith('-href')
 
 /**
  * Shows screens in `root`, a <govuk-app>. `journey` receives what the person
@@ -49,6 +65,8 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
   const sandboxed = component => sandbox ? [sandbox(component, { change: journey.change, press: journey.press })] : []
   // The action of each element drawn with one, for a press to find.
   let actions = new WeakMap()
+  // Where each link drawn would go, by the address it was drawn with instead.
+  let links = new Map()
 
   root.addEventListener('click', event => {
     const pressed = event.target.closest?.('a, button')
@@ -80,7 +98,8 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     // A link out of the prototype goes nowhere, but the viewer says where.
     if (pressed.matches('a[href]')) {
       event.preventDefault()
-      leave(pressed.href)
+      const url = links.get(pressed.getAttribute('href'))
+      if (url !== undefined) leave(url)
     }
   })
 
@@ -113,10 +132,11 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     showing = view.screen
     const place = again ? whereAt(root) : undefined
     actions = new WeakMap()
+    links = new Map()
     const document = root.ownerDocument
     // Only the screen on top's: nothing behind a sheet can be looked at.
     const noted = []
-    const screen = drawScreen(document, view, actions, noted, sandboxed)
+    const screen = drawScreen(document, view, actions, links, noted, sandboxed)
     notes({ screen: view.note, items: noted })
     if (view.statusBar) frame?.setAttribute('status-bar', view.statusBar)
     else frame?.removeAttribute('status-bar')
@@ -131,7 +151,7 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     if (view.sheet.behind.screen !== over) sheet.setAttribute('present', '')
     over = view.sheet.behind.screen
     // Its actions are kept apart, as nothing behind a sheet can be pressed.
-    const behind = drawScreen(document, view.sheet.behind, new WeakMap(), [], sandboxed)
+    const behind = drawScreen(document, view.sheet.behind, new WeakMap(), links, [], sandboxed)
     behind.setAttribute('slot', 'behind')
     sheet.append(behind, screen)
     root.replaceChildren(sheet)
@@ -197,20 +217,33 @@ function find(root, steps) {
 }
 
 /** A <govuk-app-screen>, with its attributes, and its components in it. */
-function drawScreen(document, { attributes = {}, components }, actions, notes = [], sandboxed = () => []) {
+function drawScreen(document, { attributes = {}, components }, actions, links, notes = [], sandboxed = () => []) {
   const element = document.createElement('govuk-app-screen')
-  setAttributes(element, Object.entries(attributes))
-  element.append(...components.flatMap(component => draw(document, component, actions, notes, sandboxed)))
+  setAttributes(element, Object.entries(attributes), links)
+  element.append(...components.flatMap(component => draw(document, component, actions, links, notes, sandboxed)))
   return element
 }
 
-/** Sets each attribute: a string or number as it is, true with no value, and anything else left off. */
-function setAttributes(element, attributes) {
+/**
+ * Sets each attribute: a string or number as it is, true with no value, and
+ * anything else left off. Where a link goes is never set: one that goes
+ * nowhere is, and the address is added to `links` under it.
+ */
+function setAttributes(element, attributes, links) {
   for (const [attribute, given] of attributes) {
     if (!NAME.test(attribute)) continue
     if (given === true) element.setAttribute(attribute, '')
-    else if (typeof given === 'string' || typeof given === 'number') element.setAttribute(attribute, String(given))
+    else if (typeof given === 'string' || typeof given === 'number') {
+      element.setAttribute(attribute, isAddress(attribute) ? nowhere(String(given), links) : String(given))
+    }
   }
+}
+
+/** An address that goes nowhere, to draw a link to `url` with, which `links` keeps under it. */
+function nowhere(url, links) {
+  const address = `#link-${links.size + 1}`
+  links.set(address, url)
+  return address
 }
 
 /** The component that drew `element`: the nearest govuk-app-NAME around it. */
@@ -226,10 +259,10 @@ function nearestComponent(element) {
  * Its note, if it has one, is added to `notes` before those inside it, with
  * the elements drawn for it: a group's are its children's.
  */
-function draw(document, component, actions, notes, sandboxed) {
+function draw(document, component, actions, links, notes, sandboxed) {
   const note = typeof component.note === 'string' ? { text: component.note, elements: [] } : undefined
   if (note) notes.push(note)
-  const children = (component.children ?? []).flatMap(child => draw(document, child, actions, notes, sandboxed))
+  const children = (component.children ?? []).flatMap(child => draw(document, child, actions, links, notes, sandboxed))
   if (component.type === 'group') {
     if (note) note.elements = children
     return children
@@ -246,7 +279,7 @@ function draw(document, component, actions, notes, sandboxed) {
   // button keeps its own value.
   const engine = Object.entries({ name: component.name, slot: component.slot, value: component.value, error: component.error, disabled: component.disabled })
     .filter(([, given]) => given !== undefined)
-  setAttributes(element, Object.entries({ ...component.attributes, ...Object.fromEntries(engine) }))
+  setAttributes(element, Object.entries({ ...component.attributes, ...Object.fromEntries(engine) }), links)
   if (component.action !== undefined) {
     // Drawn as a button, not a link, so pressing it stays in the prototype.
     // One without a name of its own is named for the press to find it.
@@ -260,7 +293,7 @@ function draw(document, component, actions, notes, sandboxed) {
   if (typeof component.text === 'string') element.append(component.text)
   // Text with elements around some of its words, such as strong.
   if (Array.isArray(component.text)) {
-    element.append(...component.text.flatMap(part => typeof part === 'string' ? [part] : draw(document, part, actions, notes, sandboxed)))
+    element.append(...component.text.flatMap(part => typeof part === 'string' ? [part] : draw(document, part, actions, links, notes, sandboxed)))
   }
   element.append(...children)
   if (note) note.elements = [element]
