@@ -18,7 +18,8 @@ The person is a designer, who may never have written code. They know what the ap
 - **Synthetic data only.** Never put a real person's name, address, number or any other detail in a prototype, even if the designer gives you one. Make up details that look real: [references/words-and-data.md](references/words-and-data.md).
 - **Start from a template**, never a blank file, and change it.
 - **Use only what the language has.** Every component is one of the app's. If a screen needs something they can't draw, a custom component can fill the gap (step 5). Never invent a component, an attribute or a key.
-- **It isn't done until the checker passes** (step 6).
+- **It isn't done until the checker passes** (step 6). Never tell the designer a prototype is done, or ready, unchecked.
+- **Keep the designer's token secret.** The checker needs it. Send it only to the site, in the `Authorization` header, and never put it in a prototype, a file, a commit or a message.
 
 ## Where things are
 
@@ -30,6 +31,7 @@ The person is a designer, who may never have written code. They know what the ap
 | What each component takes | `<site>/schema/0/components.schema.json` | `schema/0/` |
 | The rest of the language | `<site>/schema/0/prototype.schema.json` and `common.schema.json` | `schema/0/` |
 | The made-up data | `<site>/bank/councils.json` | `bank/` |
+| The checker | `POST <site>/api/check`, with the designer's token | `node --test tests/check.test.js` |
 
 The guide to the language is at <https://alphagov.github.io/govuk-mobile-prototype-schema/guide/>. The references here are what you need from it to build; it has the whole story.
 
@@ -99,7 +101,7 @@ When no arrangement of the app's components can show what's needed, such as a ma
 
 ## 6. Check your work
 
-Before telling the designer anything is ready, run the checker, fix every error it lists, and run it again until it lists none. Then walk the journey yourself, screen by screen, for what the checker can't see, such as a button that goes nowhere. [references/checking.md](references/checking.md) says how to do both, and how to see the prototype.
+Before telling the designer anything is ready, send the prototype to the site's checker, fix every error it lists, and send it again until it lists none. It needs the designer's token: if you haven't got it, ask them for it. Then walk the journey yourself, screen by screen, for what the checker can't see, such as a button that goes nowhere. [references/checking.md](references/checking.md) says how to do both, and how to see the prototype.
 
 ## 7. Hand it over
 

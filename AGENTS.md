@@ -311,8 +311,9 @@ that needs one is a decision for the owner, like any dependency.
   in govuk-mobile-prototype-system hands it out from the release it's
   pinned to. Change the language, and change the skill in the same pull
   request.
-- **It only builds.** Saving a prototype, inviting people to it and tokens
-  are the system's, and a skill of its own there.
+- **It only builds.** Saving a prototype, inviting people to it and what a
+  token is are the system's, and a skill of its own there. The skill uses
+  the designer's token only to check.
 - **It's modelled on the component library's `prototype-build`,** which
   builds HTML prototypes: how it works with a designer is the same, and
   should stay so. What's about HTML isn't here.
@@ -322,11 +323,12 @@ that needs one is a decision for the owner, like any dependency.
 - **How an agent runs the checker, and sees a prototype, is in one place,**
   the first and last sections of `references/checking.md`, as it's the part
   that depends on where the agent is working. Nothing else in the skill
-  says how. David decided, on 7 December 2026, that an agent will check
-  with a check-only address on the system's API, which keeps nothing. It
-  isn't built yet, so the skill doesn't name it: until it is, the skill
-  says what works today. When the system has it, change that one file to
-  use it, in the release the system then pins.
+  says how. David decided, on 7 December 2026, that an agent checks with
+  the system's `POST /api/check`, with the designer's token, which keeps
+  nothing: `200` with `{ "errors": [] }` when a prototype passes, and
+  `422` with its errors when it doesn't. The skill says to ask the
+  designer for the token, and never to call a prototype done unchecked.
+  What a token is, and how to get one, are the system's `/agents.md`'s.
 - **It says plainly what custom code can still send out,** as the guide
   does.
 

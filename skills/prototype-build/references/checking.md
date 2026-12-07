@@ -11,12 +11,31 @@ There are three parts: run the checker, fix what it says, then walk the journey 
      this section and "Seeing it", below, so they can change without the
      rest. -->
 
-There's one checker, the schema's own, and whatever runs it gives the same errors in the same words. Use whichever of these you have:
+There's one checker, the schema's own, and the site runs it for you. Send it the whole prototype:
 
-- **The site.** It makes every check on a prototype when it's saved, keeps nothing that fails, and answers with every error. Saving is another skill's, and the site's `/agents.md` says how: use it, and treat a prototype the site refuses as one that isn't done.
-- **The schema's package,** if you're working inside it, with Node.js 22 or later. Put the prototype in `prototypes/`, named for its `id`, and run `node --test tests/check.test.js`: "every prototype in prototypes/ passes" fails with its errors.
+```http
+POST <site>/api/check
+Authorization: Bearer <token>
+Content-Type: application/json
 
-If you have neither, say so to the designer, plainly: the prototype is written but not checked, and may not open. Never say it's done.
+<prototype>
+```
+
+It checks the prototype exactly as the viewer will, keeps nothing, and answers:
+
+| Status | What it means |
+| --- | --- |
+| `200`, with `{ "errors": [] }` | It passes |
+| `422`, with `{ "errors": [...] }` | It doesn't. Each error says where, and what's wrong: fix them all (below), and send it again |
+| `401` | No token, or one this site didn't make. Ask the designer for theirs |
+| `413` | Too big. A prototype may be at most 5MB, mostly its custom components' images |
+| `415` | Send JSON, with `Content-Type: application/json` |
+
+**You need the designer's token.** It's the one their agent saves prototypes with. If you haven't got it, ask them for it, in about these words: "To check the prototype works, I need your token for the prototype site. Could you give it to me?" Send it only in the `Authorization` header, and only to the site. Never put it in the prototype, a file, a commit or a message. What the token is, and how a designer gets one, are the sharing skill's: the site's `/agents.md` says.
+
+If you're working inside the schema's package instead, with Node.js 22 or later, put the prototype in `prototypes/`, named for its `id`, and run `node --test tests/check.test.js`: "every prototype in prototypes/ passes" fails with its errors, the same ones.
+
+If you can't check it, because there's no token, or the site can't be reached, or it has no such address, say so to the designer, plainly: the prototype is written but not checked, and may not open. Never say it's done.
 
 Don't check by eye instead. The schema is made from the app's component library, and only the checker knows all of it.
 
@@ -67,7 +86,7 @@ Fix what's wrong, and run the checker again: a fix can break something else.
 
 You can't see a prototype drawn: you've checked what it says, not how it looks. The designer sees it in the viewer, which draws it as the app would.
 
-- **On the site,** once it's saved, with a link the site makes for it. That's another skill's.
+- **On the site,** once it's saved, with a link the site makes for it. Saving and sharing are another skill's, and the site's `/agents.md` says how.
 - **In the schema's package,** with `npm install` and `npm start`: `http://localhost:8000/viewer/?prototype=<id>`, for a prototype in `prototypes/`. Add `&screen=<name>` to open it on any screen, and `&notes=on` to show its notes.
 
 When they've seen it, ask what to change. Whatever they tell you about how it looks is something only they can see, so take their word for it over your reading of the file.
