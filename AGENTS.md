@@ -321,8 +321,12 @@ that needs one is a decision for the owner, like any dependency.
   thing, the tests hold both to the schema, so neither can drift from it.
 - **How an agent runs the checker, and sees a prototype, is in one place,**
   the first and last sections of `references/checking.md`, as it's the part
-  that depends on where the agent is working, and isn't settled. Nothing
-  else in the skill says how.
+  that depends on where the agent is working. Nothing else in the skill
+  says how. David decided, on 7 December 2026, that an agent will check
+  with a check-only address on the system's API, which keeps nothing. It
+  isn't built yet, so the skill doesn't name it: until it is, the skill
+  says what works today. When the system has it, change that one file to
+  use it, in the release the system then pins.
 - **It says plainly what custom code can still send out,** as the guide
   does.
 
