@@ -73,6 +73,7 @@ hand-written example.
 | `tools/compare.js` | Screenshots each prototype screen beside the library's hand-written example of it, and says where they differ |
 | `tools/chrome.js` | Drives the installed Chrome over its DevTools protocol, for `compare.js` |
 | `docs/` | The docs site, built with Eleventy as the component library's is. It documents the schema, not the components, which the library's own site does: its reference is drawn from the hand-written schema, and the viewer is copied into it as it is, so each prototype opens from its page |
+| `skills/` | Skills, in the [Agent Skills](https://agentskills.io) format, that a designer's agent builds prototypes with. `prototype-build` is the only one. See "The skill", below |
 | `tests/` | `node:test`, built into node |
 
 ## Commands
@@ -113,8 +114,8 @@ A release is a tag, `vX.Y.Z`, made by the Release workflow
 component library's are; the README says how. The server in
 govuk-mobile-prototype-system installs it at its tag, and serves the viewer
 from it. It installs only what `files` in `package.json` lists: every
-directory the viewer reads, the same as `tools/serve.js` serves, and the
-prototypes. A test fails if the two differ, or if `package.json` has a script
+directory the viewer reads, the same as `tools/serve.js` serves, the
+prototypes, and the skills. A test fails if the two differ, or if `package.json` has a script
 npm would run on install. `main`'s `package.json` says `0.0.0`: only a
 release's commit, which is on no branch, has its version.
 
@@ -303,6 +304,34 @@ that needs one is a decision for the owner, like any dependency.
 - **A test fails if the generated schema is stale,** so it can't drift from the
   pinned library.
 
+## The skill
+
+- **The skill that builds prototypes lives here, with the language,** so a
+  release and its skill always match: `skills/prototype-build/`. The server
+  in govuk-mobile-prototype-system hands it out from the release it's
+  pinned to. Change the language, and change the skill in the same pull
+  request.
+- **It only builds.** Saving a prototype, inviting people to it and what a
+  token is are the system's, and a skill of its own there. The skill uses
+  the designer's token only to check.
+- **It's modelled on the component library's `prototype-build`,** which
+  builds HTML prototypes: how it works with a designer is the same, and
+  should stay so. What's about HTML isn't here.
+- **It teaches from the guide, and doesn't replace it.** Each reference
+  links the guide's page for the full story. Where the two say the same
+  thing, the tests hold both to the schema, so neither can drift from it.
+- **How an agent runs the checker, and sees a prototype, is in one place,**
+  the first and last sections of `references/checking.md`, as it's the part
+  that depends on where the agent is working. Nothing else in the skill
+  says how. David decided, on 7 December 2026, that an agent checks with
+  the system's `POST /api/check`, with the designer's token, which keeps
+  nothing: `200` with `{ "errors": [] }` when a prototype passes, and
+  `422` with its errors when it doesn't. The skill says to ask the
+  designer for the token, and never to call a prototype done unchecked.
+  What a token is, and how to get one, are the system's `/agents.md`'s.
+- **It says plainly what custom code can still send out,** as the guide
+  does.
+
 ## Testing
 
 - **The domain and use cases carry the logic,** so they're tested directly, in
@@ -332,7 +361,15 @@ that needs one is a decision for the owner, like any dependency.
   colour is well apart, and a pixel next to it is too.
 - **The docs' JSON examples are checked against the schema,** each as what
   it is: a prototype, a screen, a component of its type, or a `next`. An
-  example that leaves something out with "…" isn't JSON, and isn't checked.
+  example that leaves something out says so with "…", and isn't checked. Any
+  other that isn't JSON fails, naming its file.
+- **The skill's JSON examples get every check a prototype does,** and none
+  is skipped. One opened ` ```json ` is a whole prototype. A piece of one is
+  opened ` ```json fragment `, and is checked as what it is, as the docs'
+  are (`tests/examples.js` says what each is, for both). Anything else that
+  isn't JSON fails, naming its file, so the skill has no example with "…".
+  `tests/skills.test.js` also checks its front matter, and that every
+  reference it names exists and every reference is named.
 - **Break a test on purpose, and see it fail,** before trusting it.
 
 ## Known differences from the library's examples
