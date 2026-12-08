@@ -1,6 +1,11 @@
-// What the JSON examples in the docs and the skills are: each is often a piece
-// of a prototype, such as one screen or one component, and is checked as what
-// it is. Shared by the tests of each, so a piece means the same in both.
+// What the JSON examples in the docs are: each is often a piece of a
+// prototype, such as one screen or one component, and is checked as what it
+// is.
+//
+// Its code is copied to govuk-mobile-prototype-system's
+// tests/helpers/examples.js, whose tests check the examples in the skills
+// designers' agents use, so a piece means the same in both. Change one, and
+// change the other to match.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 

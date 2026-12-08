@@ -74,14 +74,14 @@ test('the viewer\'s policy lets the sandbox\'s runtime run inline, by its hash, 
 
 // A release is installed from GitHub at its tag, by the server in
 // govuk-mobile-prototype-system, which serves the viewer from it. npm gives it
-// only what `files` lists: every directory the viewer reads, and the skills
-// an agent builds prototypes with, which the server hands out from the same
-// release, so a skill and the language it teaches always match. Nothing for
-// working on this repository, such as tests, tools and docs.
-test('a release installs every directory the viewer reads, and the skills, and nothing else', () => {
+// only what `files` lists: every directory the viewer reads, and nothing for
+// working on this repository, such as tests, tools and docs. The skills a
+// designer's agent uses are govuk-mobile-prototype-system's, not this
+// package's: see AGENTS.md.
+test('a release installs every directory the viewer reads, and nothing else', () => {
   const { files } = JSON.parse(readFileSync('package.json', 'utf8'))
   const served = SERVED.filter(([top]) => top !== 'node_modules').map(path => path.join('/'))
-  assert.deepEqual([...files].sort(), [...served, 'skills'].sort())
+  assert.deepEqual([...files].sort(), served.sort())
 })
 
 // npm runs these when it installs from GitHub, and they'd need the

@@ -15,8 +15,7 @@
     "schema/0",
     "bank",
     "components",
-    "prototypes",
-    "skills"
+    "prototypes"
   ],
   "engines": {
     "node": ">=22"
