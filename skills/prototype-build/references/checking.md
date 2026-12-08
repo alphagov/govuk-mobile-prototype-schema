@@ -27,15 +27,17 @@ It checks the prototype exactly as the viewer will, keeps nothing, and answers:
 | --- | --- |
 | `200`, with `{ "errors": [] }` | It passes |
 | `422`, with `{ "errors": [...] }` | It doesn't. Each error says where, and what's wrong: fix them all (below), and send it again |
-| `401` | No token, or one this site didn't make. Ask the designer for theirs |
+| `401` | No token, or one this site didn't make, or no longer takes. Ask the designer for the link they were given, as it may have changed |
 | `413` | Too big. A prototype may be at most 5MB, mostly its custom components' images |
 | `415` | Send JSON, with `Content-Type: application/json` |
 
-**You need the designer's token.** It's the one their agent saves prototypes with. If you haven't got it, ask them for it, in about these words: "To check the prototype works, I need your token for the prototype site. Could you give it to me?" Send it only in the `Authorization` header, and only to the site. Never put it in the prototype, a file, a commit or a message. What the token is, and how a designer gets one, are the sharing skill's: the site's `/agents.md` says.
+**The token is in the designer's link.** A designer starts a session by giving their agent a link, `https://<site>/agents.md#token=<token>`. The token is everything after `#token=`. If you haven't got a link, ask them for it, in about these words: "To check the prototype works, I need the link you were given for the prototype site. Could you paste it in?" Never ask for a token as such: the designer handles only the link.
+
+Keep both secret. Send the token only in the `Authorization` header, and only to the site. Never say it back, even part of it, and never write the link or the token down anywhere: not in the prototype, a file, a commit, a message, a command's output you show, or your memory between sessions. A new session needs the link again. What the link is, and how a designer gets one, are the sharing skill's: the site's `/agents.md` says.
 
 If you're working inside the schema's package instead, with Node.js 22 or later, put the prototype in `prototypes/`, named for its `id`, and run `node --test tests/check.test.js`: "every prototype in prototypes/ passes" fails with its errors, the same ones.
 
-If you can't check it, because there's no token, or the site can't be reached, or it has no such address, say so to the designer, plainly: the prototype is written but not checked, and may not open. Never say it's done.
+If you can't check it, because there's no link, or the site can't be reached, or it has no such address, say so to the designer, plainly: the prototype is written but not checked, and may not open. Never say it's done.
 
 Don't check by eye instead. The schema is made from the app's component library, and only the checker knows all of it.
 

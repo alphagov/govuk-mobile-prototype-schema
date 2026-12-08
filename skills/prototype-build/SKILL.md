@@ -19,11 +19,11 @@ The person is a designer, who may never have written code. They know what the ap
 - **Start from a template**, never a blank file, and change it.
 - **Use only what the language has.** Every component is one of the app's. If a screen needs something they can't draw, a custom component can fill the gap (step 5). Never invent a component, an attribute or a key.
 - **It isn't done until the checker passes** (step 6). Never tell the designer a prototype is done, or ready, unchecked.
-- **Keep the designer's token secret.** The checker needs it. Send it only to the site, in the `Authorization` header, and never put it in a prototype, a file, a commit or a message.
+- **Keep the designer's link secret.** The designer starts by giving you a link, `https://<site>/agents.md#token=<token>`, and the checker needs the token in it. Send the token only to the site, in the `Authorization` header. Never say it back, and never write the link or the token down anywhere: not in a prototype, a file, a commit, a message or your memory. A new session needs the link again. Never ask the designer for a token: if you have no link, ask for the link they were given.
 
 ## Where things are
 
-`<site>` is the prototype site the designer uses, where this skill came from. If you don't know its address, ask them for it. If you're working inside the schema's own package instead, the same files are in its folders.
+`<site>` is the prototype site the designer uses, where this skill came from: the address at the start of the link they gave you. If they haven't given you one, ask them for the link they were given. If you're working inside the schema's own package instead, the same files are in its folders.
 
 | What | On the site | In the schema's package |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The person is a designer, who may never have written code. They know what the ap
 | What each component takes | `<site>/schema/0/components.schema.json` | `schema/0/` |
 | The rest of the language | `<site>/schema/0/prototype.schema.json` and `common.schema.json` | `schema/0/` |
 | The made-up data | `<site>/bank/councils.json` | `bank/` |
-| The checker | `POST <site>/api/check`, with the designer's token | `node --test tests/check.test.js` |
+| The checker | `POST <site>/api/check`, with the token from the designer's link | `node --test tests/check.test.js` |
 
 The guide to the language is at <https://alphagov.github.io/govuk-mobile-prototype-schema/guide/>. The references here are what you need from it to build; it has the whole story.
 
@@ -101,7 +101,7 @@ When no arrangement of the app's components can show what's needed, such as a ma
 
 ## 6. Check your work
 
-Before telling the designer anything is ready, send the prototype to the site's checker, fix every error it lists, and send it again until it lists none. It needs the designer's token: if you haven't got it, ask them for it. Then walk the journey yourself, screen by screen, for what the checker can't see, such as a button that goes nowhere. [references/checking.md](references/checking.md) says how to do both, and how to see the prototype.
+Before telling the designer anything is ready, send the prototype to the site's checker, fix every error it lists, and send it again until it lists none. It needs the token in the designer's link: if you haven't got the link, ask them for it. Then walk the journey yourself, screen by screen, for what the checker can't see, such as a button that goes nowhere. [references/checking.md](references/checking.md) says how to do both, and how to see the prototype.
 
 ## 7. Hand it over
 

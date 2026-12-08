@@ -313,7 +313,7 @@ that needs one is a decision for the owner, like any dependency.
   request.
 - **It only builds.** Saving a prototype, inviting people to it and what a
   token is are the system's, and a skill of its own there. The skill uses
-  the designer's token only to check.
+  the token in the designer's link only to check.
 - **It's modelled on the component library's `prototype-build`,** which
   builds HTML prototypes: how it works with a designer is the same, and
   should stay so. What's about HTML isn't here.
@@ -326,9 +326,15 @@ that needs one is a decision for the owner, like any dependency.
   says how. David decided, on 7 December 2026, that an agent checks with
   the system's `POST /api/check`, with the designer's token, which keeps
   nothing: `200` with `{ "errors": [] }` when a prototype passes, and
-  `422` with its errors when it doesn't. The skill says to ask the
-  designer for the token, and never to call a prototype done unchecked.
-  What a token is, and how to get one, are the system's `/agents.md`'s.
+  `422` with its errors when it doesn't. The skill never calls a prototype
+  done unchecked.
+- **Designers never handle a token,** as David decided on 8 December 2026.
+  A designer gives their agent a link, `https://<site>/agents.md#token=<token>`,
+  at the start of each session, and the skill takes the token from after
+  `#token=`. Without a link, it asks for the link they were given, never a
+  token. It never says the token back, and never writes the link or the
+  token down, even to remember it between sessions. What the link is, and
+  how to get one, are the system's `/agents.md`'s.
 - **It says plainly what custom code can still send out,** as the guide
   does.
 
