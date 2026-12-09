@@ -51,6 +51,7 @@ import { createSandbox } from '../src/adapters/sandbox.js'
 import { createDisplay } from '../src/adapters/dom.js'
 import { createNotes } from '../src/adapters/notes.js'
 import { onShake } from '../src/adapters/shake.js'
+import { createLook } from '../src/adapters/look.js'
 import { hasNotes } from '../src/domain/journey.js'
 
 const notice = document.getElementById('notice')
@@ -94,6 +95,17 @@ const notes = createNotes(document, {
     const url = new URL(location.href)
     if (on) url.searchParams.set('notes', 'on')
     else url.searchParams.delete('notes')
+    history.replaceState(null, '', url)
+  },
+})
+// How rough it looks: the app's own, or lower-fidelity, with ?look=grayscale
+// or ?look=crayon, so a link can share it. Anything else is the app's own.
+createLook(document, {
+  look: new URLSearchParams(location.search).get('look') ?? undefined,
+  remember: look => {
+    const url = new URL(location.href)
+    if (look) url.searchParams.set('look', look)
+    else url.searchParams.delete('look')
     history.replaceState(null, '', url)
   },
 })

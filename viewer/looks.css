@@ -1,0 +1,55 @@
+/* Lower-fidelity looks for the phone's screen (src/adapters/look.js): the
+   same screens, drawn rougher, so an early idea doesn't look finished.
+
+   Not in the viewer's cascade layer, unlike viewer.css: a look reaches
+   inside <govuk-app>, to change some of the library's colour tokens, which
+   tokens.css declares on it, unlayered. Only ever on #app, the viewer's own
+   element, and only its custom properties and its filter: never a class of
+   the library's.
+
+   A CSS filter, such as grayscale(), reaches the custom components'
+   sandboxed frames too, as Chrome draws them. An SVG filter, such as the
+   crayon look's wobble, doesn't: Chrome draws a frame from another origin
+   apart from the page, and leaves it out. */
+
+/* Grayscale: no colour, and nothing else changed. grayscale() keeps each
+   colour's lightness, so text keeps its contrast. The library's GOV.UK
+   yellow focus ring and highlight, though, go nearly white, which is lost on
+   a white card: they're drawn in ink instead. */
+.viewer--look-grayscale #app,
+.viewer--look-crayon #app {
+  --app-focus: light-dark(#0b0c0c, #ffffff);
+  --app-highlight: light-dark(#0b0c0c, #ffffff);
+}
+
+.viewer--look-grayscale #app {
+  filter: grayscale(1);
+}
+
+/* Crayon: as if sketched in pencil on paper. No colour, every line a little
+   wobbly (the filter in index.html), and the page and cards the colour of
+   paper. A topic's circle is left out, so its icon is drawn alone, in
+   pencil.
+
+   The home screen's header and the primary button stay filled, as if
+   shaded in: left as paper, the header loses the status bar, which the
+   library's frame draws in white over it, and the button, with only its
+   shadow under it, reads as a link. */
+.viewer--look-crayon #app {
+  --crayon-paper: light-dark(#fbfaf6, #232526);
+  --crayon-page: light-dark(#efeee8, #18191a);
+  --crayon-pencil: light-dark(#2a2a2a, #ececec);
+
+  filter: grayscale(1) url(#viewer-crayon);
+
+  --app-surface-page: var(--crayon-page);
+  --app-surface-modal: var(--crayon-paper);
+  --app-surface-input: var(--crayon-paper);
+  --app-surface-list: var(--crayon-paper);
+  --app-surface-card: var(--crayon-paper);
+  --app-surface-chat-answer: var(--crayon-paper);
+  --app-text-primary: var(--crayon-pencil);
+
+  --app-icon-surround-primary: transparent;
+  --app-icon-primary: var(--crayon-pencil);
+}
