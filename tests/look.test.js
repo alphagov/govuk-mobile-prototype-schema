@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { LOOKS, createLook, lookNamed, wobbles } from '../src/adapters/look.js'
+import { LOOKS, createLook, frameStyles, lookNamed } from '../src/adapters/look.js'
 import { CHROME, launch } from '../tools/chrome.js'
 import { FIREFOX, launch as launchFirefox } from '../tools/firefox.js'
 import { viewerServer } from '../tools/serve.js'
@@ -36,7 +36,7 @@ test('with no look asked for, the phone is drawn as it is', () => {
   const document = fakeDocument()
   createLook(document, { look: undefined })
   assert.deepEqual(document.classes(), [])
-  assert.deepEqual(document.inputs().map(input => input.checked), [true, false, false])
+  assert.deepEqual(document.inputs().map(input => input.checked), [true, false, false, false])
 })
 
 test('a look asked for is drawn', () => {
@@ -79,7 +79,7 @@ test('in a browser, each look is drawn only when asked for, and pressing, typing
   const filter = () => page.evaluate(`['#app', '.viewer-stage'].map(selector => getComputedStyle(document.querySelector(selector)).filter).join(' / ')`)
   const shows = text => page.evaluate(`document.getElementById('app').textContent.includes(${JSON.stringify(text)})`)
   try {
-    for (const [look, drawn] of [['', /^none \/ none$/], ['sepia', /^none \/ none$/], ['grayscale', /^grayscale\(1\) \/ none$/], ['crayon', /^none \/ saturate\(0\.8\) url\("?#viewer-crayon"?\)$/]]) {
+    for (const [look, drawn] of [['', /^none \/ none$/], ['sepia', /^none \/ none$/], ['grayscale', /^grayscale\(1\) \/ none$/], ['crayon', /^none \/ saturate\(0\.8\) url\("?#viewer-crayon"?\)$/], ['sketch', /^none \/ grayscale\(1\) url\("?#viewer-crayon"?\)$/]]) {
       // A press goes to its screen.
       await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
       assert.match(await filter(), drawn, look)
@@ -127,7 +127,7 @@ test('crayon\'s font is the viewer\'s own, with its licence beside it', () => {
   assert.match(readFileSync('viewer/fonts/patrick-hand-OFL.txt', 'utf8'), /SIL Open Font License, Version 1\.1/)
 })
 
-test('in a browser, crayon loads its font and writes in it, and no other look fetches it', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
+test('in a browser, crayon and sketch load their font and write in it, and no other look fetches it', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
   const server = viewerServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
@@ -145,11 +145,13 @@ test('in a browser, crayon loads its font and writes in it, and no other look fe
       assert.equal(fetched, false, look)
       assert.doesNotMatch(heading, /Patrick Hand/, look)
     }
-    await page.open(`${viewer}?prototype=app&screen=postcode&look=crayon`)
-    const { status, fetched, heading } = await font()
-    assert.equal(status, 'loaded')
-    assert.equal(fetched, true)
-    assert.match(heading, /^"?Patrick Hand"?,/)
+    for (const look of ['crayon', 'sketch']) {
+      await page.open(`${viewer}?prototype=app&screen=postcode&look=${look}`)
+      const { status, fetched, heading } = await font()
+      assert.equal(status, 'loaded', look)
+      assert.equal(fetched, true, look)
+      assert.match(heading, /^"?Patrick Hand"?,/, look)
+    }
   } finally {
     await close()
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
@@ -182,9 +184,9 @@ async function colourfulness(page, selector) {
 }
 
 // Crayon is coloured pencil: the app's colours, a little softer, so GOV.UK
-// is still recognisable. Grayscale has none. The postcode screen's green
+// is still recognisable. Grayscale and sketch have none. The postcode screen's green
 // Confirm postcode button, as drawn in each, once it's enabled.
-test('in a browser, crayon keeps the app\'s colours, and grayscale has none', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
+test('in a browser, crayon keeps the app\'s colours, and grayscale and sketch have none', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
   const server = viewerServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
@@ -202,9 +204,11 @@ test('in a browser, crayon keeps the app\'s colours, and grayscale has none', { 
     const app = await button('')
     const crayon = await button('crayon')
     const grayscale = await button('grayscale')
+    const sketch = await button('sketch')
     assert.ok(app > 60, `the app's own button has a chroma of only ${app}`)
     assert.ok(crayon > app * 0.6, `crayon's button has a chroma of ${crayon}, against the app's ${app}`)
     assert.ok(grayscale < 3, `grayscale's button has a chroma of ${grayscale}`)
+    assert.ok(sketch < 3, `sketch's button has a chroma of ${sketch}`)
   } finally {
     await close()
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
@@ -254,13 +258,26 @@ for (const [browser, path, start] of [['Chrome', CHROME, launch], ['Firefox', FI
         for (const scheme of ['light', 'dark']) {
           const { page, close } = await start({ width, height, scheme })
           try {
-            for (const look of ['', 'grayscale', 'crayon']) {
+            for (const look of ['', ...Object.keys(LOOKS)]) {
               const where = `${look || 'no look'}, ${scheme}, ${width}×${height}`
               await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
-              const { phone, tabs } = await page.evaluate(`(() => {
+              const { phone, tabs, clips } = await page.evaluate(`(() => {
                 const box = element => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom } }
-                return { phone: box(document.getElementById('app')), tabs: box(document.querySelector('govuk-app-tab-bar').firstElementChild) }
+                const app = document.getElementById('app')
+                return {
+                  phone: box(app),
+                  tabs: box(document.querySelector('govuk-app-tab-bar').firstElementChild),
+                  clips: [app, app.parentElement].map(element => getComputedStyle(element).clipPath),
+                }
               })()`)
+              // Wobbled, the screen and the phone are clipped by the viewer,
+              // as Firefox clips nothing else inside an SVG filter. Headless
+              // Firefox draws the filter as it should, so the pixels below
+              // can't show that they're needed: these do.
+              if (look === 'crayon' || look === 'sketch') {
+                assert.match(clips[0], /^inset\(0(px)? round 48px\)$/, `${where}: the screen isn't clipped to the phone`)
+                assert.match(clips[1], /^inset\(-10px round 58px\)$/, `${where}: the phone isn't clipped to its corners`)
+              }
               assert.ok(phone.bottom <= height, `${where}: the screen runs past the window`)
               assert.ok(tabs.bottom <= phone.bottom && tabs.bottom > phone.bottom - 120, `${where}: the tab bar isn't along the bottom of the screen`)
               // Below the phone, past its bezel and wobble, is only the window.
@@ -278,39 +295,37 @@ for (const [browser, path, start] of [['Chrome', CHROME, launch], ['Firefox', FI
   })
 }
 
-test('crayon wobbles in every browser but Firefox, which draws the wobble around the screen without clipping it', () => {
-  assert.equal(wobbles('Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0'), false)
-  assert.equal(wobbles('Mozilla/5.0 (Android 15; Mobile; rv:161.0) Gecko/161.0 Firefox/161.0'), false)
-  assert.equal(wobbles('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36'), true)
-  assert.equal(wobbles('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15'), true)
-  // Firefox on an iPhone is Safari's engine, which wobbles as it should.
-  assert.equal(wobbles('Mozilla/5.0 (iPhone; CPU iPhone OS 19_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/146.0 Mobile/15E148 Safari/605.1.15'), true)
+test('a custom component\'s frame is made grey in sketch, as no filter around it reaches it', () => {
+  assert.deepEqual(frameStyles(undefined), [])
+  assert.deepEqual(frameStyles('grayscale'), [])
+  assert.deepEqual(frameStyles('crayon'), [])
+  assert.deepEqual(frameStyles('sketch'), [':root { filter: grayscale(1) }'])
 })
 
-test('where crayon can\'t wobble, the page says so, and it\'s crayon still', () => {
-  const document = fakeDocument()
-  createLook(document, { look: 'crayon', wobbles: false })
-  assert.deepEqual(document.classes().sort(), ['viewer--look-crayon', 'viewer--steady'])
-})
-
-// Told it's Firefox, Chrome draws what Firefox is given: crayon's colours
-// and handwriting, without the wobble, and the softening on the screen.
-test('in a browser that says it\'s Firefox, crayon is its colours and handwriting, with no wobble', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
+// Patrick Hand is drawn smaller than the app's font at the same size: its
+// small letters are 89% as tall. Its @font-face draws it bigger, so crayon's
+// text is the app's size. The height of an x, and of an H, in the postcode
+// screen's paragraph, in each.
+test('in a browser, crayon\'s text is as big as the app\'s', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
   const server = viewerServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
   const { page, close } = await launch()
   try {
-    await page.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0' })
-    await page.open(`${viewer}?prototype=app&screen=postcode&look=crayon`)
-    const drawn = await page.evaluate(`document.fonts.ready.then(() => ({
-      stage: getComputedStyle(document.querySelector('.viewer-stage')).filter,
-      app: getComputedStyle(document.getElementById('app')).filter,
-      heading: getComputedStyle(document.querySelector('#app h1')).fontFamily,
-    }))`)
-    assert.equal(drawn.stage, 'none')
-    assert.equal(drawn.app, 'saturate(0.8)')
-    assert.match(drawn.heading, /^"?Patrick Hand"?,/)
+    const measure = async look => {
+      await page.open(`${viewer}?prototype=app&screen=postcode${look ? `&look=${look}` : ''}`)
+      return page.evaluate(`document.fonts.ready.then(() => {
+        const paragraph = [...document.querySelectorAll('#app p')].find(p => p.textContent.includes('We only use'))
+        const context = new OffscreenCanvas(1, 1).getContext('2d')
+        context.font = getComputedStyle(paragraph).font
+        return { x: context.measureText('x').actualBoundingBoxAscent, H: context.measureText('H').actualBoundingBoxAscent }
+      })`)
+    }
+    const app = await measure('')
+    const crayon = await measure('crayon')
+    assert.ok(app.x > 8, `the app's x is only ${app.x}px tall`)
+    assert.ok(Math.abs(crayon.x - app.x) < 0.5, `crayon's x is ${crayon.x}px tall, against the app's ${app.x}px`)
+    assert.ok(Math.abs(crayon.H - app.H) < 1, `crayon's H is ${crayon.H}px tall, against the app's ${app.H}px`)
   } finally {
     await close()
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
