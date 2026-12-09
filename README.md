@@ -43,12 +43,11 @@ working on it.
 
 ## Building a prototype with an agent
 
-[`skills/prototype-build`](skills/prototype-build/SKILL.md) is a skill, in
-the [Agent Skills](https://agentskills.io) format, that has a designer's
-agent, such as Claude Code, build a prototype in this language: it asks what
-they want, starts from a template, writes the screens, and checks its work
-with the checker. Each release carries the skill for its version of the
-language.
+Designers build prototypes with an agent, such as Claude Code. The skills
+their agents use, and the site that checks, saves and shares prototypes, are
+[govuk-mobile-prototype-system](https://github.com/alphagov/govuk-mobile-prototype-system)'s.
+This repository is the language they're written in: its guide, its checker
+and its viewer.
 
 ## Releasing
 
@@ -68,7 +67,7 @@ It checks out `main`, installs, and runs `npm test`, so a failing test stops the
 
 So a release's tag points to a commit that isn't on any branch. `main`'s `package.json` says `0.0.0`, because `main` isn't a release. Only a release's commit has its version. The tags are the list of versions.
 
-A release installs only what `package.json`'s `files` lists: the viewer and everything it reads (`viewer`, `src`, `schema/0`, `bank`, `components`), the prototypes, and the skills an agent builds prototypes with (`skills`). Not the tests, tools or docs.
+A release installs only what `package.json`'s `files` lists: the viewer and everything it reads (`viewer`, `src`, `schema/0`, `bank`, `components`), and the prototypes. Not the tests, tools or docs.
 
 ## Licence
 
