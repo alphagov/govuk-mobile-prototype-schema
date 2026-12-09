@@ -75,11 +75,12 @@ test('in a browser, each look is drawn only when asked for, and pressing, typing
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
   const { page, close } = await launch()
-  // The screen's filter, and the stage's, which holds the phone around it too.
-  const filter = () => page.evaluate(`['#app', '.viewer-stage'].map(selector => getComputedStyle(document.querySelector(selector)).filter).join(' / ')`)
+  // The screen's filter, the phone's around it, and the stage's, which fills
+  // the window: a filter there is worked out over all of it, every frame.
+  const filter = () => page.evaluate(`[document.getElementById('app'), document.getElementById('app').parentElement, document.querySelector('.viewer-stage')].map(element => getComputedStyle(element).filter).join(' / ')`)
   const shows = text => page.evaluate(`document.getElementById('app').textContent.includes(${JSON.stringify(text)})`)
   try {
-    for (const [look, drawn] of [['', /^none \/ none$/], ['sepia', /^none \/ none$/], ['grayscale', /^grayscale\(1\) \/ none$/], ['crayon', /^none \/ saturate\(0\.8\) url\("?#viewer-crayon"?\)$/], ['sketch', /^none \/ grayscale\(1\) url\("?#viewer-crayon"?\)$/]]) {
+    for (const [look, drawn] of [['', /^none \/ none \/ none$/], ['sepia', /^none \/ none \/ none$/], ['grayscale', /^grayscale\(1\) \/ none \/ none$/], ['crayon', /^none \/ saturate\(0\.8\) url\("?#viewer-crayon"?\) \/ none$/], ['sketch', /^none \/ grayscale\(1\) url\("?#viewer-crayon"?\) \/ none$/]]) {
       // A press goes to its screen.
       await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
       assert.match(await filter(), drawn, look)
@@ -270,13 +271,12 @@ for (const [browser, path, start] of [['Chrome', CHROME, launch], ['Firefox', FI
                   clips: [app, app.parentElement].map(element => getComputedStyle(element).clipPath),
                 }
               })()`)
-              // Wobbled, the screen and the phone are clipped by the viewer,
-              // as Firefox clips nothing else inside an SVG filter. Headless
-              // Firefox draws the filter as it should, so the pixels below
-              // can't show that they're needed: these do.
+              // Wobbled, the screen is clipped by the viewer, as Firefox
+              // clips nothing else inside an SVG filter. Headless Firefox
+              // draws the filter as it should, so the pixels below can't
+              // show that it's needed: this does.
               if (look === 'crayon' || look === 'sketch') {
                 assert.match(clips[0], /^inset\(0(px)? round 48px\)$/, `${where}: the screen isn't clipped to the phone`)
-                assert.match(clips[1], /^inset\(-10px round 58px\)$/, `${where}: the phone isn't clipped to its corners`)
               }
               assert.ok(phone.bottom <= height, `${where}: the screen runs past the window`)
               assert.ok(tabs.bottom <= phone.bottom && tabs.bottom > phone.bottom - 120, `${where}: the tab bar isn't along the bottom of the screen`)

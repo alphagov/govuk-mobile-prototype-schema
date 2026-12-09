@@ -316,10 +316,10 @@ that needs one is a decision for the owner, like any dependency.
   sets it in a prototype, per invitation, or both, is David's decision.
 - **`viewer/looks.css` is the one stylesheet that reaches inside
   `<govuk-app>`,** so it's out of the viewer's cascade layer: on `#app`,
-  the stage, and the phone that holds `#app`, by where it is, never a
-  class of the library's: a filter, a clip-path, a font, and some of the
-  library's colour tokens. The tokens aren't the library's public API, so
-  moving its pin can change a look: check them by eye.
+  and the phone that holds `#app`, by where it is, never a class of the
+  library's: a filter, a clip-path, a font, and some of the library's
+  colour tokens. The tokens aren't the library's public API, so moving its
+  pin can change a look: check them by eye.
 - **Grayscale is a CSS filter,** which keeps each colour's lightness, so text
   keeps its contrast. The focus ring, GOV.UK yellow, would go nearly white,
   so the tokens draw it in ink.
@@ -327,11 +327,17 @@ that needs one is a decision for the owner, like any dependency.
   (`saturate(0.8)`), so GOV.UK is still recognisable, then an SVG filter,
   `#viewer-crayon`, in `viewer/index.html`, as Chrome only follows a filter
   in the same document: two displacement maps, long waves and a fine
-  roughness, so every line is a little wobbly. It's on the viewer's stage,
-  not the app, so the library's phone around the screen, its bezel, status
-  bar and home indicator, is sketched too. It was grey in v0.5.0; David
-  decided on 9 December 2026 that it should keep its colour. A test holds
-  that it does, from what's drawn.
+  roughness, so every line is a little wobbly. It's on the phone, `#app`'s
+  parent, so the library's phone around the screen, its bezel, status bar
+  and home indicator, is sketched too. **Not on the viewer's stage,** which
+  fills the window: an SVG filter is worked out over the whole element
+  it's on, every frame anything in it moves, and there Firefox scrolled
+  crayon at 17 frames a second, and sketch at 9. On the phone, with one
+  octave of each noise and nothing laid under them, both scroll at about
+  50 in Firefox 162. A test holds that the stage has no filter. The grain
+  is what makes it pencil, not a warped screen: keep it. It was grey in
+  v0.5.0; David decided on 9 December 2026 that it should keep its colour.
+  A test holds that it does, from what's drawn.
 - **Sketch is crayon in pencil:** the same wobble and handwriting, with no
   colour, as v0.5.0's crayon was, and grayscale's focus ring in ink. David
   asked for it on 9 December 2026, beside crayon. A test holds that it has
@@ -350,18 +356,18 @@ that needs one is a decision for the owner, like any dependency.
   viewer's origin, and the frame's isn't that. In crayon it keeps its
   colours. In sketch, the viewer gives its frame a stylesheet that makes it
   grey (`frameStyles`, in `look.js`).
-- **Crayon and sketch clip the screen and the phone themselves.** Firefox
-  draws an SVG filter as if nothing inside it clipped what overflows it,
-  except a clip-path: in v0.5.0 and v0.5.1 the screen ran on past the
-  bottom of the phone, its corners went square, and the tab bar's glass
-  went clear, as Firefox draws no blur behind glass inside one (Mozilla bug
-  1961378). v0.5.2 drew Firefox no wobble; David decided the wobble is
-  essential. So, in every browser, `#app` is clipped to the phone's
-  corners, and the phone, `#app`'s parent, to its own, keeping its bezel,
-  and the glass is all but solid. A test holds the clips are there, in
-  Chrome and Firefox, as headless Firefox draws filters as it should and
-  can't show they're needed: whether Firefox draws it right is checked by
-  eye, in a window.
+- **Crayon and sketch clip the screen themselves.** Firefox draws an SVG
+  filter as if nothing inside the element it's on clipped what overflows
+  it, except a clip-path: in v0.5.0 and v0.5.1 the screen ran on past the
+  bottom of the phone, and the tab bar's glass went clear, as Firefox
+  draws no blur behind glass inside one (Mozilla bug 1961378). v0.5.2 drew
+  Firefox no wobble; David decided the wobble is essential. So, in every
+  browser, `#app` is clipped to the phone's corners, and the glass is all
+  but solid. The phone's own corners Firefox still rounds, as the filter
+  is on the phone itself. A test holds the clip is there, in Chrome and
+  Firefox, as headless Firefox draws filters as it should and can't show
+  it's needed: whether Firefox draws it right, and how fast it scrolls, is
+  checked by eye, in a window.
 - **The screen stays inside the phone in every look.** A filter around an
   element that scrolls can, in some browsers, draw what's scrolled out of
   sight. A test holds, from what's drawn, that nothing is below the phone
