@@ -321,24 +321,29 @@ that needs one is a decision for the owner, like any dependency.
 - **Grayscale is a CSS filter,** which keeps each colour's lightness, so text
   keeps its contrast. The focus ring, GOV.UK yellow, would go nearly white,
   so the tokens draw it in ink.
-- **Crayon is grayscale, then an SVG filter, `#viewer-crayon`, in
-  `viewer/index.html`,** as Chrome only follows a filter in the same
-  document: two displacement maps, long waves and a fine roughness, so
-  every line is a little wobbly. It's on the viewer's stage, not the app,
-  so the library's phone around the screen, its bezel, status bar and home
-  indicator, is sketched too, without styling the frame's classes. Page and
-  cards are paper, and a topic's icon loses its circle.
+- **Crayon is coloured pencil:** the app's own colours, a little softened
+  (`saturate(0.8)`), so GOV.UK is still recognisable, then an SVG filter,
+  `#viewer-crayon`, in `viewer/index.html`, as Chrome only follows a filter
+  in the same document: two displacement maps, long waves and a fine
+  roughness, so every line is a little wobbly. It's on the viewer's stage,
+  not the app, so the library's phone around the screen, its bezel, status
+  bar and home indicator, is sketched too, without styling the frame's
+  classes. It was grey in v0.5.0; David decided on 9 December 2026 that it
+  should keep its colour. A test holds that it does, from what's drawn.
 - **Crayon is handwritten, in Patrick Hand,** under the SIL Open Font
   License 1.1, with the licence beside it in `viewer/fonts/`: 32KB, cut down
   to Latin. David decided this on 9 December 2026. It's narrower than the
   app's font, so text wraps where it wouldn't in the app. Only crayon
   fetches it, and a test holds that.
-- **A custom component can't be sketched from outside.** Chrome draws its
-  frame, from another origin, with none of the filters around it once one
-  is an SVG filter, so the frame is given a stylesheet that makes it grey
-  (`frameStyles`, in `look.js`). It isn't wobbly, and it isn't handwritten:
-  the frame keeps the viewer's policy, which lets a font load only from the
-  viewer's origin, and the frame's isn't that.
+- **A custom component isn't sketched.** Chrome draws its frame, from
+  another origin, with none of the filters around it once one is an SVG
+  filter, so it's drawn as it is, in its colours, but not wobbly, and not
+  handwritten: the frame keeps the viewer's policy, which lets a font load
+  only from the viewer's origin, and the frame's isn't that.
+- **The screen stays inside the phone in every look.** A filter around an
+  element that scrolls can, in some browsers, draw what's scrolled out of
+  sight. A test holds, from what's drawn, that nothing is below the phone
+  and the tab bar is along its bottom, in each look and colour scheme.
 
 ## What's this repository's, and what's the system's
 

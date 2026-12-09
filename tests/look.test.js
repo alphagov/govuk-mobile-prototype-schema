@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { LOOKS, createLook, frameStyles, lookNamed } from '../src/adapters/look.js'
+import { LOOKS, createLook, lookNamed } from '../src/adapters/look.js'
 import { CHROME, launch } from '../tools/chrome.js'
 import { viewerServer } from '../tools/serve.js'
 
@@ -16,6 +16,7 @@ function fakeDocument() {
     return {
       children: [],
       append(...nodes) { this.children.push(...nodes) },
+      setAttribute() {},
       addEventListener: (type, listener) => { listeners[type] = listener },
       fire: type => listeners[type]?.(),
     }
@@ -77,7 +78,7 @@ test('in a browser, each look is drawn only when asked for, and pressing, typing
   const filter = () => page.evaluate(`['#app', '.viewer-stage'].map(selector => getComputedStyle(document.querySelector(selector)).filter).join(' / ')`)
   const shows = text => page.evaluate(`document.getElementById('app').textContent.includes(${JSON.stringify(text)})`)
   try {
-    for (const [look, drawn] of [['', /^none \/ none$/], ['sepia', /^none \/ none$/], ['grayscale', /^grayscale\(1\) \/ none$/], ['crayon', /^none \/ grayscale\(1\) url\("?#viewer-crayon"?\)$/]]) {
+    for (const [look, drawn] of [['', /^none \/ none$/], ['sepia', /^none \/ none$/], ['grayscale', /^grayscale\(1\) \/ none$/], ['crayon', /^none \/ saturate\(0\.8\) url\("?#viewer-crayon"?\)$/]]) {
       // A press goes to its screen.
       await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
       assert.match(await filter(), drawn, look)
@@ -111,12 +112,6 @@ test('in a browser, each look is drawn only when asked for, and pressing, typing
     await close()
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
   }
-})
-
-test('a custom component\'s frame is made grey in crayon, as no filter around it reaches it', () => {
-  assert.deepEqual(frameStyles(undefined), [])
-  assert.deepEqual(frameStyles('grayscale'), [])
-  assert.deepEqual(frameStyles('crayon'), [':root { filter: grayscale(1) }'])
 })
 
 // The crayon look is handwritten, in a font from the viewer's own origin,
@@ -156,6 +151,125 @@ test('in a browser, crayon loads its font and writes in it, and no other look fe
     assert.match(heading, /^"?Patrick Hand"?,/)
   } finally {
     await close()
+    await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
+  }
+})
+
+/**
+ * How colourful the middle of the element `selector` finds is, as drawn: the
+ * mean of each pixel's chroma, its largest channel less its smallest, out of
+ * 255. Grey is 0. Worked out by the browser, which can read a PNG.
+ */
+async function colourfulness(page, selector) {
+  const { x, y, width, height } = await page.evaluate(`(() => {
+    const { x, y, width, height } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+    return { x: x + width / 4, y: y + height / 4, width: width / 2, height: height / 2 }
+  })()`)
+  const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })
+  return page.evaluate(`(async () => {
+    const image = new Image()
+    image.src = 'data:image/png;base64,${data}'
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0)
+    const pixels = context.getImageData(0, 0, image.width, image.height).data
+    let chroma = 0
+    for (let i = 0; i < pixels.length; i += 4) chroma += Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) - Math.min(pixels[i], pixels[i + 1], pixels[i + 2])
+    return chroma / (pixels.length / 4)
+  })()`)
+}
+
+// Crayon is coloured pencil: the app's colours, a little softer, so GOV.UK
+// is still recognisable. Grayscale has none. The postcode screen's green
+// Confirm postcode button, as drawn in each, once it's enabled.
+test('in a browser, crayon keeps the app\'s colours, and grayscale has none', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
+  const server = viewerServer()
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
+  const { page, close } = await launch()
+  try {
+    const button = async look => {
+      await page.open(`${viewer}?prototype=app&screen=postcode${look ? `&look=${look}` : ''}`)
+      // Green once there's a postcode to confirm, and grey till then.
+      await page.evaluate(`document.querySelector('#app input').focus()`)
+      await page.send('Input.insertText', { text: 'RV1 2AB' })
+      await page.settle()
+      await page.evaluate(`document.activeElement.blur()`)
+      return colourfulness(page, '#app button[type="submit"]')
+    }
+    const app = await button('')
+    const crayon = await button('crayon')
+    const grayscale = await button('grayscale')
+    assert.ok(app > 60, `the app's own button has a chroma of only ${app}`)
+    assert.ok(crayon > app * 0.6, `crayon's button has a chroma of ${crayon}, against the app's ${app}`)
+    assert.ok(grayscale < 3, `grayscale's button has a chroma of ${grayscale}`)
+  } finally {
+    await close()
+    await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
+  }
+})
+
+/**
+ * The sharpest step in colour between neighbouring pixels in a band of the
+ * page, as drawn: a plain background, or a soft shadow, steps by a few;
+ * text, or the edge of anything drawn there, by far more. The page's own
+ * coordinates, in CSS pixels.
+ */
+async function sharpest(page, { x, y, width, height }) {
+  const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })
+  return page.evaluate(`(async () => {
+    const image = new Image()
+    image.src = 'data:image/png;base64,${data}'
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0)
+    const pixels = context.getImageData(0, 0, image.width, image.height).data
+    let most = 0
+    for (let row = 0; row < image.height; row++) {
+      for (let column = 1; column < image.width; column++) {
+        const here = (row * image.width + column) * 4
+        for (let channel = 0; channel < 3; channel++) most = Math.max(most, Math.abs(pixels[here + channel] - pixels[here - 4 + channel]))
+      }
+    }
+    return most
+  })()`)
+}
+
+// The screen is the phone's, in every look: scrolled inside it, clipped to
+// it, with the tab bar along its bottom. A filter around the phone, as
+// crayon's is, mustn't let what's scrolled out of sight, such as Home's Give
+// feedback, be drawn below it.
+test('in a browser, in every look and both colour schemes, the screen stays inside the phone', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
+  const server = viewerServer()
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
+  try {
+    for (const [width, height] of [[1000, 1000], [470, 830]]) {
+      const { page, close } = await launch({ width, height })
+      try {
+        for (const scheme of ['light', 'dark']) {
+          await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+          for (const look of ['', 'grayscale', 'crayon']) {
+            const where = `${look || 'no look'}, ${scheme}, ${width}×${height}`
+            await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
+            const { phone, tabs } = await page.evaluate(`(() => {
+              const box = element => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom } }
+              return { phone: box(document.getElementById('app')), tabs: box(document.querySelector('govuk-app-tab-bar').firstElementChild) }
+            })()`)
+            assert.ok(phone.bottom <= height, `${where}: the screen runs past the window`)
+            assert.ok(tabs.bottom <= phone.bottom && tabs.bottom > phone.bottom - 120, `${where}: the tab bar isn't along the bottom of the screen`)
+            // Below the phone, past its bezel and wobble, is only the window.
+            const below = { x: phone.left + 24, y: phone.bottom + 24, width: phone.right - phone.left - 48, height: Math.min(40, height - phone.bottom - 24) }
+            if (below.height >= 8) assert.ok(await sharpest(page, below) < 40, `${where}: something is drawn below the phone`)
+          }
+        }
+      } finally {
+        await close()
+      }
+    }
+  } finally {
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
   }
 })

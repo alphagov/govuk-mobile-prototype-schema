@@ -18,19 +18,6 @@ export const LOOKS = {
   crayon: 'Crayon',
 }
 
-/**
- * What a custom component's frame is given for `look`, as CSS: what
- * viewer/looks.css can't do from outside it. Chrome draws a sandboxed frame
- * with none of the filters around it once one of them is an SVG filter, as
- * crayon's is, so the frame makes itself grey. It's not wobbly, as the SVG
- * filter would have to be in its page, nor handwritten: the frame keeps the
- * viewer's policy, which lets a font load only from the viewer's origin,
- * which isn't the frame's.
- */
-export function frameStyles(look) {
-  return look === 'crayon' ? [':root { filter: grayscale(1) }'] : []
-}
-
 /** The look `name` asks for, or undefined for the app's own, if it's none of them. */
 export function lookNamed(name) {
   return typeof name === 'string' && Object.hasOwn(LOOKS, name) ? name : undefined
@@ -52,10 +39,15 @@ export function createLook(document, { look, remember = () => {} }) {
   // A choice of three, as the library's segmented control is, but the
   // browser's own radio buttons, so it's a choice to the keyboard and a
   // screen reader without any script of ours.
-  const control = document.createElement('fieldset')
+  // A group labelled "Look", not a <fieldset>: Safari won't lay a fieldset's
+  // <legend> out beside its options.
+  const control = document.createElement('div')
   control.className = 'viewer-look'
-  const legend = document.createElement('legend')
+  control.setAttribute('role', 'radiogroup')
+  control.setAttribute('aria-labelledby', 'viewer-look-label')
+  const legend = document.createElement('span')
   legend.className = 'viewer-look__legend'
+  legend.id = 'viewer-look-label'
   legend.textContent = 'Look'
   control.append(legend)
   const options = [[undefined, 'App'], ...Object.entries(LOOKS)].map(([name, label]) => {
