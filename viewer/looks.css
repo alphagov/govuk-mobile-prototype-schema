@@ -4,15 +4,15 @@
    Not in the viewer's cascade layer, unlike viewer.css: a look reaches
    inside <govuk-app>, to change its font and the library's focus colour
    token, which tokens.css declares on it, unlayered. Only ever on #app,
-   the viewer's own element, or the stage the library's frame is drawn in:
+   the viewer's own element, or the phone that holds it, by where it is:
    never a class of the library's.
 
    A CSS filter, such as grayscale(), reaches the custom components'
    sandboxed frames too, as Chrome draws them. A filter with an SVG one in
-   it, such as the crayon look's wobble, doesn't, and nor does any other
-   filter around it once one does: Chrome draws a frame from another origin
-   apart from the page, and leaves it out. So a custom component isn't
-   sketched in crayon: it's drawn as it is. */
+   it, such as crayon's and sketch's wobble, doesn't, and nor does any
+   other filter around it once one does: Chrome draws a frame from another
+   origin apart from the page, and leaves it out. So a custom component
+   isn't sketched: it's drawn as it is, or made grey in sketch. */
 
 /* The crayon look's handwriting: Patrick Hand, by Patrick Wagesreiter,
    under the SIL Open Font License 1.1 (fonts/patrick-hand-OFL.txt), from
@@ -56,44 +56,39 @@
   font-family: "Patrick Hand", system-ui, -apple-system, sans-serif;
 }
 
-/* The phone around the screen is sketched too: its bezel, status bar,
-   Dynamic Island and home indicator, and the window around it. They're the
-   library's frame's, outside #app, so the filter is on the viewer's stage,
-   which holds the whole frame, rather than on the app. */
-.viewer--look-crayon .viewer-stage {
+/* The phone is sketched too, not only the screen: its bezel, status bar,
+   Dynamic Island and home indicator. They're the library's frame's,
+   outside #app, so the filter is on the phone, #app's parent, by where it
+   is, not by its class. Not on the viewer's stage, which holds the frame
+   but fills the window: an SVG filter is worked out over all of the
+   element it's on, every frame that anything in it moves, and over the
+   whole window, Firefox 162 scrolled crayon at 17 frames a second, and
+   sketch at 9. Over the phone, with the filter made cheaper (index.html),
+   both scroll at about 50. */
+.viewer--look-crayon :has(> #app) {
   filter: saturate(0.8) url(#viewer-crayon);
 }
 
 /* A custom component's frame isn't reached by this filter, in Chrome, so
    it's made grey from inside (frameStyles, in look.js). */
-.viewer--look-sketch .viewer-stage {
+.viewer--look-sketch :has(> #app) {
   filter: grayscale(1) url(#viewer-crayon);
 }
 
-/* Firefox draws an SVG filter as if nothing inside it clipped what
-   overflows it, except a clip-path: the phone's corners go square, the
-   screen runs on past the bottom of the phone, and glass, such as the tab
-   bar's, has no blur behind it (Mozilla bug 1961378). So in crayon and
-   sketch the
-   viewer clips them itself, in every browser, so there's one way of
-   drawing them.
-
-   The screen, #app, to the phone's corners, 48px. The phone, #app's
-   parent, to its own, keeping its 10px bezel, a box-shadow: this is the
-   one place a look styles an element of the library's frame, by where it
-   is, not by its class. It trims the phone's soft drop shadow. Where the
-   app fills the window, as narrow as a phone, there are no corners. */
+/* Firefox draws an SVG filter as if nothing inside the element it's on
+   clipped what overflows it, except a clip-path: the screen runs on past
+   the bottom of the phone, and glass, such as the tab bar's, has no blur
+   behind it (Mozilla bug 1961378). The phone's own corners it still
+   rounds, as the filter is on the phone itself. So in crayon and sketch
+   the viewer clips the screen, #app, to the phone's corners, 48px, in
+   every browser, so there's one way of drawing them. Where the app fills
+   the window, as narrow as a phone, there are no corners. */
 :is(.viewer--look-crayon, .viewer--look-sketch) #app {
   clip-path: inset(0 round 48px);
 }
 
-:is(.viewer--look-crayon, .viewer--look-sketch) :has(> #app) {
-  clip-path: inset(-10px round 58px);
-}
-
 @media (max-width: 460px) {
-  :is(.viewer--look-crayon, .viewer--look-sketch) #app,
-  :is(.viewer--look-crayon, .viewer--look-sketch) :has(> #app) {
+  :is(.viewer--look-crayon, .viewer--look-sketch) #app {
     clip-path: none;
   }
 }
