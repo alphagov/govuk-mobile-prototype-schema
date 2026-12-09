@@ -53,3 +53,15 @@
 .viewer--look-crayon .viewer-stage {
   filter: saturate(0.8) url(#viewer-crayon);
 }
+
+/* Crayon where the wobble would break the screen, as in Firefox (wobbles,
+   in look.js): its colours and handwriting, and no wobble. The softening is
+   on the screen, as grayscale's filter is, which Firefox draws as it should,
+   not around the phone. */
+.viewer--steady.viewer--look-crayon .viewer-stage {
+  filter: none;
+}
+
+.viewer--steady.viewer--look-crayon #app {
+  filter: saturate(0.8);
+}

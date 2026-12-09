@@ -72,6 +72,7 @@ hand-written example.
 | `tools/build.js` | Builds what's generated: the components schema |
 | `tools/compare.js` | Screenshots each prototype screen beside the library's hand-written example of it, and says where they differ |
 | `tools/chrome.js` | Drives the installed Chrome over its DevTools protocol, for `compare.js` |
+| `tools/firefox.js` | Drives the installed Firefox over WebDriver BiDi, with as much of the same page as `chrome.js`, so a test can run in both |
 | `docs/` | The docs site, built with Eleventy as the component library's is. It documents the schema, not the components, which the library's own site does: its reference is drawn from the hand-written schema, and the viewer is copied into it as it is, so each prototype opens from its page |
 | `tests/` | `node:test`, built into node |
 
@@ -340,6 +341,13 @@ that needs one is a decision for the owner, like any dependency.
   filter, so it's drawn as it is, in its colours, but not wobbly, and not
   handwritten: the frame keeps the viewer's policy, which lets a font load
   only from the viewer's origin, and the frame's isn't that.
+- **Firefox gets crayon without its wobble.** It draws an SVG filter
+  around an element that scrolls as if it didn't clip it: in v0.5.0 and
+  v0.5.1, the screen ran on past the bottom of the phone, and the tab bar's
+  glass went clear. No CSS asks a browser that, so `wobbles`, in `look.js`,
+  asks its user agent, and the page is marked `viewer--steady`: crayon's
+  colours and handwriting, softened on the screen, as grayscale's filter is.
+  Firefox on an iPhone is Safari's engine, and wobbles.
 - **The screen stays inside the phone in every look.** A filter around an
   element that scrolls can, in some browsers, draw what's scrolled out of
   sight. A test holds, from what's drawn, that nothing is below the phone
@@ -368,9 +376,12 @@ that needs one is a decision for the owner, like any dependency.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there are two tests: in `tests/offline.test.js`, a
-  prototype that's withdrawn can't be opened offline, and in
-  `tests/links.test.js`, no link the app prototype draws goes anywhere.
+- **In the browser,** there are three tests: in `tests/offline.test.js`, a
+  prototype that's withdrawn can't be opened offline, in
+  `tests/links.test.js`, no link the app prototype draws goes anywhere,
+  and in `tests/look.test.js`, each look draws and works as it should.
+  `tests/look.test.js` also runs in Firefox, with `tools/firefox.js`, as
+  Firefox draws filters its own way.
   `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
   rather than a package. They're skipped where Chrome isn't installed, as it
