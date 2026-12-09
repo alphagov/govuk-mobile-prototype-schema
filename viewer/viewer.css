@@ -55,6 +55,69 @@
     cursor: pointer;
   }
 
+  /* Chooses the look (look.js): over the window's other top corner, so it's
+     never under the notes. Three pills, the chosen one filled. */
+  .viewer-look {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--viewer-paper);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+    color: var(--viewer-ink);
+    font: 600 15px / 20px system-ui, -apple-system, sans-serif;
+  }
+
+  .viewer-look__legend {
+    float: left;
+    padding: 4px 8px 4px 12px;
+    color: var(--viewer-quiet);
+  }
+
+  .viewer-look__option {
+    position: relative;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  /* The browser's own radio button, there for the keyboard and a screen
+     reader, under the pill that shows it. */
+  .viewer-look__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .viewer-look__option:has(:checked) {
+    background: var(--viewer-ink);
+    color: var(--viewer-paper);
+  }
+
+  .viewer-look__option:has(:focus-visible) {
+    outline: 3px solid var(--viewer-mark);
+    outline-offset: 1px;
+  }
+
+  /* The crayon look's filter: in the page, but taking no room in it. */
+  .viewer-filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
   .viewer-notes {
     position: fixed;
     top: 0;
@@ -258,7 +321,8 @@
 
     /* Shaking the phone switches them instead (shake.js): the app has
        every bit of the window. */
-    .viewer-notes-toggle {
+    .viewer-notes-toggle,
+    .viewer-look {
       display: none;
     }
   }

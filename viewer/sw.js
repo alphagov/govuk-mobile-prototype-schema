@@ -23,6 +23,8 @@ const FILES = [
   'index.html',
   'main.js',
   'viewer.css',
+  'looks.css',
+  'fonts/patrick-hand.woff2',
   'manifest.webmanifest',
   'icon.svg',
   '../prototypes/app.json',
@@ -182,6 +184,7 @@ const FILES = [
   '../src/adapters/dom.js',
   '../src/adapters/notes.js',
   '../src/adapters/shake.js',
+  '../src/adapters/look.js',
 ]
 
 /** The address of each of FILES, which is what it's kept under. */

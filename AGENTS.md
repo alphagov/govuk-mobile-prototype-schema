@@ -61,7 +61,7 @@ hand-written example.
 |---|---|
 | `src/domain/` | The prototype format, validation and the journey: what each screen shows, and what pressing, typing and going back do. Pure: no DOM, no `fetch`, no storage, so it runs in node and the browser alike |
 | `src/use-cases/` | What the person can do: open a prototype, press, type, go back. They call the domain, and reach the outside only through the ports they're given |
-| `src/adapters/` | The edges: drawing a screen with the library's elements, custom components in sandboxed frames (`sandbox.js`), loading a prototype, and the notes beside the phone, with a marker on each component they're about |
+| `src/adapters/` | The edges: drawing a screen with the library's elements, custom components in sandboxed frames (`sandbox.js`), loading a prototype, the notes beside the phone, with a marker on each component they're about, and the look the phone is drawn in (`look.js`) |
 | `schema/0/` | The prototype schema. `components.schema.json` is **generated** by `npm run build` from `schema/components.base.json` (what every component may have: `when`, actions, validation, groups) and the component library's own definitions. Edit those, never the generated file |
 | `prototypes/` | Prototypes, as JSON, each loaded by its id: `?prototype=app` |
 | `components/` | Components proposed for the library, which prototypes can use before they join it, such as Chat's saved details. Written as the library's are, with the library's foundation, and a definition marked `proposed`, so the schema includes them and they could join it as they are |
@@ -303,6 +303,43 @@ that needs one is a decision for the owner, like any dependency.
 - **A test fails if the generated schema is stale,** so it can't drift from the
   pinned library.
 
+## Lower-fidelity looks
+
+- **A prototype can be drawn rougher,** so people looking at an early idea
+  comment on the idea, not the polish: `?look=grayscale` or `?look=crayon`,
+  as `?notes=on` works, or the Look control in the viewer's corner. With no
+  look, or one it doesn't know, nothing changes. Only how the phone's screen
+  is drawn changes: every press, field, choice and journey works as without
+  one. A test holds that, in each look.
+- **It's the viewer's, not the language's, for now.** Whether a designer
+  sets it in a prototype, per invitation, or both, is David's decision.
+- **`viewer/looks.css` is the one stylesheet that reaches inside
+  `<govuk-app>`,** so it's out of the viewer's cascade layer: on `#app`
+  only, a filter, and some of the library's colour tokens, never a class of
+  the library's. The tokens aren't the library's public API, so moving its
+  pin can change a look: check them by eye.
+- **Grayscale is a CSS filter,** which keeps each colour's lightness, so text
+  keeps its contrast. The focus ring, GOV.UK yellow, would go nearly white,
+  so the tokens draw it in ink.
+- **Crayon is grayscale, then an SVG filter, `#viewer-crayon`, in
+  `viewer/index.html`,** as Chrome only follows a filter in the same
+  document: two displacement maps, long waves and a fine roughness, so
+  every line is a little wobbly. It's on the viewer's stage, not the app,
+  so the library's phone around the screen, its bezel, status bar and home
+  indicator, is sketched too, without styling the frame's classes. Page and
+  cards are paper, and a topic's icon loses its circle.
+- **Crayon is handwritten, in Patrick Hand,** under the SIL Open Font
+  License 1.1, with the licence beside it in `viewer/fonts/`: 32KB, cut down
+  to Latin. David decided this on 9 December 2026. It's narrower than the
+  app's font, so text wraps where it wouldn't in the app. Only crayon
+  fetches it, and a test holds that.
+- **A custom component can't be sketched from outside.** Chrome draws its
+  frame, from another origin, with none of the filters around it once one
+  is an SVG filter, so the frame is given a stylesheet that makes it grey
+  (`frameStyles`, in `look.js`). It isn't wobbly, and it isn't handwritten:
+  the frame keeps the viewer's policy, which lets a font load only from the
+  viewer's origin, and the frame's isn't that.
+
 ## What's this repository's, and what's the system's
 
 - **This repository owns the language:** the schema, the guide that teaches
@@ -386,6 +423,13 @@ that needs one is a decision for the owner, like any dependency.
   choice's error to the component its choices are in.
 
 ## Open questions
+
+- Should a designer set a prototype's look in the prototype, per
+  invitation, or both? Should one component be able to have a look of its
+  own, such as a new feature sketched among the app's finished screens?
+  And should the library have a rough look of its
+  own, so icons and pictures can be drawn as crossed boxes, and fills as
+  outlines?
 
 - Should a prototype's vocabulary be exactly the library's, or a layer over
   it?

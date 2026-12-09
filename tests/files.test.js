@@ -29,14 +29,15 @@ function loads(file, found = new Set()) {
     ? [...source.matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/gm), ...source.matchAll(/new URL\(\s*['"]([^'"]+)['"],\s*import\.meta\.url\s*\)/g)]
     : file.endsWith('.css') ? [...source.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)] : []
   for (const [, reference] of references) {
-    if (/^[a-z]+:/.test(reference)) continue
+    // Another site's, a data: URL, or something in the page, such as an SVG filter.
+    if (/^[a-z]+:|^#/.test(reference)) continue
     loads(normalize(join(dirname(file), reference)), found)
   }
   return found
 }
 
 // The sandbox's runtime is fetched, to write into each frame, not imported.
-const viewer = ['viewer/', 'viewer/index.html', 'viewer/viewer.css', 'viewer/manifest.webmanifest', 'viewer/icon.svg', 'viewer/sandbox/runtime.js']
+const viewer = ['viewer/', 'viewer/index.html', 'viewer/viewer.css', 'viewer/looks.css', 'viewer/manifest.webmanifest', 'viewer/icon.svg', 'viewer/sandbox/runtime.js']
 // Loaded by name, not by an import: every prototype, the bank's tables, and the schema's files.
 const loadedByName = [
   ...readdirSync('prototypes').map(file => `prototypes/${file}`),
@@ -49,7 +50,7 @@ test('every file the service worker keeps exists', () => {
 })
 
 test('the service worker keeps exactly what the viewer loads', () => {
-  const expected = [...viewer, ...loadedByName, ...loads('viewer/main.js')].sort()
+  const expected = [...new Set([...viewer, ...loadedByName, ...loads('viewer/main.js'), ...loads('viewer/looks.css')])].sort()
   assert.deepEqual([...listed].sort(), expected)
 })
 

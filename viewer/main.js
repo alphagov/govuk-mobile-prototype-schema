@@ -51,6 +51,7 @@ import { createSandbox } from '../src/adapters/sandbox.js'
 import { createDisplay } from '../src/adapters/dom.js'
 import { createNotes } from '../src/adapters/notes.js'
 import { onShake } from '../src/adapters/shake.js'
+import { createLook, frameStyles } from '../src/adapters/look.js'
 import { hasNotes } from '../src/domain/journey.js'
 
 const notice = document.getElementById('notice')
@@ -97,6 +98,17 @@ const notes = createNotes(document, {
     history.replaceState(null, '', url)
   },
 })
+// How rough it looks: the app's own, or lower-fidelity, with ?look=grayscale
+// or ?look=crayon, so a link can share it. Anything else is the app's own.
+const look = createLook(document, {
+  look: new URLSearchParams(location.search).get('look') ?? undefined,
+  remember: look => {
+    const url = new URL(location.href)
+    if (look) url.searchParams.set('look', look)
+    else url.searchParams.delete('look')
+    history.replaceState(null, '', url)
+  },
+})
 // The prototype's custom components, each in a sandboxed frame, with the
 // library's foundation so they look like the app.
 const LIBRARY = '../node_modules/govuk-mobile-prototype-components/src/foundation/'
@@ -109,6 +121,9 @@ const sandbox = prototype['custom-components'] && createSandbox(document, {
   runtime: await text('sandbox/runtime.js'),
   styles: await Promise.all(['tokens.css', 'base.css'].map(file => text(LIBRARY + file))),
   scheme: () => document.getElementById('app').getAttribute('colour-scheme') ?? undefined,
+  // Given when it starts: a look chosen later reaches it when its screen is
+  // drawn again.
+  look: () => frameStyles(look.look()),
   stopped: (component, why) => {
     notice.textContent = `The component "${component}" was stopped: ${why}.`
     notice.hidden = false
