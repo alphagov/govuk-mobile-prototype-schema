@@ -4,8 +4,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { LOOKS, createLook, lookNamed } from '../src/adapters/look.js'
+import { LOOKS, createLook, lookNamed, wobbles } from '../src/adapters/look.js'
 import { CHROME, launch } from '../tools/chrome.js'
+import { FIREFOX, launch as launchFirefox } from '../tools/firefox.js'
 import { viewerServer } from '../tools/serve.js'
 
 /** Just enough of a page for the adapter: its root's classes, and the elements it makes. */
@@ -165,7 +166,7 @@ async function colourfulness(page, selector) {
     const { x, y, width, height } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
     return { x: x + width / 4, y: y + height / 4, width: width / 2, height: height / 2 }
   })()`)
-  const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })
+  const data = await page.capture({ x, y, width, height })
   return page.evaluate(`(async () => {
     const image = new Image()
     image.src = 'data:image/png;base64,${data}'
@@ -217,7 +218,7 @@ test('in a browser, crayon keeps the app\'s colours, and grayscale has none', { 
  * coordinates, in CSS pixels.
  */
 async function sharpest(page, { x, y, width, height }) {
-  const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })
+  const data = await page.capture({ x, y, width, height })
   return page.evaluate(`(async () => {
     const image = new Image()
     image.src = 'data:image/png;base64,${data}'
@@ -240,36 +241,78 @@ async function sharpest(page, { x, y, width, height }) {
 // The screen is the phone's, in every look: scrolled inside it, clipped to
 // it, with the tab bar along its bottom. A filter around the phone, as
 // crayon's is, mustn't let what's scrolled out of sight, such as Home's Give
-// feedback, be drawn below it.
-test('in a browser, in every look and both colour schemes, the screen stays inside the phone', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
+// feedback, be drawn below it, as Firefox did with crayon's wobble in
+// v0.5.0 and v0.5.1, at 1472×835, the window it was seen in. In each
+// browser that's installed: they draw filters their own ways.
+for (const [browser, path, start] of [['Chrome', CHROME, launch], ['Firefox', FIREFOX, launchFirefox]]) {
+  test(`in ${browser}, in every look and both colour schemes, the screen stays inside the phone`, { skip: !existsSync(path) && `${browser} isn't installed` }, async () => {
+    const server = viewerServer()
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+    const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
+    try {
+      for (const [width, height] of [[1472, 835], [1000, 1000], [470, 830]]) {
+        for (const scheme of ['light', 'dark']) {
+          const { page, close } = await start({ width, height, scheme })
+          try {
+            for (const look of ['', 'grayscale', 'crayon']) {
+              const where = `${look || 'no look'}, ${scheme}, ${width}×${height}`
+              await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
+              const { phone, tabs } = await page.evaluate(`(() => {
+                const box = element => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom } }
+                return { phone: box(document.getElementById('app')), tabs: box(document.querySelector('govuk-app-tab-bar').firstElementChild) }
+              })()`)
+              assert.ok(phone.bottom <= height, `${where}: the screen runs past the window`)
+              assert.ok(tabs.bottom <= phone.bottom && tabs.bottom > phone.bottom - 120, `${where}: the tab bar isn't along the bottom of the screen`)
+              // Below the phone, past its bezel and wobble, is only the window.
+              const below = { x: phone.left + 24, y: phone.bottom + 24, width: phone.right - phone.left - 48, height: Math.min(40, height - phone.bottom - 24) }
+              if (below.height >= 8) assert.ok(await sharpest(page, below) < 40, `${where}: something is drawn below the phone`)
+            }
+          } finally {
+            await close()
+          }
+        }
+      }
+    } finally {
+      await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
+    }
+  })
+}
+
+test('crayon wobbles in every browser but Firefox, which draws the wobble around the screen without clipping it', () => {
+  assert.equal(wobbles('Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0'), false)
+  assert.equal(wobbles('Mozilla/5.0 (Android 15; Mobile; rv:161.0) Gecko/161.0 Firefox/161.0'), false)
+  assert.equal(wobbles('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36'), true)
+  assert.equal(wobbles('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15'), true)
+  // Firefox on an iPhone is Safari's engine, which wobbles as it should.
+  assert.equal(wobbles('Mozilla/5.0 (iPhone; CPU iPhone OS 19_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/146.0 Mobile/15E148 Safari/605.1.15'), true)
+})
+
+test('where crayon can\'t wobble, the page says so, and it\'s crayon still', () => {
+  const document = fakeDocument()
+  createLook(document, { look: 'crayon', wobbles: false })
+  assert.deepEqual(document.classes().sort(), ['viewer--look-crayon', 'viewer--steady'])
+})
+
+// Told it's Firefox, Chrome draws what Firefox is given: crayon's colours
+// and handwriting, without the wobble, and the softening on the screen.
+test('in a browser that says it\'s Firefox, crayon is its colours and handwriting, with no wobble', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
   const server = viewerServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const viewer = `http://127.0.0.1:${server.address().port}/viewer/`
+  const { page, close } = await launch()
   try {
-    for (const [width, height] of [[1000, 1000], [470, 830]]) {
-      const { page, close } = await launch({ width, height })
-      try {
-        for (const scheme of ['light', 'dark']) {
-          await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
-          for (const look of ['', 'grayscale', 'crayon']) {
-            const where = `${look || 'no look'}, ${scheme}, ${width}×${height}`
-            await page.open(`${viewer}?prototype=app${look ? `&look=${look}` : ''}`)
-            const { phone, tabs } = await page.evaluate(`(() => {
-              const box = element => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom } }
-              return { phone: box(document.getElementById('app')), tabs: box(document.querySelector('govuk-app-tab-bar').firstElementChild) }
-            })()`)
-            assert.ok(phone.bottom <= height, `${where}: the screen runs past the window`)
-            assert.ok(tabs.bottom <= phone.bottom && tabs.bottom > phone.bottom - 120, `${where}: the tab bar isn't along the bottom of the screen`)
-            // Below the phone, past its bezel and wobble, is only the window.
-            const below = { x: phone.left + 24, y: phone.bottom + 24, width: phone.right - phone.left - 48, height: Math.min(40, height - phone.bottom - 24) }
-            if (below.height >= 8) assert.ok(await sharpest(page, below) < 40, `${where}: something is drawn below the phone`)
-          }
-        }
-      } finally {
-        await close()
-      }
-    }
+    await page.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0' })
+    await page.open(`${viewer}?prototype=app&screen=postcode&look=crayon`)
+    const drawn = await page.evaluate(`document.fonts.ready.then(() => ({
+      stage: getComputedStyle(document.querySelector('.viewer-stage')).filter,
+      app: getComputedStyle(document.getElementById('app')).filter,
+      heading: getComputedStyle(document.querySelector('#app h1')).fontFamily,
+    }))`)
+    assert.equal(drawn.stage, 'none')
+    assert.equal(drawn.app, 'saturate(0.8)')
+    assert.match(drawn.heading, /^"?Patrick Hand"?,/)
   } finally {
+    await close()
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
   }
 })

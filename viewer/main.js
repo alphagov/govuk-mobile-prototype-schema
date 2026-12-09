@@ -51,7 +51,7 @@ import { createSandbox } from '../src/adapters/sandbox.js'
 import { createDisplay } from '../src/adapters/dom.js'
 import { createNotes } from '../src/adapters/notes.js'
 import { onShake } from '../src/adapters/shake.js'
-import { createLook } from '../src/adapters/look.js'
+import { createLook, wobbles } from '../src/adapters/look.js'
 import { hasNotes } from '../src/domain/journey.js'
 
 const notice = document.getElementById('notice')
@@ -108,6 +108,7 @@ createLook(document, {
     else url.searchParams.delete('look')
     history.replaceState(null, '', url)
   },
+  wobbles: wobbles(navigator.userAgent),
 })
 // The prototype's custom components, each in a sandboxed frame, with the
 // library's foundation so they look like the app.

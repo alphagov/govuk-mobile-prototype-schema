@@ -13,8 +13,11 @@ import { setTimeout as wait } from 'node:timers/promises'
 
 export const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
-/** Starts Chrome, and returns a page in it, and `close()` to stop it. */
-export async function launch({ width = 800, height = 1000, scale = 2 } = {}) {
+/**
+ * Starts Chrome, and returns a page in it, and `close()` to stop it.
+ * `scheme`, if given, is the colour scheme pages are told the device prefers.
+ */
+export async function launch({ width = 800, height = 1000, scale = 2, scheme } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'compare-'))
   // Port 0: Chrome picks one, and writes it to DevToolsActivePort.
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' })
@@ -23,6 +26,7 @@ export async function launch({ width = 800, height = 1000, scale = 2 } = {}) {
   const page = await connect(targets.find(target => target.type === 'page').webSocketDebuggerUrl)
   await page.send('Page.enable')
   await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false })
+  if (scheme) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
 
   return {
     page,
@@ -106,6 +110,12 @@ async function connect(url) {
     /** Waits until the page has nothing left to fetch or draw. */
     settle: () => settle(evaluate),
 
+    /** A PNG, as base64, of the part of the window `box` is, at the page's scale. */
+    async capture({ x, y, width, height }) {
+      const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })
+      return data
+    },
+
     /** A PNG of the element `selector` finds, at the page's scale. */
     async screenshot(selector) {
       const { x, y, width, height } = await evaluate(`(() => {
@@ -124,7 +134,7 @@ async function connect(url) {
  * such as a sheet coming up. Done when nothing has changed in the page for a
  * while.
  */
-async function settle(evaluate) {
+export async function settle(evaluate) {
   await evaluate(`new Promise(resolve => {
     let quiet
     const done = () => { observer.disconnect(); resolve() }
