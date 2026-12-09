@@ -321,14 +321,24 @@ that needs one is a decision for the owner, like any dependency.
 - **Grayscale is a CSS filter,** which keeps each colour's lightness, so text
   keeps its contrast. The focus ring, GOV.UK yellow, would go nearly white,
   so the tokens draw it in ink.
-- **Crayon is the same filter, then an SVG one, `#viewer-crayon`, in
+- **Crayon is grayscale, then an SVG filter, `#viewer-crayon`, in
   `viewer/index.html`,** as Chrome only follows a filter in the same
   document: two displacement maps, long waves and a fine roughness, so
-  every line is a little wobbly. Page and cards are paper, and a topic's
-  icon loses its circle. Chrome leaves a custom component's frame out of an
-  SVG filter, as it draws a frame from another origin apart from the page,
-  so a custom component is grey, but not wobbly.
-- **No hand-drawn font, yet.** A font file is a decision for David.
+  every line is a little wobbly. It's on the viewer's stage, not the app,
+  so the library's phone around the screen, its bezel, status bar and home
+  indicator, is sketched too, without styling the frame's classes. Page and
+  cards are paper, and a topic's icon loses its circle.
+- **Crayon is handwritten, in Patrick Hand,** under the SIL Open Font
+  License 1.1, with the licence beside it in `viewer/fonts/`: 32KB, cut down
+  to Latin. David decided this on 9 December 2026. It's narrower than the
+  app's font, so text wraps where it wouldn't in the app. Only crayon
+  fetches it, and a test holds that.
+- **A custom component can't be sketched from outside.** Chrome draws its
+  frame, from another origin, with none of the filters around it once one
+  is an SVG filter, so the frame is given a stylesheet that makes it grey
+  (`frameStyles`, in `look.js`). It isn't wobbly, and it isn't handwritten:
+  the frame keeps the viewer's policy, which lets a font load only from the
+  viewer's origin, and the frame's isn't that.
 
 ## What's this repository's, and what's the system's
 
@@ -415,7 +425,9 @@ that needs one is a decision for the owner, like any dependency.
 ## Open questions
 
 - Should a designer set a prototype's look in the prototype, per
-  invitation, or both? And should the library have a rough look of its
+  invitation, or both? Should one component be able to have a look of its
+  own, such as a new feature sketched among the app's finished screens?
+  And should the library have a rough look of its
   own, so icons and pictures can be drawn as crossed boxes, and fills as
   outlines?
 

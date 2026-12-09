@@ -25,7 +25,7 @@
     </govuk-prototype-frame>
   </div>
   <!-- The crayon look's filter (looks.css), which makes every line a little
-       wobbly, as if drawn by hand. Here, in the page, as Chrome only follows
+       wobbly, as if drawn by hand: the phone's, and the screen's in it. Here, in the page, as Chrome only follows
        a filter in the same document. Markup, not script or style, so the
        viewer's policy allows it. -->
   <svg class="viewer-filters" aria-hidden="true" focusable="false" width="0" height="0">
@@ -35,7 +35,13 @@
       <feDisplacementMap in="SourceGraphic" in2="waves" scale="5" xChannelSelector="R" yChannelSelector="G" result="wavy"/>
       <!-- And a fine roughness, as a pencil's line has. -->
       <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="2" result="grain"/>
-      <feDisplacementMap in="wavy" in2="grain" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+      <feDisplacementMap in="wavy" in2="grain" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="sketched"/>
+      <!-- Over the page as it was, so the window's edges, where the wobble
+           pulls in what's beyond them, which is nothing, aren't left blank. -->
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="sketched"/>
+      </feMerge>
     </filter>
   </svg>
   <p class="viewer-notice" id="notice" role="status" hidden></p>

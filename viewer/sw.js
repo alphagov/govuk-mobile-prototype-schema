@@ -24,6 +24,7 @@ const FILES = [
   'main.js',
   'viewer.css',
   'looks.css',
+  'fonts/patrick-hand.woff2',
   'manifest.webmanifest',
   'icon.svg',
   '../prototypes/app.json',

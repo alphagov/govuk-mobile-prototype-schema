@@ -4,13 +4,27 @@
    Not in the viewer's cascade layer, unlike viewer.css: a look reaches
    inside <govuk-app>, to change some of the library's colour tokens, which
    tokens.css declares on it, unlayered. Only ever on #app, the viewer's own
-   element, and only its custom properties and its filter: never a class of
-   the library's.
+   element, and only its custom properties and its filter, or the stage
+   the library's frame is drawn in: never a class of the library's.
 
    A CSS filter, such as grayscale(), reaches the custom components'
-   sandboxed frames too, as Chrome draws them. An SVG filter, such as the
-   crayon look's wobble, doesn't: Chrome draws a frame from another origin
-   apart from the page, and leaves it out. */
+   sandboxed frames too, as Chrome draws them. A filter with an SVG one in
+   it, such as the crayon look's wobble, doesn't, and nor does any other
+   filter around it once one does: Chrome draws a frame from another origin
+   apart from the page, and leaves it out. So the crayon look gives the
+   frame a stylesheet of its own (FRAME_STYLES, in look.js). */
+
+/* The crayon look's handwriting: Patrick Hand, by Patrick Wagesreiter,
+   under the SIL Open Font License 1.1 (fonts/patrick-hand-OFL.txt), from
+   google/fonts at 90abd17, ofl/patrickhand. Cut down to Latin, as woff2,
+   with fonttools: 32KB. From the viewer's own origin, as its policy allows
+   no other, and only fetched when the crayon look uses it. One weight: bold
+   text is the browser's bolder drawing of it. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("fonts/patrick-hand.woff2") format("woff2");
+  font-display: swap;
+}
 
 /* Grayscale: no colour, and nothing else changed. grayscale() keeps each
    colour's lightness, so text keeps its contrast. The library's GOV.UK
@@ -27,8 +41,8 @@
 }
 
 /* Crayon: as if sketched in pencil on paper. No colour, every line a little
-   wobbly (the filter in index.html), and the page and cards the colour of
-   paper. A topic's circle is left out, so its icon is drawn alone, in
+   wobbly (the filter in index.html), handwritten, and the page and cards
+   the colour of paper. A topic's circle is left out, so its icon is drawn alone, in
    pencil.
 
    The home screen's header and the primary button stay filled, as if
@@ -40,7 +54,6 @@
   --crayon-page: light-dark(#efeee8, #18191a);
   --crayon-pencil: light-dark(#2a2a2a, #ececec);
 
-  filter: grayscale(1) url(#viewer-crayon);
 
   --app-surface-page: var(--crayon-page);
   --app-surface-modal: var(--crayon-paper);
@@ -52,4 +65,18 @@
 
   --app-icon-surround-primary: transparent;
   --app-icon-primary: var(--crayon-pencil);
+
+  /* In handwriting. It's narrower than the app's font, so text wraps where
+     it wouldn't in the app. An icon keeps its own font, which the library
+     gives it. */
+  font-family: "Patrick Hand", system-ui, -apple-system, sans-serif;
+}
+
+/* The phone around the screen is sketched too: its bezel, status bar,
+   Dynamic Island and home indicator, and the window around it. They're the
+   library's frame's, outside #app, so the filter is on the viewer's stage,
+   which holds the whole frame, rather than on the app. Its colours are the
+   frame's own, which no token sets, so the bezel stays shaded in. */
+.viewer--look-crayon .viewer-stage {
+  filter: grayscale(1) url(#viewer-crayon);
 }

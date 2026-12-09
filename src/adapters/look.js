@@ -18,6 +18,19 @@ export const LOOKS = {
   crayon: 'Crayon',
 }
 
+/**
+ * What a custom component's frame is given for `look`, as CSS: what
+ * viewer/looks.css can't do from outside it. Chrome draws a sandboxed frame
+ * with none of the filters around it once one of them is an SVG filter, as
+ * crayon's is, so the frame makes itself grey. It's not wobbly, as the SVG
+ * filter would have to be in its page, nor handwritten: the frame keeps the
+ * viewer's policy, which lets a font load only from the viewer's origin,
+ * which isn't the frame's.
+ */
+export function frameStyles(look) {
+  return look === 'crayon' ? [':root { filter: grayscale(1) }'] : []
+}
+
 /** The look `name` asks for, or undefined for the app's own, if it's none of them. */
 export function lookNamed(name) {
   return typeof name === 'string' && Object.hasOwn(LOOKS, name) ? name : undefined
