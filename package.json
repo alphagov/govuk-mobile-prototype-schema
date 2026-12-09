@@ -1,6 +1,6 @@
 {
   "name": "govuk-mobile-prototype-schema",
-  "version": "0.0.0",
+  "version": "0.5.4",
   "private": true,
   "type": "module",
   "description": "Prototype journeys through the GOV.UK app by writing them as JSON, drawn by the GOV.UK app prototype components.",
