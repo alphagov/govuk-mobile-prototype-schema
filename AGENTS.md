@@ -307,18 +307,19 @@ that needs one is a decision for the owner, like any dependency.
 ## Lower-fidelity looks
 
 - **A prototype can be drawn rougher,** so people looking at an early idea
-  comment on the idea, not the polish: `?look=grayscale` or `?look=crayon`,
-  as `?notes=on` works, or the Look control in the viewer's corner. With no
-  look, or one it doesn't know, nothing changes. Only how the phone's screen
-  is drawn changes: every press, field, choice and journey works as without
-  one. A test holds that, in each look.
+  comment on the idea, not the polish: `?look=grayscale`, `?look=crayon` or
+  `?look=sketch`, as `?notes=on` works, or the Look control in the viewer's
+  corner. With no look, or one it doesn't know, nothing changes. Only how
+  the phone's screen is drawn changes: every press, field, choice and
+  journey works as without one. A test holds that, in each look.
 - **It's the viewer's, not the language's, for now.** Whether a designer
   sets it in a prototype, per invitation, or both, is David's decision.
 - **`viewer/looks.css` is the one stylesheet that reaches inside
-  `<govuk-app>`,** so it's out of the viewer's cascade layer: on `#app`
-  only, a filter, and some of the library's colour tokens, never a class of
-  the library's. The tokens aren't the library's public API, so moving its
-  pin can change a look: check them by eye.
+  `<govuk-app>`,** so it's out of the viewer's cascade layer: on `#app`,
+  the stage, and the phone that holds `#app`, by where it is, never a
+  class of the library's: a filter, a clip-path, a font, and some of the
+  library's colour tokens. The tokens aren't the library's public API, so
+  moving its pin can change a look: check them by eye.
 - **Grayscale is a CSS filter,** which keeps each colour's lightness, so text
   keeps its contrast. The focus ring, GOV.UK yellow, would go nearly white,
   so the tokens draw it in ink.
@@ -328,26 +329,39 @@ that needs one is a decision for the owner, like any dependency.
   in the same document: two displacement maps, long waves and a fine
   roughness, so every line is a little wobbly. It's on the viewer's stage,
   not the app, so the library's phone around the screen, its bezel, status
-  bar and home indicator, is sketched too, without styling the frame's
-  classes. It was grey in v0.5.0; David decided on 9 December 2026 that it
-  should keep its colour. A test holds that it does, from what's drawn.
-- **Crayon is handwritten, in Patrick Hand,** under the SIL Open Font
-  License 1.1, with the licence beside it in `viewer/fonts/`: 32KB, cut down
-  to Latin. David decided this on 9 December 2026. It's narrower than the
-  app's font, so text wraps where it wouldn't in the app. Only crayon
-  fetches it, and a test holds that.
+  bar and home indicator, is sketched too. It was grey in v0.5.0; David
+  decided on 9 December 2026 that it should keep its colour. A test holds
+  that it does, from what's drawn.
+- **Sketch is crayon in pencil:** the same wobble and handwriting, with no
+  colour, as v0.5.0's crayon was, and grayscale's focus ring in ink. David
+  asked for it on 9 December 2026, beside crayon. A test holds that it has
+  no colour, from what's drawn.
+- **Crayon and sketch are handwritten, in Patrick Hand,** under the SIL Open
+  Font License 1.1, with the licence beside it in `viewer/fonts/`: 32KB,
+  cut down to Latin. David decided this on 9 December 2026. Its small
+  letters are smaller than the app's font's at the same size, so its
+  `@font-face` draws it 112% bigger, and a test holds that its x is as tall
+  as the app's. Lines are then as long as the app's, near enough, and wrap
+  in much the same places. Only these looks fetch it, and a test holds that.
 - **A custom component isn't sketched.** Chrome draws its frame, from
   another origin, with none of the filters around it once one is an SVG
-  filter, so it's drawn as it is, in its colours, but not wobbly, and not
-  handwritten: the frame keeps the viewer's policy, which lets a font load
-  only from the viewer's origin, and the frame's isn't that.
-- **Firefox gets crayon without its wobble.** It draws an SVG filter
-  around an element that scrolls as if it didn't clip it: in v0.5.0 and
-  v0.5.1, the screen ran on past the bottom of the phone, and the tab bar's
-  glass went clear. No CSS asks a browser that, so `wobbles`, in `look.js`,
-  asks its user agent, and the page is marked `viewer--steady`: crayon's
-  colours and handwriting, softened on the screen, as grayscale's filter is.
-  Firefox on an iPhone is Safari's engine, and wobbles.
+  filter, so it's drawn as it is: not wobbly, and not handwritten, as the
+  frame keeps the viewer's policy, which lets a font load only from the
+  viewer's origin, and the frame's isn't that. In crayon it keeps its
+  colours. In sketch, the viewer gives its frame a stylesheet that makes it
+  grey (`frameStyles`, in `look.js`).
+- **Crayon and sketch clip the screen and the phone themselves.** Firefox
+  draws an SVG filter as if nothing inside it clipped what overflows it,
+  except a clip-path: in v0.5.0 and v0.5.1 the screen ran on past the
+  bottom of the phone, its corners went square, and the tab bar's glass
+  went clear, as Firefox draws no blur behind glass inside one (Mozilla bug
+  1961378). v0.5.2 drew Firefox no wobble; David decided the wobble is
+  essential. So, in every browser, `#app` is clipped to the phone's
+  corners, and the phone, `#app`'s parent, to its own, keeping its bezel,
+  and the glass is all but solid. A test holds the clips are there, in
+  Chrome and Firefox, as headless Firefox draws filters as it should and
+  can't show they're needed: whether Firefox draws it right is checked by
+  eye, in a window.
 - **The screen stays inside the phone in every look.** A filter around an
   element that scrolls can, in some browsers, draw what's scrolled out of
   sight. A test holds, from what's drawn, that nothing is below the phone

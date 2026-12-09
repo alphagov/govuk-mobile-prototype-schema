@@ -16,17 +16,20 @@
 export const LOOKS = {
   grayscale: 'Grayscale',
   crayon: 'Crayon',
+  sketch: 'Sketch',
 }
 
 /**
- * Whether a browser, by its user agent, can draw crayon's wobble. Firefox
- * draws an SVG filter around an element that scrolls as if it didn't clip
- * what it scrolls: the screen runs on past the bottom of the phone, and the
- * tab bar's frosted glass goes clear. Seen in Firefox 161 on macOS. No CSS
- * asks a browser that, so its name does.
+ * What a custom component's frame is given for `look`, as CSS: what
+ * viewer/looks.css can't do from outside it. Chrome draws a sandboxed frame
+ * with none of the filters around it once one of them is an SVG filter, as
+ * sketch's is, so the frame makes itself grey. It's not wobbly, as the SVG
+ * filter would have to be in its page, nor handwritten: the frame keeps the
+ * viewer's policy, which lets a font load only from the viewer's origin,
+ * which isn't the frame's.
  */
-export function wobbles(userAgent) {
-  return !/\bFirefox\//.test(userAgent)
+export function frameStyles(look) {
+  return look === 'sketch' ? [':root { filter: grayscale(1) }'] : []
 }
 
 /** The look `name` asks for, or undefined for the app's own, if it's none of them. */
@@ -37,19 +40,15 @@ export function lookNamed(name) {
 /**
  * Draws the phone in `look`, and gives the viewer a control, beside the
  * notes' button, to change it. `remember(look)` is told when it changes.
- * `wobbles` is whether this browser can draw crayon's wobble, an SVG filter
- * around the screen, without breaking the screen: Firefox can't (see
- * `wobbles`, below). Returns `{ set(look), look() }`.
+ * Returns `{ set(look), look() }`.
  *
  * The look is a class on the page's root, `viewer--look-<name>`, which
  * viewer/looks.css draws. Changing it draws nothing again: the screen, and
  * whatever was typed, focused or chosen on it, stay as they are.
  */
-export function createLook(document, { look, remember = () => {}, wobbles = true }) {
+export function createLook(document, { look, remember = () => {} }) {
   let current = lookNamed(look)
   const root = document.documentElement
-  // Crayon without its wobble: its colours and handwriting (looks.css).
-  root.classList.toggle('viewer--steady', !wobbles)
 
   // A choice of three, as the library's segmented control is, but the
   // browser's own radio buttons, so it's a choice to the keyboard and a
