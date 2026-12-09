@@ -63,13 +63,11 @@ const page = runtime => `<!doctype html><html lang="en"><head><meta charset="utf
  * `runtime` is the text of viewer/sandbox/runtime.js. `styles` is the
  * library's foundation CSS, as text, given to every frame so a component
  * looks like the app. `scheme()` is the app's colour scheme, if it has one.
- * `look()` is any more CSS, as text, for the viewer's look: what a filter
- * from outside can't do, as a crayon look's can't (viewer/looks.css).
  * `stopped(component, why)` is told when a frame is removed.
  * Returns `draw(component, { change, press })`, which makes the element for
  * one component: `change(name, value)` and `press(action)` are the journey's.
  */
-export function createSandbox(document, { load, runtime, styles, scheme = () => undefined, look = () => [], stopped = () => {} }) {
+export function createSandbox(document, { load, runtime, styles, scheme = () => undefined, stopped = () => {} }) {
   const frames = new Map()
 
   const window = document.defaultView
@@ -111,7 +109,7 @@ export function createSandbox(document, { load, runtime, styles, scheme = () => 
       async handle(message) {
         if (message.type === 'ready') {
           const [source, css] = await Promise.all([load(component.component), styles])
-          element.contentWindow?.postMessage({ type: 'start', source, styles: [...css, ...look()], attributes: component.attributes ?? {}, scheme: scheme() }, '*')
+          element.contentWindow?.postMessage({ type: 'start', source, styles: css, attributes: component.attributes ?? {}, scheme: scheme() }, '*')
         } else if (message.type === 'size' && Number.isFinite(message.height)) {
           element.style.setProperty('height', `${Math.min(Math.max(0, Math.ceil(message.height)), MAX_HEIGHT)}px`)
         } else if (message.type === 'steps' && Array.isArray(message.steps)) {
