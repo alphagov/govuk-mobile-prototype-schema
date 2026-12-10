@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { start, view, change, press, back, hasNotes } from '../src/domain/journey.js'
+import { start, resume, showing, view, change, press, back, hasNotes } from '../src/domain/journey.js'
 
 // The journey engine: what a person sees on each screen of a prototype, and
 // what pressing, typing and going back do. These tests use small prototypes
@@ -1003,5 +1003,139 @@ describe('changing an answer from a check your answers screen', () => {
     const changed = answered(pressed(checking, row(checking, 1)), 'height', '3')
     const again = pressed(press(j, changed, { go: 'begin', history: 'reset' }), shown(j, start(j.prototype))[0])
     assert.equal(at(answered(again, 'kind', 'Topiary')), 'height')
+  })
+})
+
+describe('where each component is written', () => {
+  /** Each component shown, however deep, as its type and where it's written. */
+  const pointers = components => components.flatMap(component => [
+    [component.type, component.at],
+    ...pointers(component.children ?? []),
+  ])
+
+  test('each is named by a JSON pointer into the prototype, as the checks name it', () => {
+    const j = journey({
+      home: { components: [
+        { type: 'heading', text: 'Home' },
+        { type: 'stack', children: [{ type: 'text', text: 'a' }, { type: 'link-card', text: 'b' }] },
+      ] },
+    })
+    assert.deepEqual(pointers(shown(j, start(j.prototype))), [
+      ['heading', '/screens/home/components/0'],
+      ['stack', '/screens/home/components/1'],
+      ['text', '/screens/home/components/1/children/0'],
+      ['link-card', '/screens/home/components/1/children/1'],
+    ])
+  })
+
+  test('one hidden by its `when` keeps the others where they\'re written', () => {
+    const j = journey({
+      home: { components: [
+        { type: 'text', text: 'hidden', when: { is: { shown: 'yes' } } },
+        { type: 'text', text: 'shown' },
+      ] },
+    })
+    assert.deepEqual(pointers(shown(j, start(j.prototype))), [['text', '/screens/home/components/1']])
+  })
+
+  test('a group with `each` draws its children, each time, as written once', () => {
+    const j = journey({
+      home: { components: [
+        { type: 'group', each: 'items', children: [{ type: 'text', text: '{{ item }}' }] },
+      ] },
+    })
+    const state = { ...start(j.prototype), kept: { items: ['a', 'b'] } }
+    assert.deepEqual(pointers(shown(j, state)), [
+      ['group', '/screens/home/components/0'],
+      ['text', '/screens/home/components/0/children/0'],
+      ['text', '/screens/home/components/0/children/0'],
+    ])
+  })
+
+  test('the screen behind a sheet is named as its own screen', () => {
+    const j = journey({
+      one: { components: [{ type: 'button', text: 'Open', action: { go: 'two', history: 'present' } }] },
+      two: { components: [{ type: 'text', text: 'In the sheet' }] },
+    })
+    const described = view(j, press(j, start(j.prototype), { go: 'two', history: 'present' }))
+    assert.equal(described.components[0].at, '/screens/two/components/0')
+    assert.equal(described.sheet.behind.components[0].at, '/screens/one/components/0')
+  })
+
+  test('it isn\'t part of what\'s shown, which is compared as JSON', () => {
+    const j = journey({ home: { components: [{ type: 'heading', text: 'Home' }] } })
+    assert.equal(JSON.stringify(shown(j, start(j.prototype))), '[{"type":"heading","text":"Home"}]')
+  })
+})
+
+describe('resuming on a new version of the prototype', () => {
+  const screens = {
+    one: { components: [{ type: 'text-field', name: 'postcode' }, { type: 'button', text: 'Go', action: { go: 'two' } }] },
+    two: { components: [{ type: 'text', text: 'Postcode: {{ postcode }}' }, { type: 'button', text: 'Go', action: { go: 'three' } }] },
+    three: { components: [{ type: 'text', text: 'Three' }] },
+  }
+
+  /** A state that's typed a postcode, kept a value, and gone on two screens. */
+  function onThree(j) {
+    let state = change(start(j.prototype), 'postcode', 'RV1 2AB')
+    state = { ...state, kept: { asked: 'yes' } }
+    state = press(j, state, { go: 'two' })
+    return press(j, state, { go: 'three' })
+  }
+
+  test('keeps what was typed, chosen and kept, the screen on show and those behind it', () => {
+    const j = journey(screens)
+    const before = onThree(j)
+    const changed = journey({ ...screens, three: { components: [{ type: 'text', text: 'Three, now longer' }] } })
+    const after = resume(changed.prototype, before)
+    assert.equal(showing(after), 'three')
+    assert.deepEqual(after.inputs, { postcode: 'RV1 2AB' })
+    assert.deepEqual(after.kept, { asked: 'yes' })
+    assert.equal(shown(changed, after)[0].text, 'Three, now longer')
+    assert.equal(showing(back(after)), 'two')
+    assert.equal(shown(changed, back(after))[0].text, 'Postcode: RV1 2AB')
+  })
+
+  test('a screen behind the one on show that\'s gone leaves it on that screen, with nothing behind it', () => {
+    const j = journey(screens)
+    const { two, ...rest } = screens
+    const changed = journey(rest)
+    const after = resume(changed.prototype, onThree(j))
+    assert.equal(showing(after), 'three')
+    assert.equal(view(changed, after).canGoBack, false)
+    assert.deepEqual(after.inputs, { postcode: 'RV1 2AB' })
+  })
+
+  test('if the screen on show is gone, it\'s on the prototype\'s start', () => {
+    const j = journey(screens)
+    const { three, ...rest } = screens
+    const changed = journey(rest)
+    const after = resume(changed.prototype, onThree(j))
+    assert.equal(showing(after), 'one')
+    assert.deepEqual(after.inputs, { postcode: 'RV1 2AB' })
+  })
+
+  test('given a screen, it\'s on that one, keeping what\'s been typed', () => {
+    const j = journey(screens)
+    const after = resume(j.prototype, onThree(j), 'two')
+    assert.equal(showing(after), 'two')
+    assert.equal(view(j, after).canGoBack, false)
+    assert.equal(shown(j, after)[0].text, 'Postcode: RV1 2AB')
+  })
+
+  test('a choice new to the prototype starts as it\'s written; one already made is kept', () => {
+    const segment = (value, selected) => ({ type: 'segmented-control-segment', name: 'topics', attributes: { value, ...(selected && { selected: true }) }, chosen: { selected: true } })
+    const j = journey({ one: { components: [segment('yours', true), segment('all')] } })
+    const chosen = change(start(j.prototype), 'topics', 'all')
+    const added = journey({ one: { components: [segment('yours', true), segment('all'), { ...segment('on', true), name: 'alerts' }] } })
+    assert.deepEqual(resume(added.prototype, chosen).inputs, { topics: 'all', alerts: 'on' })
+  })
+
+  test('errors are cleared, and a journey that had left is back', () => {
+    const j = journey(screens)
+    const state = { ...onThree(j), errors: { postcode: 'Enter a postcode' }, exited: true }
+    const after = resume(j.prototype, state)
+    assert.deepEqual(after.errors, {})
+    assert.equal(after.exited, false)
   })
 })

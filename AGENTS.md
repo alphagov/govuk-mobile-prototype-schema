@@ -205,6 +205,19 @@ that needs one is a decision for the owner, like any dependency.
   question doesn't change the one on show. A derived value is worked out
   without a group's `item`, so it's the same wherever it's used, and one
   that refers to itself is missing.
+- **A component is named by where it's written,** as a JSON pointer, such
+  as `/screens/home/components/1/children/1`: the checks name it so in
+  their errors, and the engine gives each component it describes its
+  pointer, as `at`, so whatever shows a prototype can point at one. It's
+  not enumerable, so it's not part of what's compared to see whether a
+  screen has changed. One hidden by its `when` leaves the others' pointers
+  as they are, and an `each` group's children have the same pointer each
+  time. The language has no ids of its own.
+- **A new version of a prototype resumes the journey so far** (`resume` in
+  the domain, `load` on a running journey), such as one its designer has
+  just saved: what's been typed, chosen and kept stays, and so do the
+  screens on show and behind it, while every one is still there;
+  otherwise it's on the screen that was on show, or the start.
 - **An empty list is missing,** as a search that found nothing is.
 - **A `note` is a comment,** for the people looking at the prototype, never
   its user: on a component, a group or a screen. The engine passes it on with
