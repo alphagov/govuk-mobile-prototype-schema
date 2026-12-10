@@ -5,12 +5,21 @@ How the code is built, and the rules we've agreed while building it.
 ## What it is
 
 A way to prototype journeys through the GOV.UK app by writing them as JSON,
-to a schema. A PWA, the viewer, checks a prototype and runs it, drawing every
+to a schema. The engine here checks a prototype and runs it, drawing every
 screen with the GOV.UK app component library,
 [govuk-mobile-prototype-components](https://github.com/alphagov/govuk-mobile-prototype-components).
 The app prototype, `prototypes/app.json`, recreates the library's own
 examples (Home, Settings, Driving and Chat), and each screen must match its
 hand-written example.
+
+The viewer people use, a PWA with notes beside the phone, lower-fidelity
+looks and offline use, is
+[govuk-mobile-prototype-system](https://github.com/alphagov/govuk-mobile-prototype-system)'s,
+in its `viewer/`, and loads the engine from a release of this package. It
+moved there on 10 December 2026: look there for notes, looks, shaking and the
+service worker. What's here is the engine, and a bare page that only draws a
+prototype, for this repository's tests, `npm run compare` and the docs'
+examples.
 
 ## Principles
 
@@ -61,18 +70,18 @@ hand-written example.
 |---|---|
 | `src/domain/` | The prototype format, validation and the journey: what each screen shows, and what pressing, typing and going back do. Pure: no DOM, no `fetch`, no storage, so it runs in node and the browser alike |
 | `src/use-cases/` | What the person can do: open a prototype, press, type, go back. They call the domain, and reach the outside only through the ports they're given |
-| `src/adapters/` | The edges: drawing a screen with the library's elements, custom components in sandboxed frames (`sandbox.js`), loading a prototype, the notes beside the phone, with a marker on each component they're about, and the look the phone is drawn in (`look.js`) |
+| `src/adapters/` | The edges: drawing a screen with the library's elements (`dom.js`), custom components in sandboxed frames (`sandbox.js`), every component the schema allows (`components.js`, **generated**), and loading a prototype by its id, for the bare page (`load.js`) |
+| `src/files.js` | **Generated:** every file a page that draws prototypes needs from this package, for a viewer to keep offline |
 | `schema/0/` | The prototype schema. `components.schema.json` is **generated** by `npm run build` from `schema/components.base.json` (what every component may have: `when`, actions, validation, groups) and the component library's own definitions. Edit those, never the generated file |
 | `prototypes/` | Prototypes, as JSON, each loaded by its id: `?prototype=app` |
 | `components/` | Components proposed for the library, which prototypes can use before they join it, such as Chat's saved details. Written as the library's are, with the library's foundation, and a definition marked `proposed`, so the schema includes them and they could join it as they are |
 | `bank/` | Synthetic data that prototypes take, such as which council serves a postcode, each table checked against its schema in `schema/0/` |
-| `viewer/` | The PWA: the page, with the library's frame around the phone, the service worker and manifest. `main.js` is the composition root, where adapters are made and handed to the use cases |
-| `viewer/sandbox/` | The runtime each custom component's frame runs first, written into its page inline: it draws the component's code and gives it the `component` object |
+| `viewer/` | A bare page that only draws a prototype, `?prototype=` and `?screen=`: no notes, looks, service worker or manifest. `main.js` is its composition root, where adapters are made and handed to the use cases, as the system's viewer does with more |
+| `viewer/sandbox/` | Kept at this path, as the system's viewer serves it from here and its page's policy has its hash. The runtime each custom component's frame runs first, written into its page inline: it draws the component's code and gives it the `component` object |
 | `tools/serve.js` | A static file server for local use and the tests, from node's built-ins |
-| `tools/build.js` | Builds what's generated: the components schema |
+| `tools/build.js` | Builds what's generated: the components schema, `src/adapters/components.js` and `src/files.js` |
 | `tools/compare.js` | Screenshots each prototype screen beside the library's hand-written example of it, and says where they differ |
 | `tools/chrome.js` | Drives the installed Chrome over its DevTools protocol, for `compare.js` |
-| `tools/firefox.js` | Drives the installed Firefox over WebDriver BiDi, with as much of the same page as `chrome.js`, so a test can run in both |
 | `docs/` | The docs site, built with Eleventy as the component library's is. It documents the schema, not the components, which the library's own site does: its reference is drawn from the hand-written schema, and the viewer is copied into it as it is, so each prototype opens from its page |
 | `tests/` | `node:test`, built into node |
 
@@ -83,8 +92,8 @@ Run from the repository's root, with Node 22 or later.
 ```
 npm install   # the component library, at its pinned tag
 npm test      # everything
-npm run build # after moving the library's pin: rebuilds the components schema
-npm start     # the viewer at http://localhost:8000/
+npm run build # after moving the library's pin: rebuilds what's generated
+npm start     # the bare page at http://localhost:8000/
 npm run compare # each screen against the library's example of it; see below
 npm run docs  # the docs site at http://localhost:8001/, rebuilt as you edit
 npm run docs:build # the docs site, to _site/
@@ -112,10 +121,10 @@ with `--ignore-scripts`, and its checkout keeps no token.
 A release is a tag, `vX.Y.Z`, made by the Release workflow
 (`.github/workflows/release.yml`), run by hand from Actions, as the
 component library's are; the README says how. The server in
-govuk-mobile-prototype-system installs it at its tag, and serves the viewer
-from it. It installs only what `files` in `package.json` lists: every
-directory the viewer reads, the same as `tools/serve.js` serves, and the
-prototypes. A test fails if the two differ, or if `package.json` has a script
+govuk-mobile-prototype-system installs it at its tag, and its viewer loads
+the engine, the components and the sandbox's runtime from it. It installs
+only what `files` in `package.json` lists: every directory the bare page
+reads, the same as `tools/serve.js` serves, and the prototypes. A test fails if the two differ, or if `package.json` has a script
 npm would run on install. `main`'s `package.json` says `0.0.0`: only a
 release's commit, which is on no branch, has its version.
 
@@ -150,19 +159,20 @@ that needs one is a decision for the owner, like any dependency.
   to a tag, or if anything else is a dependency.
 - **Served from `node_modules`, and nothing else is.** The server hands out the
   library's directory and the viewer's, nothing more.
-- **Offline.** The service worker's `FILES` lists every library file the viewer
-  loads. A test checks each exists.
-- **The service worker keeps `FILES`, and nothing else,** so the prototypes
-  the viewer comes with open offline, and one from anywhere else never
-  does: a server that gives a prototype only to the people it has invited
-  can withdraw it, and nothing on a phone still opens it. It keeps nothing
-  from a query, such as an invitation's key, and no answer that says
-  `no-store`. Anything else is the browser's to fetch, as if the worker
-  weren't there.
-- **Its caches are called `viewer-` and a number, and it touches no
-  others:** a cache belongs to the whole site, which on alphagov.github.io
-  is every alphagov Pages site. The number goes up when phones must drop
-  what they kept before.
+- **Every component the schema allows is imported,** by
+  `src/adapters/components.js`, which `npm run build` makes from the
+  library's definitions and the proposed ones: a page that draws prototypes
+  imports it once. A component the schema allows and no page imports would
+  pass the checks and be drawn as an unknown element, as full-screen-cover
+  was. `tests/components.test.js` holds that it's every one, and in Chrome
+  that each element, parts too, is defined.
+- **`ENGINE_FILES`, in `src/files.js`, is every file a viewer needs from the
+  package,** from its root, to keep offline: what the engine, the
+  components and the library's frame load, the foundation's stylesheets a
+  custom component's frame is given, the sandbox's runtime, the schema and
+  the bank. `npm run build` makes it, from `ENTRIES` in `tools/build.js`,
+  and a test fails if the bare page loads anything of the package's it
+  doesn't list. Which of it a viewer keeps, and how, is the system's.
 
 ## The schema
 
@@ -224,20 +234,12 @@ that needs one is a decision for the owner, like any dependency.
   its values filled in, and only with a component that's shown. It's apart
   from a component's attributes, some of which are called `note`, such as a
   Chat answer's. The display hands each screen's notes, with the elements
-  drawn for each, to the viewer's notes, which lists them beside the phone
-  and marks each component with a numbered flag beside the phone, or a dot
-  on it where the app fills the window, on a layer of its own, so nothing
-  styles the library's. They're off until switched on: with their button, by shaking the phone
-  where the app fills the window (`src/adapters/shake.js`, as the library's
-  examples tell a shake), or with `?notes=on`. A prototype with notes says
-  to shake when it opens on a phone. Where motion isn't coming and the
-  browser asks first, as an iPhone's does, it asks from a button on that
-  card, as iOS asks only in answer to a tap: never on whatever is tapped
-  first in the journey.
-- **The phone fills the viewer's stage, not the window.** The library's frame
-  is fixed to the window; the stage contains its layout, so the frame fits
-  the phone to the room the notes leave, without the viewer styling the
-  frame's classes.
+  drawn for each, to its `notes` port: the system's viewer lists them beside
+  the phone. The bare page shows none.
+- **The phone fills the page's stage, not the window.** The library's frame
+  is fixed to the window; the stage contains its layout, so a page can fit
+  the phone to the room it has, such as what notes beside it leave, without
+  styling the frame's classes.
 - **A button with a name and value of its own gives its value when it's
   pressed,** before its action, as a form's submit button sends its own: a
   Chat example question asks itself, with `submit`.
@@ -319,78 +321,23 @@ that needs one is a decision for the owner, like any dependency.
 
 ## Lower-fidelity looks
 
-- **A prototype can be drawn rougher,** so people looking at an early idea
-  comment on the idea, not the polish: `?look=grayscale`, `?look=crayon` or
-  `?look=sketch`, as `?notes=on` works, or the Look control in the viewer's
-  corner. With no look, or one it doesn't know, nothing changes. Only how
-  the phone's screen is drawn changes: every press, field, choice and
-  journey works as without one. A test holds that, in each look.
-- **It's the viewer's, not the language's, for now.** Whether a designer
-  sets it in a prototype, per invitation, or both, is David's decision.
-- **`viewer/looks.css` is the one stylesheet that reaches inside
-  `<govuk-app>`,** so it's out of the viewer's cascade layer: on `#app`,
-  and the phone that holds `#app`, by where it is, never a class of the
-  library's: a filter, a clip-path, a font, and some of the library's
-  colour tokens. The tokens aren't the library's public API, so moving its
-  pin can change a look: check them by eye.
-- **Grayscale is a CSS filter,** which keeps each colour's lightness, so text
-  keeps its contrast. The focus ring, GOV.UK yellow, would go nearly white,
-  so the tokens draw it in ink.
-- **Crayon is coloured pencil:** the app's own colours, a little softened
-  (`saturate(0.8)`), so GOV.UK is still recognisable, then an SVG filter,
-  `#viewer-crayon`, in `viewer/index.html`, as Chrome only follows a filter
-  in the same document: two displacement maps, long waves and a fine
-  roughness, so every line is a little wobbly. It's on the phone, `#app`'s
-  parent, so the library's phone around the screen, its bezel, status bar
-  and home indicator, is sketched too. **Not on the viewer's stage,** which
-  fills the window: an SVG filter is worked out over the whole element
-  it's on, every frame anything in it moves, and there Firefox scrolled
-  crayon at 17 frames a second, and sketch at 9. On the phone, with one
-  octave of each noise and nothing laid under them, both scroll at about
-  50 in Firefox 162. A test holds that the stage has no filter. The grain
-  is what makes it pencil, not a warped screen: keep it. It was grey in
-  v0.5.0; David decided on 9 December 2026 that it should keep its colour.
-  A test holds that it does, from what's drawn.
-- **Sketch is crayon in pencil:** the same wobble and handwriting, with no
-  colour, as v0.5.0's crayon was, and grayscale's focus ring in ink. David
-  asked for it on 9 December 2026, beside crayon. A test holds that it has
-  no colour, from what's drawn.
-- **Crayon and sketch are handwritten, in Patrick Hand,** under the SIL Open
-  Font License 1.1, with the licence beside it in `viewer/fonts/`: 32KB,
-  cut down to Latin. David decided this on 9 December 2026. Its small
-  letters are smaller than the app's font's at the same size, so its
-  `@font-face` draws it 112% bigger, and a test holds that its x is as tall
-  as the app's. Lines are then as long as the app's, near enough, and wrap
-  in much the same places. Only these looks fetch it, and a test holds that.
-- **A custom component isn't sketched.** Chrome draws its frame, from
-  another origin, with none of the filters around it once one is an SVG
-  filter, so it's drawn as it is: not wobbly, and not handwritten, as the
-  frame keeps the viewer's policy, which lets a font load only from the
-  viewer's origin, and the frame's isn't that. In crayon it keeps its
-  colours. In sketch, the viewer gives its frame a stylesheet that makes it
-  grey (`frameStyles`, in `look.js`).
-- **Crayon and sketch clip the screen themselves.** Firefox draws an SVG
-  filter as if nothing inside the element it's on clipped what overflows
-  it, except a clip-path: in v0.5.0 and v0.5.1 the screen ran on past the
-  bottom of the phone, and the tab bar's glass went clear, as Firefox
-  draws no blur behind glass inside one (Mozilla bug 1961378). v0.5.2 drew
-  Firefox no wobble; David decided the wobble is essential. So, in every
-  browser, `#app` is clipped to the phone's corners, and the glass is all
-  but solid. The phone's own corners Firefox still rounds, as the filter
-  is on the phone itself. A test holds the clip is there, in Chrome and
-  Firefox, as headless Firefox draws filters as it should and can't show
-  it's needed: whether Firefox draws it right, and how fast it scrolls, is
-  checked by eye, in a window.
-- **The screen stays inside the phone in every look.** A filter around an
-  element that scrolls can, in some browsers, draw what's scrolled out of
-  sight. A test holds, from what's drawn, that nothing is below the phone
-  and the tab bar is along its bottom, in each look and colour scheme.
+Grayscale, crayon and sketch, and why each is drawn as it is, are the
+system's viewer's: see its AGENTS.md. The engine's part is `look()` on the
+sandbox (`src/adapters/sandbox.js`): CSS a viewer gives each custom
+component's frame, as no filter around a frame from another origin reaches
+inside it.
 
 ## What's this repository's, and what's the system's
 
 - **This repository owns the language:** the schema, the guide that teaches
-  it, the checker (`src/domain/check.js`), the viewer, and the bank. A
-  release is those, and the prototypes.
+  it, the checker (`src/domain/check.js`), the engine that runs and draws a
+  prototype, the sandbox's runtime, and the bank. A release is those, and
+  the prototypes.
+- **govuk-mobile-prototype-system owns the viewer people use:** its page,
+  notes, looks, shaking, service worker and manifest. David decided this on
+  10 December 2026. Change what the engine exports, or the sandbox's
+  runtime, which changes its hash in the system's page's policy, and say so
+  in the release notes.
 - **govuk-mobile-prototype-system owns everything a designer's agent uses:**
   its skills, such as the one that builds prototypes, the site's API, the
   link a designer gives their agent, and `/agents.md`. The skills are there
@@ -409,19 +356,15 @@ that needs one is a decision for the owner, like any dependency.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there are three tests: in `tests/offline.test.js`, a
-  prototype that's withdrawn can't be opened offline, in
-  `tests/links.test.js`, no link the app prototype draws goes anywhere,
-  and in `tests/look.test.js`, each look draws and works as it should.
-  `tests/look.test.js` also runs in Firefox, with `tools/firefox.js`, as
-  Firefox draws filters its own way.
+- **In the browser,** there are two tests: in `tests/links.test.js`, no
+  link the app prototype draws goes anywhere, and in
+  `tests/components.test.js`, every element the schema allows is defined.
   `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
   rather than a package. They're skipped where Chrome isn't installed, as it
   isn't where pull requests are tested, so each has tests beside it that
-  hold the same rules everywhere, with fakes: of the browser's caches and
-  network in `tests/service-worker.test.js`, and of a page in
-  `tests/links.test.js`.
+  hold the same rules everywhere: with a fake page in `tests/links.test.js`,
+  and from the definitions in `tests/components.test.js`.
 - **Each prototype screen matches the library's example of it.** `npm run
   compare` screenshots both, in light and dark, with the glass turned off,
   and writes the two beside where they differ to `.compare/`. It needs the
@@ -475,10 +418,8 @@ that needs one is a decision for the owner, like any dependency.
 
 - Should a designer set a prototype's look in the prototype, per
   invitation, or both? Should one component be able to have a look of its
-  own, such as a new feature sketched among the app's finished screens?
-  And should the library have a rough look of its
-  own, so icons and pictures can be drawn as crossed boxes, and fills as
-  outlines?
+  own, such as a new feature sketched among the app's finished screens? A
+  look in the prototype would be the language's, so this repository's.
 
 - Should a prototype's vocabulary be exactly the library's, or a layer over
   it?

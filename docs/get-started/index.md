@@ -22,7 +22,7 @@ The viewer is then at <http://localhost:8000/>. It opens the app prototype, `pro
 http://localhost:8000/viewer/?prototype=app&screen=postcode
 ```
 
-The viewer draws the prototype inside the library’s iPhone. **Notes**, in its corner, shows the prototype’s [notes](/guide/notes/) beside it, such as which postcodes to try. On a phone, shake it to see them. On a window as narrow as a phone, the prototype fills it instead. Tap anywhere that does nothing and everything that does something is highlighted for a moment.
+This page draws the prototype inside the library’s iPhone, and nothing else. On a window as narrow as a phone, the prototype fills it instead. Tap anywhere that does nothing and everything that does something is highlighted for a moment. The viewer people use, with [notes](/guide/notes/) beside the phone and rougher looks, is [govuk-mobile-prototype-system](https://github.com/alphagov/govuk-mobile-prototype-system)’s, which runs the same engine.
 
 ## Write a prototype
 

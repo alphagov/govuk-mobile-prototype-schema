@@ -29,7 +29,7 @@ as npm installs it from GitHub.
 
 ```sh
 npm install
-npm start        # the viewer, at http://localhost:8000/
+npm start        # a bare page that draws a prototype, at http://localhost:8000/
 npm test
 npm run docs     # the docs site, at http://localhost:8001/
 ```
@@ -67,7 +67,7 @@ It checks out `main`, installs, and runs `npm test`, so a failing test stops the
 
 So a release's tag points to a commit that isn't on any branch. `main`'s `package.json` says `0.0.0`, because `main` isn't a release. Only a release's commit has its version. The tags are the list of versions.
 
-A release installs only what `package.json`'s `files` lists: the viewer and everything it reads (`viewer`, `src`, `schema/0`, `bank`, `components`), and the prototypes. Not the tests, tools or docs.
+A release installs only what `package.json`'s `files` lists: the engine and everything it reads (`viewer`, `src`, `schema/0`, `bank`, `components`), and the prototypes. Not the tests, tools or docs. govuk-mobile-prototype-system's viewer loads the engine from it: `src/adapters/components.js`, and the files in `src/files.js`.
 
 ## Licence
 

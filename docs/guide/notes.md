@@ -36,13 +36,9 @@ A screen can have one about the whole screen:
 
 ## In the viewer
 
-Notes are off until you switch them on, with **Notes** in the top corner of the viewer. On a phone, where the app fills the screen, shake it instead. Shaking again hides them.
+Notes are shown by the viewer people use, [govuk-mobile-prototype-system](https://github.com/alphagov/govuk-mobile-prototype-system)’s, beside the phone, for the screen on show, each marked on the component it’s about. How to switch them on, and on a phone how to shake for them, is its to say.
 
-- They’re listed beside the phone, for the screen on show: the screen’s own note first, then each component’s, numbered, top to bottom.
-- Each is marked by a numbered flag beside the phone, pointing at its component. Point at a note to outline what it’s about.
-- On a window as narrow as a phone, they’re a sheet over the bottom of the app instead, and each number is marked on its component.
-- `?notes=on` in the address opens the viewer with them on, so you can share a link with them showing.
-- On a phone, a prototype with notes says so when it opens. On an iPhone, it has an **Allow shaking** button, as Safari only lets a page use motion once you’ve said so, and asks only when you tap. Once allowed, it doesn’t ask again. Shaking only works over HTTPS, so not when the viewer is served from your computer on the local network.
+The page here that runs the examples only draws the prototype, so it shows no notes.
 
 ## What to write
 
