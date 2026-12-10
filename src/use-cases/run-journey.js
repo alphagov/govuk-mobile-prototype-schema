@@ -6,7 +6,7 @@
  * knows nothing about how a screen is drawn.
  */
 
-import { start, view, press, back, change } from '../domain/journey.js'
+import { start, resume, showing, view, press, back, change } from '../domain/journey.js'
 
 /** Calls `then` after `milliseconds`, unless the function it returns is called first. */
 function wait(milliseconds, then) {
@@ -52,6 +52,23 @@ export function runJourney({ prototype, tables = {}, screen }, { show, later = w
   }
 
   return {
+    /**
+     * Runs a new version of the prototype, `prototype`, with its `tables`,
+     * such as one its designer has just saved, in place of this one: as
+     * like the journey so far as it can be (`resume`, in the domain), and on
+     * `screen` if it's given, which must be one of its screens. Its screen
+     * is shown again, even if it looks the same, as what's drawn for it
+     * may have changed, such as a custom component's code.
+     */
+    load: ({ prototype, tables = {}, screen }) => {
+      state = resume(prototype, state, screen)
+      journey.prototype = prototype
+      journey.tables = tables
+      timed = undefined
+      display(view(journey, state))
+    },
+    /** The screen on show, by its name. */
+    showing: () => showing(state),
     press: action => update(press(journey, state, action)),
     back: () => update(back(state)),
     /**

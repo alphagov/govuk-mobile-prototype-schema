@@ -63,6 +63,30 @@ export function hasNotes(prototype) {
   return Object.values(prototype.screens).some(screen => typeof screen.note === 'string' || noted(screen.components))
 }
 
+/**
+ * The state of a journey through `prototype`, a new version of the one
+ * `previous` was a state of, such as one its designer has just saved: as
+ * like `previous` as it can be. What's been typed, chosen and kept is kept.
+ * So are the screens behind the one on show, in each tab, as long as every
+ * one is still in the prototype; otherwise it's on the screen that was on
+ * show, if that's still there, or the prototype's start. With `screen`, it's
+ * on that screen instead, as `start` would be, keeping what's been typed,
+ * chosen and kept.
+ */
+export function resume(prototype, previous, screen) {
+  const kept = { inputs: { ...startingChoices(prototype), ...previous.inputs }, kept: previous.kept }
+  const showing = stackOf(previous).at(-1).screen
+  if (screen !== undefined) return { ...start(prototype, screen), ...kept }
+  const stillThere = Object.values(previous.tabs).every(stack => stack.every(entry => Object.hasOwn(prototype.screens, entry.screen)))
+  if (stillThere) return { ...previous, ...kept, errors: {}, exited: false }
+  return { ...start(prototype, Object.hasOwn(prototype.screens, showing) ? showing : prototype.start), ...kept }
+}
+
+/** The screen on show in `state`. */
+export function showing(state) {
+  return stackOf(state).at(-1).screen
+}
+
 /** The person typed into, or chose from, the input called `name`. */
 export function change(state, name, value) {
   return { ...state, inputs: { ...state.inputs, [name]: value } }
@@ -129,7 +153,7 @@ function describeScreen(journey, state, name) {
     ...(screen.after && { after: screen.after }),
     ...(screen.scroll && { scroll: screen.scroll }),
     ...(screen.note && { note: fillIn(journey, state, screen.note) }),
-    components: describe(journey, state, screen.components, isBlocked(journey, state, screen)),
+    components: describe(journey, state, screen.components, isBlocked(journey, state, screen), `/screens/${name}/components`),
   }
 }
 
@@ -165,13 +189,15 @@ function describeScreen(journey, state, name) {
  * A `group` is described the same way: it arranges its children and is drawn
  * as nothing of its own.
  */
-function describe(journey, state, components, blocked) {
-  return visible(journey, state, components).map(component => {
-    if (component.each !== undefined) return describeEach(journey, state, component, blocked)
+function describe(journey, state, components, blocked, at) {
+  return components.flatMap((component, index) =>
+    component.when === undefined || holds(journey, state, component.when) ? [[component, at && `${at}/${index}`]] : []
+  ).map(([component, here]) => {
+    if (component.each !== undefined) return located(describeEach(journey, state, component, blocked, here), here)
     const described = {}
     for (const [key, value] of Object.entries(component)) {
       if (key === 'when' || key === 'validation' || key === 'chosen') continue
-      if (key === 'children') described.children = describe(journey, state, value, blocked)
+      if (key === 'children') described.children = describe(journey, state, value, blocked, here && `${here}/children`)
       else if (key === 'text') described.text = typeof value === 'string'
         ? fillIn(journey, state, value)
         // Text with elements around some of its words, such as strong.
@@ -196,7 +222,7 @@ function describe(journey, state, components, blocked) {
       described.error = ownValue(state.errors, component.name)
     }
     if (component.action !== undefined) described.disabled = component.action === 'submit' && blocked
-    return described
+    return located(described, here)
   })
 }
 
@@ -204,15 +230,28 @@ function describe(journey, state, components, blocked) {
  * A group with `each`: its children for each item of the list at its path,
  * with `item` and `index` referring to the item, as a group of them all.
  */
-function describeEach(journey, state, group, blocked) {
+function describeEach(journey, state, group, blocked, at) {
   const list = resolve(journey, state, group.each)
   const items = Array.isArray(list) ? list : []
   return {
     type: 'group',
     ...(group.note && { note: fillIn(journey, state, group.note) }),
+    // Each item's children are where they're written, once for each item.
     children: items.flatMap((item, index) =>
-      describe(journey, { ...state, locals: { ...state.locals, item, index: String(index) } }, group.children, blocked)),
+      describe(journey, { ...state, locals: { ...state.locals, item, index: String(index) } }, group.children, blocked, at && `${at}/children`)),
   }
+}
+
+/**
+ * `described`, with where it's written in the prototype, `at`, a JSON
+ * pointer such as `/screens/home/components/2/children/0`, as the checks
+ * name a component: so a page showing the prototype can point at it. It's
+ * not enumerable, so it's not part of what the screen shows, which is
+ * compared, as JSON, to see whether it has changed.
+ */
+function located(described, at) {
+  if (at !== undefined) Object.defineProperty(described, 'at', { value: at, enumerable: false })
+  return described
 }
 
 /** A component's attributes, with every string filled in. */

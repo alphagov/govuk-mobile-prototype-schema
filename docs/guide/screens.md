@@ -73,6 +73,27 @@ What makes a prototype work is the engine’s, not the library’s, and is kept 
 - `chosen`: the attributes it has while it’s the one chosen, on one of several [choices](/guide/values/#choices).
 - `when`: shows it only while a condition holds, on any component.
 
+### Naming a component
+
+A component is named by where it’s written in the prototype, as a JSON pointer: `screens`, the screen’s name, `components`, and its position in the list, from 0, then `children` and a position for each level down. In this screen:
+
+```json
+"home": {
+  "components": [
+    { "type": "nav-bar", "attributes": { "title": "Home", "large-title": true } },
+    {
+      "type": "stack",
+      "children": [
+        { "type": "text", "text": "Hello" },
+        { "type": "text", "text": "Goodbye" }
+      ]
+    }
+  ]
+}
+```
+
+the text “Goodbye” is `/screens/home/components/1/children/1`. It’s how the checks say where something is wrong, and how anything showing a prototype points at a component on it. A component hidden by its `when` keeps the others’ names, and a group’s children are named once, however many times its `each` shows them.
+
 ## Text
 
 Text may show a value, by writing its path in double braces: `"Your postcode {{ postcode }} is shared by more than one local council."` Only a path may go inside the braces, never an expression.

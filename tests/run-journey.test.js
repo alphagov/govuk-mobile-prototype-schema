@@ -118,3 +118,35 @@ test('a screen with after goes on by itself, unless the person moves on first', 
   journey.back()
   assert.equal(waiting[1].cancelled, true)
 })
+
+test('a new version of the prototype is shown in place, keeping what was typed and where it is', () => {
+  const { journey, shown } = run()
+  journey.press({ go: 'two' })
+  journey.change('a', 'typed')
+  journey.load({ prototype: prototype({ ...screens, two: { components: [{ type: 'heading', text: 'Two, changed' }, { type: 'text-field', name: 'a' }] } }) })
+  assert.equal(journey.showing(), 'two')
+  assert.equal(shown.at(-1).components[0].text, 'Two, changed')
+  assert.equal(shown.at(-1).components[1].value, 'typed')
+  assert.equal(shown.at(-1).canGoBack, true)
+})
+
+test('a new version is shown again even if it looks the same, and can open on a screen', () => {
+  const { journey, shown } = run()
+  journey.load({ prototype: prototype(screens) })
+  assert.equal(shown.length, 2)
+  journey.load({ prototype: prototype(screens), screen: 'two' })
+  assert.equal(journey.showing(), 'two')
+  assert.equal(shown.at(-1).screen, 'two')
+})
+
+test('a new version\'s `after` starts its time again on the screen on show', () => {
+  const waits = []
+  const later = (milliseconds, then) => { const wait = { milliseconds, then, stopped: false }; waits.push(wait); return () => { wait.stopped = true } }
+  const timed = { one: { after: { seconds: 2, go: 'two' }, components: [] }, two: { components: [] } }
+  const journey = runJourney({ prototype: prototype(timed) }, { show: () => {}, later })
+  journey.load({ prototype: prototype({ ...timed, one: { after: { seconds: 5, go: 'two' }, components: [] } }) })
+  assert.equal(waits[0].stopped, true)
+  assert.equal(waits[1].milliseconds, 5000)
+  waits[1].then()
+  assert.equal(journey.showing(), 'two')
+})
