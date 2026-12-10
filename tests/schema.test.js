@@ -18,7 +18,7 @@ const prototype = components => ({ version: '0', id: 't', title: 'T', start: 'on
 /** The keywords of every error `components` has, and where. */
 const errors = components => validate(PROTOTYPE, prototype(components)).map(error => `${error.at} ${error.keyword}`)
 
-test('the components schema is what the library builds: run `npm run build`', () => {
+test('what\'s generated is what the library builds: run `npm run build`', () => {
   for (const [path, contents] of Object.entries(outputs())) assert.equal(readFileSync(path, 'utf8'), contents, path)
 })
 

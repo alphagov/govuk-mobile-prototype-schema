@@ -64,7 +64,8 @@ const page = runtime => `<!doctype html><html lang="en"><head><meta charset="utf
  * library's foundation CSS, as text, given to every frame so a component
  * looks like the app. `scheme()` is the app's colour scheme, if it has one.
  * `look()` is any more CSS, as text, for the viewer's look: what a filter
- * from outside can't do, as a sketch look's can't (viewer/looks.css).
+ * from outside can't do, such as the system's viewer's sketch look, which
+ * makes a frame grey from inside it.
  * `stopped(component, why)` is told when a frame is removed.
  * Returns `draw(component, { change, press })`, which makes the element for
  * one component: `change(name, value)` and `press(action)` are the journey's.

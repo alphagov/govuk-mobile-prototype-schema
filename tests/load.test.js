@@ -21,9 +21,3 @@ test('only ever asks for a prototype by an id, never a path', async () => {
     await assert.rejects(loadPrototype(fakeFetch({}), id), { message: `"${id}" isn't a prototype's id` }, id)
   }
 })
-
-test('the loader knows every schema file, and only those', async () => {
-  const { readdirSync } = await import('node:fs')
-  const { SCHEMA_FILES } = await import('../src/adapters/load.js')
-  assert.deepEqual([...SCHEMA_FILES].sort(), readdirSync('schema/0').map(name => name.replace('.schema.json', '')).sort())
-})

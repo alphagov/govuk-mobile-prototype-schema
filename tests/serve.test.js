@@ -38,8 +38,6 @@ test('serves the viewer and the component library, with their types', async () =
     ['/viewer/', 'text/html; charset=utf-8'],
     ['/viewer/main.js', 'text/javascript; charset=utf-8'],
     ['/viewer/viewer.css', 'text/css; charset=utf-8'],
-    ['/viewer/manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
-    ['/viewer/icon.svg', 'image/svg+xml'],
     [`${LIBRARY}/src/foundation/component.js`, 'text/javascript; charset=utf-8'],
     [`${LIBRARY}/src/components/screen/screen.html`, 'text/html; charset=utf-8'],
     [`${LIBRARY}/src/components/button/button.json`, 'application/json; charset=utf-8'],

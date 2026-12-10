@@ -33,5 +33,4 @@ Chat’s saved details are one:
 
 1. Add the component’s folder to `components/`, written as the library’s are. The library’s [build a component](https://alphagov.github.io/govuk-mobile-prototype-components/get-started/building-a-component/) says how.
 2. Mark its definition `proposed`, with the design it comes from.
-3. Import its script in `viewer/main.js`, and list its files in the service worker’s `FILES`.
-4. Run `npm run build` to add it to the schema, and `npm test`.
+3. Run `npm run build`, which adds it to the schema, imports its script in `src/adapters/components.js`, and lists its files in `src/files.js`, for a viewer to keep offline. Then `npm test`.
