@@ -134,10 +134,11 @@
       ]
     },
     "history": {
-      "description": "How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet, as signing out does.",
+      "description": "How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `cover` is the same, but the screen covers the whole of the one it came from, as the app presents a journey that takes it over until it's finished or closed, such as adding a driver and vehicles account; it can't be pulled down, so give its first screen a way out, such as `dismiss`. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet or cover, as signing out does.",
       "enum": [
         "push",
         "present",
+        "cover",
         "replace",
         "reset"
       ],

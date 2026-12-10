@@ -20,8 +20,11 @@
  *
  * A screen is a <govuk-app-screen>, with its own `attributes`. One in a sheet
  * is drawn in a <govuk-app-sheet>, with the screen it was presented from
- * behind it, which can't be used. The sheet comes up from the bottom when it
- * opens, and is already there for the screens after its first.
+ * behind it, which can't be used. One in a full-screen cover is drawn in a
+ * <govuk-app-full-screen-cover> the same way, covering the screen behind once
+ * it's up. Each goes directly in <govuk-app>, in place of a screen, as the
+ * library says. Either comes up from the bottom when it opens, and is
+ * already there for the screens after its first.
  *
  * Anything the prototype makes pressable is marked `works`: a component with
  * an action, and a navigation bar with a back button. Inside a
@@ -121,7 +124,8 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     })
   }
 
-  // The screen the sheet on show was presented from, if there is one.
+  // What the sheet or cover on show is, and the screen it was presented
+  // from, if there is one: a new one comes up from the bottom.
   let over
 
   // The screen on show, so showing it again keeps its place.
@@ -140,24 +144,27 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     notes({ screen: view.note, items: noted })
     if (view.statusBar) frame?.setAttribute('status-bar', view.statusBar)
     else frame?.removeAttribute('status-bar')
-    if (!view.sheet) {
+    const how = view.sheet ? 'sheet' : view.cover ? 'full-screen-cover' : undefined
+    if (!how) {
       over = undefined
       root.replaceChildren(screen)
       if (place) place.restore()
       else if (view.scroll === 'end') toEnd(screen)
       return
     }
-    const sheet = document.createElement('govuk-app-sheet')
-    if (view.sheet.behind.screen !== over) sheet.setAttribute('present', '')
-    over = view.sheet.behind.screen
-    // Its actions are kept apart, as nothing behind a sheet can be pressed.
-    const behind = drawScreen(document, view.sheet.behind, new WeakMap(), links, [], sandboxed)
+    const presented = view.sheet ?? view.cover
+    const holder = document.createElement(`govuk-app-${how}`)
+    const which = `${how} ${presented.behind.screen}`
+    if (which !== over) holder.setAttribute('present', '')
+    over = which
+    // Its actions are kept apart, as nothing behind it can be pressed.
+    const behind = drawScreen(document, presented.behind, new WeakMap(), links, [], sandboxed)
     behind.setAttribute('slot', 'behind')
-    sheet.append(behind, screen)
-    root.replaceChildren(sheet)
+    holder.append(behind, screen)
+    root.replaceChildren(holder)
     if (place) place.restore()
     else if (view.scroll === 'end') toEnd(screen)
-    if (view.sheet.behind.scroll === 'end') toEnd(behind)
+    if (presented.behind.scroll === 'end') toEnd(behind)
   }
 }
 

@@ -44,6 +44,15 @@ test('only the library\'s components may be used', () => {
   assert.deepEqual(errors([{ type: 'carousel' }]), ['/screens/one/components/0/type enum'])
 })
 
+// The engine draws a screen, a sheet (history: present) and a full-screen
+// cover (history: cover) itself, directly in <govuk-app>, as the library
+// says, so none is a component on a screen, where it would draw nothing.
+test('a screen, a sheet and a full-screen cover aren\'t components', () => {
+  for (const type of ['screen', 'sheet', 'full-screen-cover']) {
+    assert.deepEqual(errors([{ type, children: [{ type: 'text', text: 'Inside' }] }]), ['/screens/one/components/0/type enum'], type)
+  }
+})
+
 test('a part goes only inside the component it belongs to', () => {
   assert.deepEqual(errors([{ type: 'grouped-list-row', text: 'Loose' }]), ['/screens/one/components/0/type enum'])
   assert.deepEqual(errors([{ type: 'grouped-list', children: [{ type: 'tab-bar-item', text: 'Home' }] }]),
@@ -92,10 +101,11 @@ test('a screen\'s own attributes are those the library defines for its screen', 
   assert.deepEqual(screen({ colour: 'red' }), ['/screens/one/attributes additionalProperties'])
 })
 
-test('a button can present a screen in a sheet, go back, close a sheet, leave nothing behind, or choose a tab', () => {
+test('a button can present a screen in a sheet or a full-screen cover, go back, close either, leave nothing behind, or choose a tab', () => {
   const pressing = action => errors([{ type: 'button', text: 'Go', action }])
   assert.deepEqual(pressing('back'), [])
   assert.deepEqual(pressing({ go: 'one', history: 'present' }), [])
+  assert.deepEqual(pressing({ go: 'one', history: 'cover' }), [])
   assert.deepEqual(pressing({ go: 'one', history: 'reset' }), [])
   assert.deepEqual(pressing({ tab: 'one' }), [])
   assert.notDeepEqual(pressing({ tab: 'one', go: 'one' }), [])

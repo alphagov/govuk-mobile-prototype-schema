@@ -29,10 +29,11 @@ It has no functions, no recursion and no arithmetic, so a prototype always finis
 Each page here covers one part, with examples taken from [the app prototype](/examples/), which recreates the component library’s own examples.
 
 - [Screens](/guide/screens/): what goes on a screen, and how the library’s components are written in a prototype.
-- [Moving between screens](/guide/moving/): buttons, the back button, sheets and tabs.
+- [Moving between screens](/guide/moving/): buttons, the back button, sheets, full-screen covers and tabs.
 - [Values and conditions](/guide/values/): what a person types and chooses, checking it, showing it, and the conditions that decide what happens next.
 - [Lists and the data bank](/guide/lists/): looking facts up, and showing and filtering lists of them.
 - [Timing](/guide/timing/): screens that go on by themselves, as Chat’s replies arrive.
 - [Proposed components](/guide/proposed/): using a component the library doesn’t have yet.
 - [Custom components](/guide/custom/): a prototype’s own components, in HTML, CSS and JavaScript, run in a sandbox.
 - [Notes](/guide/notes/): notes for the people looking at a prototype, about what’s on it.
+- [Changes](/guide/changes/): what each version of the language changed, and what to change in a prototype to match.

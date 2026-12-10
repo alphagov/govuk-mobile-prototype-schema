@@ -595,6 +595,54 @@ describe('sheets', () => {
   })
 })
 
+describe('full-screen covers', () => {
+  const j = journey({
+    driving: { components: [{ type: 'text', text: 'Driving' }] },
+    add: { attributes: { background: 'green' }, components: [{ type: 'button', text: 'Close', action: 'dismiss' }] },
+    consent: { components: [{ type: 'text', text: 'Consent' }] },
+    sure: { components: [{ type: 'text', text: 'Sure?' }] },
+    done: { components: [{ type: 'text', text: 'Done' }] },
+  })
+  const covered = () => press(j, start(j.prototype), { go: 'add', history: 'cover' })
+
+  test('cover shows a screen covering the one it came from, which is drawn behind it, not as a sheet', () => {
+    const shownNow = view(j, covered())
+    assert.equal(shownNow.screen, 'add')
+    assert.deepEqual(shownNow.cover, { behind: { screen: 'driving', components: [{ type: 'text', text: 'Driving' }] } })
+    assert.equal('sheet' in shownNow, false)
+    assert.equal(shownNow.canGoBack, true)
+  })
+
+  test('the screens after a cover\'s first are in it too, and replace stays in it', () => {
+    const state = press(j, covered(), { go: 'consent' })
+    assert.equal(view(j, state).cover.behind.screen, 'driving')
+    const replaced = press(j, covered(), { go: 'consent', history: 'replace' })
+    assert.equal(view(j, replaced).cover.behind.screen, 'driving')
+    assert.equal(view(j, back(replaced)).screen, 'driving')
+  })
+
+  test('dismiss closes it, however far into it, and so does going back from its first screen', () => {
+    const state = press(j, press(j, covered(), { go: 'consent' }), 'dismiss')
+    assert.equal(view(j, state).screen, 'driving')
+    assert.equal('cover' in view(j, state), false)
+    assert.equal(view(j, back(covered())).screen, 'driving')
+    assert.equal('cover' in view(j, back(covered())), false)
+  })
+
+  test('a sheet presented from inside a cover is a sheet, over the cover\'s screen', () => {
+    const state = press(j, press(j, covered(), { go: 'consent' }), { go: 'sure', history: 'present' })
+    assert.equal(view(j, state).sheet.behind.screen, 'consent')
+    assert.equal('cover' in view(j, state), false)
+    assert.equal(view(j, press(j, state, 'dismiss')).cover.behind.screen, 'driving')
+  })
+
+  test('reset closes it', () => {
+    const state = press(j, covered(), { go: 'done', history: 'reset' })
+    assert.equal('cover' in view(j, state), false)
+    assert.equal(view(j, state).canGoBack, false)
+  })
+})
+
 describe('tabs', () => {
   const j = journey({
     home: { components: [{ type: 'text', text: 'Home' }] },
