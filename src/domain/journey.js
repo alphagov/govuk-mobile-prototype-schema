@@ -24,7 +24,7 @@ export function start(prototype, screen = prototype.start) {
   return {
     // Each tab's screens, by the screen it starts on: the screens behind the
     // one it shows, then that one. A screen `presented` began a sheet, over
-    // the one before it. A journey without tabs has one, its start.
+    // the one before it, or a full-screen cover, if it's also `cover`. A journey without tabs has one, its start.
     tabs: { [screen]: [{ screen, presented: false }] },
     tab: screen,              // the tab on show
     inputs: startingChoices(prototype), // what has been typed or chosen, by input name
@@ -102,7 +102,7 @@ export function back(state) {
   return { ...withStack(state, stack.slice(0, -1)), errors: {} }
 }
 
-/** Closes the sheet the screen on show is in, however far into it. Outside one, nothing. */
+/** Closes the sheet or cover the screen on show is in, however far into it. Outside one, nothing. */
 function dismiss(state) {
   const stack = stackOf(state)
   const sheet = stack.findLastIndex(entry => entry.presented)
@@ -126,17 +126,18 @@ export function press(journey, state, action) {
  * What the current screen shows: each visible component, with its text
  * filled in, its defaults applied, and what the person has typed or chosen.
  * In a sheet, `sheet.behind` is the screen it was presented from, described
- * the same way, to draw behind it.
+ * the same way, to draw behind it; in a full-screen cover, `cover.behind`.
  */
 export function view(journey, state) {
   const stack = stackOf(state)
-  const sheet = stack.findLastIndex(entry => entry.presented)
+  const presented = stack.findLastIndex(entry => entry.presented)
+  const how = presented > 0 && (stack[presented].cover ? 'cover' : 'sheet')
   return {
     ...describeScreen(journey, state, stack.at(-1).screen),
     canGoBack: stack.length > 1,
     cancel: journey.prototype.presentation?.cancel === true,
     exited: state.exited,
-    ...(sheet > 0 && { sheet: { behind: describeScreen(journey, state, stack[sheet - 1].screen) } }),
+    ...(how && { [how]: { behind: describeScreen(journey, state, stack[presented - 1].screen) } }),
   }
 }
 
@@ -339,6 +340,7 @@ function fails(rule, value) {
  *
  * - push: the screen it came from, to go back to
  * - present: the same, with `screen` in a sheet over it, until it's closed
+ * - cover: the same, with `screen` covering the whole of it, until it's closed
  * - replace: what was behind the screen it came from, in its place; in a
  *   sheet, it's still in the sheet
  * - reset: nothing, in any tab, as after signing out. `screen` starts the
@@ -346,11 +348,13 @@ function fails(rule, value) {
  */
 function go(journey, state, screen, history = 'push') {
   mustExist(journey, screen)
-  const entry = { screen, presented: history === 'present' }
-  if (history === 'reset') return { ...state, tabs: { [screen]: [entry] }, tab: screen, errors: {} }
+  const entry = { screen, presented: history === 'present' || history === 'cover', ...(history === 'cover' && { cover: true }) }
+  if (history === 'reset') return { ...state, tabs: { [screen]: [{ screen, presented: false }] }, tab: screen, errors: {} }
   const stack = stackOf(state)
+  // Replaced, it's still in the sheet or cover the screen it replaces began.
+  const { presented, cover } = stack.at(-1)
   const next = history === 'replace'
-    ? [...stack.slice(0, -1), { screen, presented: stack.at(-1).presented }]
+    ? [...stack.slice(0, -1), { screen, presented, ...(cover && { cover }) }]
     : [...stack, entry]
   return { ...withStack(state, next), errors: {} }
 }

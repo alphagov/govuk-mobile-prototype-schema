@@ -26,7 +26,6 @@
             "chat-question",
             "count",
             "crown",
-            "full-screen-cover",
             "grouped-list",
             "heading",
             "home-header",
@@ -36,13 +35,11 @@
             "menu-button",
             "nav-bar",
             "number-plate",
-            "screen",
             "search-box",
             "search-field",
             "section",
             "section-heading",
             "segmented-control",
-            "sheet",
             "stack",
             "status",
             "strong",
@@ -275,22 +272,6 @@
             ],
             "properties": {
               "type": {
-                "const": "full-screen-cover"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/full-screen-cover"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
                 "const": "grouped-list"
               }
             }
@@ -435,22 +416,6 @@
             ],
             "properties": {
               "type": {
-                "const": "screen"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/screen"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
                 "const": "search-box"
               }
             }
@@ -521,22 +486,6 @@
           },
           "then": {
             "$ref": "#/$defs/segmented-control"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "sheet"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/sheet"
           }
         },
         {
@@ -1634,52 +1583,6 @@
         "slot": {
           "description": "The slot of the component it's inside that it goes in, such as footer.",
           "$ref": "common.schema.json#/$defs/identifier"
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "additionalProperties": false
-    },
-    "full-screen-cover": {
-      "description": "Presents a screen over the one the user was on, covering it entirely, for a journey that takes over the app until it's finished or closed, such as adding a driver and vehicles account. Unlike a sheet, nothing of the screen behind shows.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "full-screen-cover"
-        },
-        "when": {
-          "$ref": "#/$defs/when"
-        },
-        "note": {
-          "$ref": "#/$defs/note"
-        },
-        "slot": {
-          "description": "The slot of the component it's inside that it goes in, such as footer.",
-          "$ref": "common.schema.json#/$defs/identifier"
-        },
-        "attributes": {
-          "description": "Its attributes, as the component library defines them.",
-          "type": "object",
-          "properties": {
-            "present": {
-              "description": "Brings the cover up from the bottom when the page loads, as UIKit presents it. Give it to the first screen of the journey, and not to the screens after it, which are already in the cover.",
-              "type": "boolean"
-            },
-            "label": {
-              "description": "The cover's name for screen readers. Leave it off if its screen has a heading or a navigation bar title.",
-              "$ref": "common.schema.json#/$defs/text"
-            }
-          },
-          "additionalProperties": false
-        },
-        "children": {
-          "description": "What goes inside it, in order.",
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/inside-full-screen-cover"
-          },
-          "minItems": 1
         }
       },
       "required": [
@@ -3057,52 +2960,6 @@
       ],
       "additionalProperties": false
     },
-    "sheet": {
-      "description": "Presents a screen over the one the user was on, for a task they finish or cancel before going back, such as signing out, finding their local council or choosing a country. The screen it was presented from is set back behind it.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "sheet"
-        },
-        "when": {
-          "$ref": "#/$defs/when"
-        },
-        "note": {
-          "$ref": "#/$defs/note"
-        },
-        "slot": {
-          "description": "The slot of the component it's inside that it goes in, such as footer.",
-          "$ref": "common.schema.json#/$defs/identifier"
-        },
-        "attributes": {
-          "description": "Its attributes, as the component library defines them.",
-          "type": "object",
-          "properties": {
-            "present": {
-              "description": "Brings the sheet up from the bottom when the page loads, or when it's added to the page, as UIKit presents it. Give it to the first screen of a modal journey, and not to the screens after it, which are already in the sheet.",
-              "type": "boolean"
-            },
-            "label": {
-              "description": "The sheet's name for screen readers, such as Sign out. Leave it off if its screen has a heading or a navigation bar title.",
-              "$ref": "common.schema.json#/$defs/text"
-            }
-          },
-          "additionalProperties": false
-        },
-        "children": {
-          "description": "What goes inside it, in order.",
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/inside-sheet"
-          },
-          "minItems": 1
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "additionalProperties": false
-    },
     "stack": {
       "description": "Lays out a few components in a row or a column, lined up and spaced as a screen needs, where no other component already does: such as a vehicle's number plate and menu button side by side on the right of its card, as the future driving designs show them.",
       "type": "object",
@@ -4427,86 +4284,6 @@
       ],
       "additionalProperties": false
     },
-    "inside-full-screen-cover": {
-      "description": "One of what may go inside full-screen-cover, or a group of them.",
-      "type": "object",
-      "required": [
-        "type"
-      ],
-      "properties": {
-        "type": {
-          "enum": [
-            "screen",
-            "group"
-          ]
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "screen"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/screen"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "group"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/group-inside-full-screen-cover"
-          }
-        }
-      ]
-    },
-    "group-inside-full-screen-cover": {
-      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside full-screen-cover, it holds only what full-screen-cover may.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "group"
-        },
-        "when": {
-          "$ref": "#/$defs/when"
-        },
-        "note": {
-          "$ref": "#/$defs/note"
-        },
-        "each": {
-          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
-          "$ref": "common.schema.json#/$defs/path"
-        },
-        "children": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/inside-full-screen-cover"
-          },
-          "minItems": 1
-        }
-      },
-      "required": [
-        "type",
-        "children"
-      ],
-      "additionalProperties": false
-    },
     "inside-grouped-list": {
       "description": "One of what may go inside grouped-list, or a group of them.",
       "type": "object",
@@ -4924,86 +4701,6 @@
       ],
       "additionalProperties": false
     },
-    "inside-sheet": {
-      "description": "One of what may go inside sheet, or a group of them.",
-      "type": "object",
-      "required": [
-        "type"
-      ],
-      "properties": {
-        "type": {
-          "enum": [
-            "screen",
-            "group"
-          ]
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "screen"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/screen"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "group"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/group-inside-sheet"
-          }
-        }
-      ]
-    },
-    "group-inside-sheet": {
-      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside sheet, it holds only what sheet may.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "group"
-        },
-        "when": {
-          "$ref": "#/$defs/when"
-        },
-        "note": {
-          "$ref": "#/$defs/note"
-        },
-        "each": {
-          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
-          "$ref": "common.schema.json#/$defs/path"
-        },
-        "children": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/inside-sheet"
-          },
-          "minItems": 1
-        }
-      },
-      "required": [
-        "type",
-        "children"
-      ],
-      "additionalProperties": false
-    },
     "inside-summary-columns": {
       "description": "One of what may go inside summary-columns, or a group of them.",
       "type": "object",
@@ -5406,10 +5103,11 @@
       ]
     },
     "history": {
-      "description": "How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet, as signing out does.",
+      "description": "How going to a screen affects the back button. `push` lets the person go back. `present` does too, and shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel, such as signing out; the screens it goes on to are in the sheet too, until going back from its first screen closes it. `cover` is the same, but the screen covers the whole of the one it came from, as the app presents a journey that takes it over until it's finished or closed, such as adding a driver and vehicles account; it can't be pulled down, so give its first screen a way out, such as `dismiss`. `replace` swaps the current screen out, so they cannot go back to it. `reset` leaves nothing to go back to, and closes any sheet or cover, as signing out does.",
       "enum": [
         "push",
         "present",
+        "cover",
         "replace",
         "reset"
       ],

@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, normalize } from 'node:path'
 import { CHROME, launch } from '../tools/chrome.js'
 import { viewerServer } from '../tools/serve.js'
+import { DRAWN_BY_THE_ENGINE } from '../tools/build.js'
 
 const SCHEMA = JSON.parse(readFileSync('schema/0/components.schema.json', 'utf8'))
 const imported = [...readFileSync('src/adapters/components.js', 'utf8').matchAll(/^import '([^']+)'$/gm)]
@@ -16,8 +17,9 @@ const imported = [...readFileSync('src/adapters/components.js', 'utf8').matchAll
 /** Every element the schema allows: each component, and each part, such as a grouped list's row. */
 function elements() {
   const { $defs } = SCHEMA
-  // A group and a custom component are the engine's, drawn as no element of their own.
-  const engine = ['group', 'custom']
+  // A group and a custom component are the engine's, drawn as no element of
+  // their own; a screen's schema is there for a screen's attributes.
+  const engine = ['group', 'custom', ...DRAWN_BY_THE_ENGINE]
   const components = $defs.component.properties.type.enum.filter(type => !engine.includes(type))
   // A part is a definition whose `type` is its own name, and that isn't a component.
   const parts = Object.entries($defs)
@@ -26,18 +28,25 @@ function elements() {
   return { components, parts }
 }
 
-test('it imports the script of every component the schema allows, and nothing else', () => {
+/** What each imported script's definition says it defines: its element, and its parts. */
+const definitions = imported.map(path => JSON.parse(readFileSync(path.replace(/\.js$/, '.json'), 'utf8')))
+const typeOf = element => element.replace(/^govuk-app-/, '')
+
+// And the elements the engine draws itself, a screen, a sheet and a
+// full-screen cover, which aren't components on a screen.
+test('it imports the script of every component the schema allows, and of what the engine draws itself, and nothing else', () => {
   const defined = imported.map(path => {
     assert.ok(existsSync(path), path)
     const definition = JSON.parse(readFileSync(path.replace(/\.js$/, '.json'), 'utf8'))
     return definition.element.replace(/^govuk-app-/, '')
   })
-  assert.deepEqual([...defined].sort(), [...elements().components].sort())
+  assert.deepEqual([...defined].sort(), [...elements().components, ...DRAWN_BY_THE_ENGINE].sort())
 })
 
 test('every part the schema allows is defined by the script of a component it imports', () => {
-  const definedParts = imported.flatMap(path =>
-    Object.keys(JSON.parse(readFileSync(path.replace(/\.js$/, '.json'), 'utf8')).inputs.parts ?? {}).map(element => element.replace(/^govuk-app-/, '')))
+  const definedParts = definitions
+    .filter(definition => !DRAWN_BY_THE_ENGINE.includes(typeOf(definition.element)))
+    .flatMap(definition => Object.keys(definition.inputs.parts ?? {}).map(typeOf))
   assert.deepEqual([...definedParts].sort(), [...elements().parts].sort())
 })
 
@@ -50,7 +59,7 @@ test('in a browser, every element the schema allows is defined', { skip: !exists
   try {
     await page.open(`http://127.0.0.1:${server.address().port}/viewer/?prototype=app`)
     const { components, parts } = elements()
-    const undefinedOnes = await page.evaluate(`${JSON.stringify([...components, ...parts])}.filter(type => !customElements.get('govuk-app-' + type))`)
+    const undefinedOnes = await page.evaluate(`${JSON.stringify([...components, ...parts, ...DRAWN_BY_THE_ENGINE])}.filter(type => !customElements.get('govuk-app-' + type))`)
     assert.deepEqual(undefinedOnes, [])
   } finally {
     await close()

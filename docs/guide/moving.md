@@ -1,7 +1,7 @@
 ---
 layout: sub-navigation
 title: Moving between screens
-description: Buttons, the back button, sheets and tabs.
+description: Buttons, the back button, sheets, full-screen covers and tabs.
 sectionKey: Guide
 order: 2
 ---
@@ -14,8 +14,8 @@ Anything that can be pressed, such as a button, a link row or a navigation bar�
 |---|---|
 | `{ "go": "postcode" }` | Goes to another screen, without checking anything |
 | `"submit"` | Checks the screen’s fields and, if they’re valid, follows its [`next`](#where-submitting-leads) |
-| `"back"` | Goes back a screen. From a sheet’s first screen, it closes the sheet |
-| `"dismiss"` | Closes the sheet the screen is in, however far into it, as Done at the end of a task does |
+| `"back"` | Goes back a screen. From the first screen of a sheet or full-screen cover, it closes it |
+| `"dismiss"` | Closes the sheet or full-screen cover the screen is in, however far into it, as Done at the end of a task does |
 | `{ "tab": "chat" }` | Shows the tab that starts on that screen, where it was left |
 | `{ "set": { "removed-address": true } }` | Keeps values, by name, and stays on the screen |
 | `"exit"` | Leaves the prototype |
@@ -28,11 +28,29 @@ A navigation bar with `"back": true` has a back button of its own, which goes ba
 
 - `push`, the default, lets the person go back.
 - `present` shows the screen in a sheet over the one it came from, as the app presents a task to finish or cancel. The screens it goes on to are in the sheet too, until going back from its first screen closes it.
-- `replace` swaps the current screen out, so they can’t go back to it.
-- `reset` leaves nothing to go back to, in any tab, and closes any sheet, as signing out does.
+- `cover` shows the screen in a full-screen cover, as the app does for a journey that takes it over until it’s finished or closed, such as adding a driver and vehicles account. It works as `present` does, but covers the whole screen, and can’t be pulled down to close, so give its first screen a way out, such as a close button that does `dismiss`.
+- `replace` swaps the current screen out, so they can’t go back to it. Inside a sheet or cover, the screen it goes to is too.
+- `reset` leaves nothing to go back to, in any tab, and closes any sheet or cover, as signing out does.
 
 ```json
 { "type": "section-heading", "attributes": { "action": "Edit" }, "text": "Your local services", "action": { "go": "local-services", "history": "present" } }
+```
+
+A sheet or cover is the screen it shows, written like any other: never a component on a screen. The engine draws the library’s [sheet](https://alphagov.github.io/govuk-mobile-prototype-components/components/sheet/) or [full-screen cover](https://alphagov.github.io/govuk-mobile-prototype-components/components/full-screen-cover/) around it, with the screen it came from behind. A cover’s first screen, with its way out:
+
+```json
+"add-account": {
+  "attributes": { "background": "green" },
+  "components": [
+    {
+      "type": "nav-bar",
+      "children": [
+        { "type": "nav-bar-item", "slot": "leading", "attributes": { "icon": "close" }, "text": "Close", "action": "dismiss" }
+      ]
+    },
+    { "type": "heading", "attributes": { "level": "1" }, "text": "Add your driver and vehicles account" }
+  ]
+}
 ```
 
 ## Tabs

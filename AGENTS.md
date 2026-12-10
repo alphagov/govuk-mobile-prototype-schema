@@ -186,11 +186,21 @@ that needs one is a decision for the owner, like any dependency.
 - **A screen's own `attributes` are the library's screen's,** such as
   `background`, checked against its definition like any component's.
 - **How a screen is reached is the engine's:** `history` on a button's
-  action pushes it, presents it in a sheet, replaces the current one or
-  resets everything behind it. `{ "tab": … }` shows the tab that starts on
-  that screen, each tab with its own history. A screen's `status-bar` is
-  given to the library's frame. The adapter draws a sheet as the library's
-  `<govuk-app-sheet>`, with the screen it was presented from behind it.
+  action pushes it, presents it in a sheet, covers the whole screen with
+  it, replaces the current one or resets everything behind it. A cover
+  works as a sheet does: later screens, back and `dismiss`. `{ "tab": … }`
+  shows the tab that starts on that screen, each tab with its own history.
+  A screen's `status-bar` is given to the library's frame. The adapter draws
+  a sheet as the library's `<govuk-app-sheet>`, and a cover as its
+  `<govuk-app-full-screen-cover>`, in place of a screen, with the screen it
+  was presented from behind it.
+- **A screen, a sheet and a full-screen cover aren't components,** as the
+  library puts each directly in its `<govuk-app>`, where only the engine
+  draws. `DRAWN_BY_THE_ENGINE`, in `tools/build.js`, keeps them out of the
+  components a screen may contain, while `components.js` still imports
+  them. Drawn inside a screen, a cover was 0px tall, until v0.7.0. Their
+  elements are `display: contents`, so a test measures the box their
+  template draws (`tests/cover.test.js`).
 - **A choice is a field with a `value` of its own,** such as a segment of a
   segmented control: several share a `name`, and choosing one sets it to that
   value. Its `chosen` attributes, such as `{ "selected": true }` or
@@ -356,15 +366,18 @@ inside it.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there are two tests: in `tests/links.test.js`, no
-  link the app prototype draws goes anywhere, and in
-  `tests/components.test.js`, every element the schema allows is defined.
+- **In the browser,** there are three tests: in `tests/links.test.js`, no
+  link the app prototype draws goes anywhere; in
+  `tests/components.test.js`, every element the schema allows is defined;
+  and in `tests/cover.test.js`, a full-screen cover fills the phone and can
+  be left.
   `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
   rather than a package. They're skipped where Chrome isn't installed, as it
   isn't where pull requests are tested, so each has tests beside it that
   hold the same rules everywhere: with a fake page in `tests/links.test.js`,
-  and from the definitions in `tests/components.test.js`.
+  from the definitions in `tests/components.test.js`, and the journey's
+  covers in `tests/journey.test.js`.
 - **Each prototype screen matches the library's example of it.** `npm run
   compare` screenshots both, in light and dark, with the glass turned off,
   and writes the two beside where they differ to `.compare/`. It needs the
