@@ -42,6 +42,8 @@
             "segmented-control",
             "stack",
             "status",
+            "story",
+            "story-card",
             "strong",
             "summary-columns",
             "tab-bar",
@@ -518,6 +520,38 @@
           },
           "then": {
             "$ref": "#/$defs/status"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "story"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/story"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "story-card"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/story-card"
           }
         },
         {
@@ -3090,6 +3124,272 @@
       ],
       "additionalProperties": false
     },
+    "story": {
+      "description": "Takes over the whole screen to tell the user something in a few short, bold screens they tap through, one at a time, as Spotify Wrapped does, such as what changes when they turn 16. A bar at the top shows how far through they are. It can move on by itself, and the user can go back, pause or close it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "story"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "Its name for screen readers, such as Turning 16.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "open": {
+              "description": "Shows it already open, as on a page of its own, or to show one of its screens in a screenshot.",
+              "type": "boolean"
+            },
+            "present": {
+              "description": "Brings it up from the bottom when the page loads, over the screen with slot=\"behind\", such as Home the first time the app opens.",
+              "type": "boolean"
+            },
+            "once": {
+              "description": "With present, brings it up only the first time the page loads in this browser session, remembered by the story's id, which it needs. Each research participant, in a new tab or browser, sees it come up again.",
+              "type": "boolean"
+            },
+            "autoplay": {
+              "description": "Moves on to the next screen by itself once the current one's segment of the bar fills, and draws a pause button. Without it, the user moves on themselves. It never moves on by itself for a user who has asked their device to reduce motion.",
+              "type": "boolean"
+            },
+            "duration": {
+              "description": "With autoplay, how many seconds each screen shows before it moves on, such as 6. A screen can have its own.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "current": {
+              "description": "The screen it starts on, counting from 1. Opened from a link or a card, it starts from the first.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "close-href": {
+              "description": "Makes its close button a link to this page, for a story on a page of its own. Without it, closing takes it down off the screen behind.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-story"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "story-screen": {
+      "description": "One screen of the story: anything from the library, at its top, middle or bottom, on one of GOV.UK's colours, with buttons with slot=\"footer\" pinned below. A button inside it with name=\"story\" moves the story by its value: next, back, restart or close.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "story-screen"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "background": {
+              "description": "Its colour. page is the app's own, light or dark. The others are GOV.UK's colours, the same in light and dark, with black or white text to match, and links and buttons readable on them: on green the main button is black, as on the app's green screens. To use a colour of the prototype's own, set --govuk-app-story-background and --govuk-app-story-text in its style, as well as the background nearest to it, for its links and buttons: then whether they're readable is up to the prototype.",
+              "enum": [
+                "page",
+                "white",
+                "grey",
+                "yellow",
+                "blue",
+                "navy",
+                "green",
+                "black"
+              ]
+            },
+            "align": {
+              "description": "Where its content sits in the room it has: start at the top, below the bar, center in the middle, and end at the bottom, above its footer.",
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "duration": {
+              "description": "How many seconds this screen shows before the story moves on, in place of the story's duration, such as 12 for one with more to read.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "label": {
+              "description": "The screen's name for screen readers. Leave it off if it has a heading.",
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "story-card": {
+      "description": "A way in to a story, on a coloured card at the top of Home, such as Turning 16: see what’s new, so the user can open it again, or for the first time if it didn’t come up by itself. The whole card is one link, and it can be closed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "story-card"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "slot": {
+          "description": "The slot of the component it's inside that it goes in, such as footer.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "attributes": {
+          "description": "Its attributes, as the component library defines them.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "The story it opens: its id, after a #, such as #turning-16, to bring up a story on the same page, or the address of a page with a story on it.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "title": {
+              "description": "Its title, in bold, such as Turning 16: see what’s new.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h2 to h4.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ]
+            },
+            "background": {
+              "description": "Its colour, one of a story screen's, with black or white text to match. Give it the colour of the story's first screen.",
+              "enum": [
+                "white",
+                "grey",
+                "yellow",
+                "blue",
+                "navy",
+                "green",
+                "black"
+              ]
+            },
+            "dismissible": {
+              "description": "Shows a button to close it, which hides it.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "href",
+            "title"
+          ]
+        },
+        "text": {
+          "description": "What goes between its tags.",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "children": {
+          "description": "What goes inside it, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "chosen": {
+          "description": "For one of several choices with the same name, each with its own value: the attributes it has when it is the one chosen, such as selected, and not otherwise.",
+          "type": "object",
+          "properties": {
+            "href": {
+              "description": "The story it opens: its id, after a #, such as #turning-16, to bring up a story on the same page, or the address of a page with a story on it.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "title": {
+              "description": "Its title, in bold, such as Turning 16: see what’s new.",
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "level": {
+              "description": "The title's place in the screen's outline. Drawn as h2 to h4.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ]
+            },
+            "background": {
+              "description": "Its colour, one of a story screen's, with black or white text to match. Give it the colour of the story's first screen.",
+              "enum": [
+                "white",
+                "grey",
+                "yellow",
+                "blue",
+                "navy",
+                "green",
+                "black"
+              ]
+            },
+            "dismissible": {
+              "description": "Shows a button to close it, which hides it.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "name": {
+          "description": "What it holds is kept under this name, for the rest of the journey to use.",
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        }
+      },
+      "required": [
+        "type",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
     "strong": {
       "description": "Makes a few words of a line bold, where they say what the rest of it is, such as Expired before a date, or 1 year 28 days before remaining.",
       "type": "object",
@@ -4691,6 +4991,103 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/inside-segmented-control"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "inside-story": {
+      "description": "One of what may go inside story, or a group of them.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "story-screen",
+            "screen",
+            "group"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "story-screen"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/story-screen"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "screen"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/screen"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/group-inside-story"
+          }
+        }
+      ]
+    },
+    "group-inside-story": {
+      "description": "Holds other components so they can be shown or hidden together with one `when`, or shown once for each item of a list with `each`. Has no appearance of its own. Inside story, it holds only what story may.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        },
+        "each": {
+          "description": "A path to a list, such as `match.councils`. Its children are shown once for each item, and can refer to it as `item`, and to its position, from 0, as `index`.",
+          "$ref": "common.schema.json#/$defs/path"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inside-story"
           },
           "minItems": 1
         }

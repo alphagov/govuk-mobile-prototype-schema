@@ -40,6 +40,8 @@ import '../../node_modules/govuk-mobile-prototype-components/src/components/segm
 import '../../node_modules/govuk-mobile-prototype-components/src/components/sheet/sheet.js'
 import '../../node_modules/govuk-mobile-prototype-components/src/components/stack/stack.js'
 import '../../node_modules/govuk-mobile-prototype-components/src/components/status/status.js'
+import '../../node_modules/govuk-mobile-prototype-components/src/components/story/story.js'
+import '../../node_modules/govuk-mobile-prototype-components/src/components/story-card/story-card.js'
 import '../../node_modules/govuk-mobile-prototype-components/src/components/strong/strong.js'
 import '../../node_modules/govuk-mobile-prototype-components/src/components/summary-columns/summary-columns.js'
 import '../../node_modules/govuk-mobile-prototype-components/src/components/tab-bar/tab-bar.js'
