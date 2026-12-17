@@ -335,6 +335,20 @@ describe('combining schemas', () => {
     ])
   })
 
+  test('if/then/else applies else only when if doesn\'t match', () => {
+    const schema = {
+      if: { required: ['story'] },
+      then: { properties: { components: { items: { const: 'story-screen' } } } },
+      else: { properties: { components: { items: { const: 'text' } } } },
+    }
+    assert.deepEqual(check(schema, { story: {}, components: ['story-screen'] }), [])
+    assert.deepEqual(check(schema, { components: ['text'] }), [])
+    assert.deepEqual(check(schema, { components: ['story-screen'] }), [
+      { at: '/components/0', keyword: 'const', message: 'must be "text"' },
+    ])
+    assert.deepEqual(check({ if: { required: ['a'] }, else: { required: ['b'] } }, { a: 1 }), [])
+  })
+
   test('oneOf is valid when exactly one option matches', () => {
     assert.deepEqual(check({ oneOf: [{ type: 'string' }, { type: 'number' }] }, 1), [])
   })

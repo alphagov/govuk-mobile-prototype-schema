@@ -31,11 +31,6 @@
   },
   {
     "file": "if-then-else.json",
-    "case": "ignore else without if",
-    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
-  },
-  {
-    "file": "if-then-else.json",
     "case": "if and then without else",
     "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#/if"
   },
@@ -53,26 +48,6 @@
     "file": "if-then-else.json",
     "case": "non-interference across combined schemas",
     "reason": "unsupported keyword \"exclusiveMaximum\" at https://test-suite.invalid/schema.json#/allOf/0/if"
-  },
-  {
-    "file": "if-then-else.json",
-    "case": "if with boolean schema true",
-    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
-  },
-  {
-    "file": "if-then-else.json",
-    "case": "if with boolean schema false",
-    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
-  },
-  {
-    "file": "if-then-else.json",
-    "case": "if appears at the end when serialized (keyword processing sequence)",
-    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
-  },
-  {
-    "file": "if-then-else.json",
-    "case": "else: false fails when condition does not match",
-    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
   },
   {
     "file": "items.json",
@@ -203,11 +178,6 @@
     "file": "ref.json",
     "case": "ref creates new scope when adjacent to keywords",
     "reason": "unsupported keyword \"unevaluatedProperties\" at https://test-suite.invalid/schema.json#/$defs/A"
-  },
-  {
-    "file": "ref.json",
-    "case": "ref to else",
-    "reason": "unsupported keyword \"else\" at https://test-suite.invalid/schema.json#"
   },
   {
     "file": "ref.json",

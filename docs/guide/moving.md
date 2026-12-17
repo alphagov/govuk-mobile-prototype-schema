@@ -1,7 +1,7 @@
 ---
 layout: sub-navigation
 title: Moving between screens
-description: Buttons, the back button, sheets, full-screen covers and tabs.
+description: Buttons, the back button, sheets, full-screen covers, stories and tabs.
 sectionKey: Guide
 order: 2
 ---
@@ -52,6 +52,52 @@ A sheet or cover is the screen it shows, written like any other: never a compone
   ]
 }
 ```
+
+## Stories
+
+A story takes over the whole screen to tell the person something in a few short, bold screens they tap through, one at a time, such as what changes when they turn 16. It’s a screen with `story`, whose components are its [story screens](https://alphagov.github.io/govuk-mobile-prototype-components/components/story/), in order. `story` holds its own attributes: `label`, its name for screen readers, `autoplay`, to move on by itself, `duration`, how many seconds each story screen shows, and `current`, the one it starts on.
+
+```json
+"turning-16": {
+  "story": { "label": "Turning 16", "autoplay": true },
+  "components": [
+    {
+      "type": "story-screen",
+      "attributes": { "background": "green", "align": "end" },
+      "children": [
+        { "type": "heading", "attributes": { "level": "1" }, "text": "You’re turning 16" },
+        {
+          "type": "button-stack",
+          "slot": "footer",
+          "children": [{ "type": "button", "name": "story", "attributes": { "value": "next" }, "text": "Show me what’s new" }]
+        }
+      ]
+    },
+    {
+      "type": "story-screen",
+      "attributes": { "background": "navy" },
+      "children": [
+        { "type": "heading", "attributes": { "level": "1" }, "text": "You can apply for a provisional driving licence" },
+        {
+          "type": "button-stack",
+          "slot": "footer",
+          "children": [{ "type": "button", "name": "story", "attributes": { "value": "close" }, "text": "Done" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Going to a story, with any `history` but `reset`, brings it up over the screen it came from. The story moves between its story screens itself: a tap on its right moves on and on its left goes back, and so does a button named `story` with the value `next` or `back`. `restart` goes back to the first, and `close` closes it, as its own close button does. Closed, it goes back to the screen it came over. A button with an action goes on from the story, which closes it first, so going back from there goes to the screen it was over.
+
+A [story card](https://alphagov.github.io/govuk-mobile-prototype-components/components/story-card/) opens one from Home. It needs an `href` to its story, which the engine never draws, so give it an action too:
+
+```json
+{ "type": "story-card", "name": "turning-16", "attributes": { "href": "#turning-16", "title": "Turning 16: see what’s new", "dismissible": true }, "text": "What you can do now you’re 16", "action": { "go": "turning-16" } }
+```
+
+Its close button hides it, and doesn’t open the story.
 
 ## Tabs
 

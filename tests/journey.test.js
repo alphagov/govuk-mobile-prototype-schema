@@ -643,6 +643,59 @@ describe('full-screen covers', () => {
   })
 })
 
+describe('stories', () => {
+  const j = journey({
+    home: { components: [{ type: 'text', text: 'Home' }] },
+    'turning-16': {
+      story: { label: 'Turning {{ who }}', autoplay: true },
+      components: [{ type: 'story-screen', children: [{ type: 'heading', text: 'Turning 16' }] }],
+    },
+    settings: { components: [{ type: 'text', text: 'Settings' }] },
+    sure: { components: [{ type: 'text', text: 'Sure?' }] },
+  })
+  const opened = (history) => press(j, change(start(j.prototype), 'who', '16'), { go: 'turning-16', ...(history && { history }) })
+
+  test('a story comes up over the screen it came from, drawn behind it, with its own attributes filled in', () => {
+    const shownNow = view(j, opened())
+    assert.equal(shownNow.screen, 'turning-16')
+    assert.deepEqual(shownNow.story, {
+      attributes: { label: 'Turning 16', autoplay: true },
+      behind: { screen: 'home', components: [{ type: 'text', text: 'Home' }] },
+    })
+    assert.equal(shownNow.components[0].type, 'story-screen')
+    assert.equal('sheet' in shownNow || 'cover' in shownNow, false)
+  })
+
+  test('it comes up over the screen it came from however it\'s gone to, except reset', () => {
+    for (const history of ['push', 'present', 'cover']) assert.equal(view(j, opened(history)).story.behind.screen, 'home', history)
+    const reset = view(j, opened('reset'))
+    assert.deepEqual(reset.story.attributes, { label: 'Turning 16', autoplay: true })
+    assert.equal('behind' in reset.story, false)
+  })
+
+  test('closing it goes back to the screen it came over', () => {
+    assert.equal(view(j, press(j, opened(), 'dismiss')).screen, 'home')
+    assert.equal('story' in view(j, press(j, opened(), 'dismiss')), false)
+    assert.equal(view(j, back(opened())).screen, 'home')
+  })
+
+  test('going on from a story closes it first', () => {
+    const state = press(j, opened(), { go: 'settings' })
+    assert.equal(view(j, state).screen, 'settings')
+    assert.equal(view(j, back(state)).screen, 'home')
+    const replaced = press(j, opened(), { go: 'settings', history: 'replace' })
+    assert.equal(view(j, back(replaced)).screen, 'home', 'replace replaces the story, not what it was over')
+    const presented = press(j, opened(), { go: 'sure', history: 'present' })
+    assert.equal(view(j, presented).sheet.behind.screen, 'home')
+  })
+
+  test('opened on its own, as ?screen= does, it has nothing behind it', () => {
+    const shownNow = view(j, start(j.prototype, 'turning-16'))
+    assert.equal(shownNow.screen, 'turning-16')
+    assert.equal('behind' in shownNow.story, false)
+  })
+})
+
 describe('tabs', () => {
   const j = journey({
     home: { components: [{ type: 'text', text: 'Home' }] },

@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, normalize } from 'node:path'
 import { CHROME, launch } from '../tools/chrome.js'
 import { viewerServer } from '../tools/serve.js'
-import { DRAWN_BY_THE_ENGINE } from '../tools/build.js'
+import { DRAWN_BY_THE_ENGINE, SCHEMA_KEPT } from '../tools/build.js'
 
 const SCHEMA = JSON.parse(readFileSync('schema/0/components.schema.json', 'utf8'))
 const imported = [...readFileSync('src/adapters/components.js', 'utf8').matchAll(/^import '([^']+)'$/gm)]
@@ -18,7 +18,8 @@ const imported = [...readFileSync('src/adapters/components.js', 'utf8').matchAll
 function elements() {
   const { $defs } = SCHEMA
   // A group and a custom component are the engine's, drawn as no element of
-  // their own; a screen's schema is there for a screen's attributes.
+  // their own; a screen's schema is there for a screen's attributes, and a
+  // story's for a story screen's.
   const engine = ['group', 'custom', ...DRAWN_BY_THE_ENGINE]
   const components = $defs.component.properties.type.enum.filter(type => !engine.includes(type))
   // A part is a definition whose `type` is its own name, and that isn't a component.
@@ -32,8 +33,8 @@ function elements() {
 const definitions = imported.map(path => JSON.parse(readFileSync(path.replace(/\.js$/, '.json'), 'utf8')))
 const typeOf = element => element.replace(/^govuk-app-/, '')
 
-// And the elements the engine draws itself, a screen, a sheet and a
-// full-screen cover, which aren't components on a screen.
+// And the elements the engine draws itself, a screen, a sheet, a
+// full-screen cover and a story, which aren't components on a screen.
 test('it imports the script of every component the schema allows, and of what the engine draws itself, and nothing else', () => {
   const defined = imported.map(path => {
     assert.ok(existsSync(path), path)
@@ -43,9 +44,11 @@ test('it imports the script of every component the schema allows, and of what th
   assert.deepEqual([...defined].sort(), [...elements().components, ...DRAWN_BY_THE_ENGINE].sort())
 })
 
+// A story's story screen is a part too, which goes in a story's
+// components.
 test('every part the schema allows is defined by the script of a component it imports', () => {
   const definedParts = definitions
-    .filter(definition => !DRAWN_BY_THE_ENGINE.includes(typeOf(definition.element)))
+    .filter(definition => !DRAWN_BY_THE_ENGINE.includes(typeOf(definition.element)) || SCHEMA_KEPT.includes(typeOf(definition.element)))
     .flatMap(definition => Object.keys(definition.inputs.parts ?? {}).map(typeOf))
   assert.deepEqual([...definedParts].sort(), [...elements().parts].sort())
 })

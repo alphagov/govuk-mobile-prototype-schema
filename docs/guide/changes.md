@@ -6,6 +6,23 @@ sectionKey: Guide
 order: 9
 ---
 
+## v0.8.0
+
+### Stories
+
+A screen with `story` is a story, which takes over the whole screen to tell the person something in a few short screens they tap through, drawn with the component library’s story, new in its v1.2.0. Its components are its `story-screen`s. Going to it brings it up over the screen it came from, and closing it goes back there. See [stories](/guide/moving/#stories).
+
+```json
+"turning-16": {
+  "story": { "label": "Turning 16" },
+  "components": [
+    { "type": "story-screen", "attributes": { "background": "green" }, "children": [{ "type": "heading", "attributes": { "level": "1" }, "text": "You’re turning 16" }] }
+  ]
+}
+```
+
+A `story-card` opens one, with an action that goes to it. Its close button, and a banner’s, now only closes it, and never presses its action.
+
 ## v0.7.0
 
 ### Full-screen covers

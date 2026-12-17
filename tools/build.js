@@ -133,13 +133,29 @@ ${files.map(file => `  '${file}',`).join('\n')}
 /**
  * The library's elements that hold screens, which the engine draws itself,
  * never components on a screen: a screen is one of the prototype's screens,
- * a sheet is how `history: "present"` shows one, and a full-screen cover how
- * `history: "cover"` does. The library puts a sheet or a cover directly in
- * <govuk-app>, in place of a screen, so one inside a screen draws nothing.
- * A screen's schema is still made, for its attributes, which a prototype's
- * screen takes.
+ * a sheet is how `history: "present"` shows one, a full-screen cover how
+ * `history: "cover"` does, and a story is a screen with `story`. The library
+ * puts each directly in <govuk-app>, in place of a screen, so one inside a
+ * screen draws nothing.
  */
-export const DRAWN_BY_THE_ENGINE = ['screen', 'sheet', 'full-screen-cover']
+export const DRAWN_BY_THE_ENGINE = ['screen', 'sheet', 'full-screen-cover', 'story']
+
+/**
+ * Those whose schema is still made: a screen's, for its attributes, which a
+ * prototype's screen takes, and a story's, for its attributes, which a
+ * screen's `story` takes, and its story screens, which are a story's
+ * components.
+ */
+export const SCHEMA_KEPT = ['screen', 'story']
+
+/**
+ * A slot of an element the engine draws that holds a screen, such as a
+ * story's `behind`, is the engine's: it puts the screen it came from there.
+ */
+function withoutScreenSlots(inputs) {
+  const slots = Object.fromEntries(Object.entries(inputs.contains.slots ?? {}).filter(([, elements]) => !(Array.isArray(elements) && elements.includes('govuk-app-screen'))))
+  return { ...inputs, contains: { ...inputs.contains, slots } }
+}
 
 /** The name a prototype writes for an element: grouped-list-row for <govuk-app-grouped-list-row>. */
 const typeOf = element => element.replace(/^govuk-app-/, '')
@@ -155,8 +171,9 @@ export function componentSchema(base, definitions) {
   for (const definition of definitions) {
     const type = typeOf(definition.element)
     // A sheet or a cover, and what only it may hold, has no schema of its own.
-    if (DRAWN_BY_THE_ENGINE.includes(type) && type !== 'screen') continue
-    elements.set(typeOf(definition.element), { description: definition.purpose, inputs: definition.inputs })
+    if (DRAWN_BY_THE_ENGINE.includes(type) && !SCHEMA_KEPT.includes(type)) continue
+    const inputs = DRAWN_BY_THE_ENGINE.includes(type) ? withoutScreenSlots(definition.inputs) : definition.inputs
+    elements.set(type, { description: definition.purpose, inputs })
     for (const [element, part] of Object.entries(definition.inputs.parts ?? {})) {
       elements.set(typeOf(element), { description: part.description, inputs: part })
     }

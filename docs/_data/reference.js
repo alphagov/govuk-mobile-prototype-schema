@@ -27,7 +27,9 @@ function summary(schema) {
   if ('const' in schema) return `<code>${JSON.stringify(schema.const)}</code>`
   if (schema.enum) return `one of ${schema.enum.map(value => `<code>${JSON.stringify(value)}</code>`).join(', ')}`
   if (schema.oneOf) return schema.oneOf.map(summary).join(', or ')
-  if (schema.type === 'array') return `a list of ${summary(schema.items)}`
+  // A list whose items depend on something else, such as a screen's
+  // components on whether it's a story, says so in its description.
+  if (schema.type === 'array') return schema.items ? `a list of ${summary(schema.items)}` : 'a list'
   if (schema.type === 'object' && schema.additionalProperties && typeof schema.additionalProperties === 'object') {
     return `names, each to ${summary(schema.additionalProperties)}`
   }

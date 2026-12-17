@@ -42,7 +42,6 @@
             "segmented-control",
             "stack",
             "status",
-            "story",
             "story-card",
             "strong",
             "summary-columns",
@@ -520,22 +519,6 @@
           },
           "then": {
             "$ref": "#/$defs/status"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "story"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/story"
           }
         },
         {
@@ -5011,7 +4994,6 @@
         "type": {
           "enum": [
             "story-screen",
-            "screen",
             "group"
           ]
         }
@@ -5031,22 +5013,6 @@
           },
           "then": {
             "$ref": "#/$defs/story-screen"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "const": "screen"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/screen"
           }
         },
         {
