@@ -127,9 +127,24 @@ export function press(journey, state, action) {
  * filled in, its defaults applied, and what the person has typed or chosen.
  * In a sheet, `sheet.behind` is the screen it was presented from, described
  * the same way, to draw behind it; in a full-screen cover, `cover.behind`.
+ * A story's is `story`: its own `attributes`, and `behind`, the screen it
+ * came up over, if there is one. Its components are its story screens.
  */
 export function view(journey, state) {
   const stack = stackOf(state)
+  const top = stack.at(-1).screen
+  if (isStory(journey, top)) {
+    return {
+      ...describeScreen(journey, state, top),
+      canGoBack: stack.length > 1,
+      cancel: journey.prototype.presentation?.cancel === true,
+      exited: state.exited,
+      story: {
+        attributes: fillAttributes(journey, state, journey.prototype.screens[top].story),
+        ...(stack.length > 1 && { behind: describeScreen(journey, state, stack.at(-2).screen) }),
+      },
+    }
+  }
   const presented = stack.findLastIndex(entry => entry.presented)
   const how = presented > 0 && (stack[presented].cover ? 'cover' : 'sheet')
   return {
@@ -345,12 +360,29 @@ function fails(rule, value) {
  *   sheet, it's still in the sheet
  * - reset: nothing, in any tab, as after signing out. `screen` starts the
  *   only tab there is, until another is chosen
+ *
+ * A story, a screen with `story`, comes up over the screen it came from
+ * with any but reset, as present does, and going on from one closes it
+ * first.
  */
 function go(journey, state, screen, history = 'push') {
   mustExist(journey, screen)
-  const entry = { screen, presented: history === 'present' || history === 'cover', ...(history === 'cover' && { cover: true }) }
   if (history === 'reset') return { ...state, tabs: { [screen]: [{ screen, presented: false }] }, tab: screen, errors: {} }
-  const stack = stackOf(state)
+  let stack = stackOf(state)
+  // Going on from a story closes it first: the screen goes on from the one
+  // the story was over, as written, and replaces nothing, as the story has
+  // already gone.
+  if (isStory(journey, stack.at(-1).screen) && stack.length > 1) {
+    stack = stack.slice(0, -1)
+    if (history === 'replace') history = 'push'
+  }
+  // A story comes up over the screen it came from, however it's gone to,
+  // until it's closed.
+  if (isStory(journey, screen)) {
+    const under = history === 'replace' ? stack.slice(0, -1) : stack
+    return { ...withStack(state, [...under, { screen, presented: true }]), errors: {} }
+  }
+  const entry = { screen, presented: history === 'present' || history === 'cover', ...(history === 'cover' && { cover: true }) }
   // Replaced, it's still in the sheet or cover the screen it replaces began.
   const { presented, cover } = stack.at(-1)
   const next = history === 'replace'
@@ -375,6 +407,11 @@ function mustExist(journey, screen) {
 }
 
 /** The screens of the tab on show. */
+/** Whether the screen called `name` is a story, drawn over the one before it. */
+function isStory(journey, name) {
+  return journey.prototype.screens[name]?.story !== undefined
+}
+
 function stackOf(state) {
   return state.tabs[state.tab]
 }

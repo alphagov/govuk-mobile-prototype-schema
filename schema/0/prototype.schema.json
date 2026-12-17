@@ -193,10 +193,20 @@
           "description": "`light` for a white status bar, for a screen dark at its top, such as Home under its green header. Without it, the status bar is the system's, dark on a light screen and white in dark mode.",
           "const": "light"
         },
+        "story": {
+          "description": "Makes the screen a story, which takes over the whole screen to tell the person something in a few short, bold screens they tap through, as Spotify Wrapped does. Its components are its story screens, in order. Going to it, however, brings it up over the screen it came from, which shows again when it's closed. Going on from it, such as with a story screen's button, closes it first. Its own attributes: `{ \"label\": \"Turning 16\", \"autoplay\": true }`.",
+          "type": "object",
+          "properties": {
+            "label": { "$ref": "components.schema.json#/$defs/story/properties/attributes/properties/label" },
+            "autoplay": { "$ref": "components.schema.json#/$defs/story/properties/attributes/properties/autoplay" },
+            "duration": { "$ref": "components.schema.json#/$defs/story/properties/attributes/properties/duration" },
+            "current": { "$ref": "components.schema.json#/$defs/story/properties/attributes/properties/current" }
+          },
+          "additionalProperties": false
+        },
         "components": {
-          "description": "What is on the screen, top to bottom.",
+          "description": "What is on the screen, top to bottom: in a story, its story screens.",
           "type": "array",
-          "items": { "$ref": "components.schema.json#/$defs/component" },
           "minItems": 1
         },
         "next": {
@@ -207,7 +217,10 @@
         }
       },
       "required": ["components"],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": { "required": ["story"] },
+      "then": { "properties": { "components": { "items": { "$ref": "components.schema.json#/$defs/inside-story" } } } },
+      "else": { "properties": { "components": { "items": { "$ref": "components.schema.json#/$defs/component" } } } }
     },
 
     "transition": {

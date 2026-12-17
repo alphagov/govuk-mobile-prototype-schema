@@ -39,7 +39,7 @@ const ANNOTATIONS = new Set(['$schema', '$id', '$defs', 'title', 'description', 
 const TYPES = new Set(['null', 'boolean', 'object', 'array', 'number', 'integer', 'string'])
 
 /** Where keywords hold schemas, so loading can check every schema inside a schema. */
-const HOLDS_ONE_SCHEMA = new Set(['additionalProperties', 'propertyNames', 'items', 'if', 'then'])
+const HOLDS_ONE_SCHEMA = new Set(['additionalProperties', 'propertyNames', 'items', 'if', 'then', 'else'])
 const HOLDS_NAMED_SCHEMAS = new Set(['properties', '$defs'])
 const HOLDS_LIST_OF_SCHEMAS = new Set(['allOf', 'oneOf'])
 
@@ -335,12 +335,20 @@ const CHECKS = {
 
   if(condition, value, schema, place) {
     // What `if` itself found is never an error: it only decides whether
-    // `then` applies.
-    if (!Object.hasOwn(schema, 'then') || evaluate(condition, value, place).length > 0) return []
-    return evaluate(schema.then, value, place)
+    // `then` applies, or `else`.
+    const then = Object.hasOwn(schema, 'then')
+    const otherwise = Object.hasOwn(schema, 'else')
+    if (!then && !otherwise) return []
+    const holds = evaluate(condition, value, place).length === 0
+    if (holds) return then ? evaluate(schema.then, value, place) : []
+    return otherwise ? evaluate(schema.else, value, place) : []
   },
 
   then() {
+    return [] // applied by `if`
+  },
+
+  else() {
     return [] // applied by `if`
   },
 

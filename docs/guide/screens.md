@@ -66,7 +66,7 @@ is written:
 
 The schema is made from the library’s own definitions, so a prototype can use only the components, attributes and values the library has, and only put a component where the library says it can go.
 
-A screen, a sheet and a full-screen cover aren’t components: the engine draws each screen in the library’s screen, and a sheet or cover around one that’s presented, with an action’s [`history`](/guide/moving/#history).
+A screen, a sheet, a full-screen cover and a story aren’t components: the engine draws each screen in the library’s screen, a sheet or cover around one that’s presented, with an action’s [`history`](/guide/moving/#history), and a [story](/guide/moving/#stories) in place of a screen with `story`.
 
 What makes a prototype work is the engine’s, not the library’s, and is kept apart from the attributes:
 

@@ -194,13 +194,29 @@ that needs one is a decision for the owner, like any dependency.
   a sheet as the library's `<govuk-app-sheet>`, and a cover as its
   `<govuk-app-full-screen-cover>`, in place of a screen, with the screen it
   was presented from behind it.
-- **A screen, a sheet and a full-screen cover aren't components,** as the
-  library puts each directly in its `<govuk-app>`, where only the engine
-  draws. `DRAWN_BY_THE_ENGINE`, in `tools/build.js`, keeps them out of the
-  components a screen may contain, while `components.js` still imports
-  them. Drawn inside a screen, a cover was 0px tall, until v0.7.0. Their
-  elements are `display: contents`, so a test measures the box their
-  template draws (`tests/cover.test.js`).
+- **A screen, a sheet, a full-screen cover and a story aren't components,**
+  as the library puts each directly in its `<govuk-app>`, where only the
+  engine draws. `DRAWN_BY_THE_ENGINE`, in `tools/build.js`, keeps them out
+  of the components a screen may contain, while `components.js` still
+  imports them. Drawn inside a screen, a cover was 0px tall, until v0.7.0.
+  Their elements are `display: contents`, so a test measures the box their
+  template draws (`tests/cover.test.js`, `tests/story.test.js`). A slot of
+  one that holds a screen, such as a story's `behind`, is the engine's.
+- **A story is a screen with `story`,** its own attributes, whose
+  components are its story screens, which go nowhere else: the schema
+  checks them with `if`, `then` and `else`. Going to it with any history
+  but `reset` brings it up over the screen it came from, and going on
+  from it closes it first. The adapter draws the library's
+  `<govuk-app-story>` in place of a screen, with that screen behind it.
+  The story moves between its story screens itself, keeping its place in
+  its element, so drawn again it's told the one it was on, as `current`.
+  It closes itself, by its close button, a button named `story` or the
+  escape key; once it's no longer open, the adapter closes it in the
+  journey, with `dismiss`. A story card opens it with its action, as no
+  `href` it's drawn with goes anywhere.
+- **The close button of a component that can be closed,** such as a
+  banner or a story card, with `dismissible`, only closes it: the library
+  does that, and the adapter never presses the component's action for it.
 - **A choice is a field with a `value` of its own,** such as a segment of a
   segmented control: several share a `name`, and choosing one sets it to that
   value. Its `chosen` attributes, such as `{ "selected": true }` or
@@ -366,18 +382,19 @@ inside it.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there are three tests: in `tests/links.test.js`, no
+- **In the browser,** there are four tests: in `tests/links.test.js`, no
   link the app prototype draws goes anywhere; in
   `tests/components.test.js`, every element the schema allows is defined;
-  and in `tests/cover.test.js`, a full-screen cover fills the phone and can
-  be left.
+  in `tests/cover.test.js`, a full-screen cover fills the phone and can
+  be left; and in `tests/story.test.js`, a story fills the phone, moves by
+  itself, and closing it, or its card, does what it should.
   `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
   rather than a package. They're skipped where Chrome isn't installed, as it
   isn't where pull requests are tested, so each has tests beside it that
   hold the same rules everywhere: with a fake page in `tests/links.test.js`,
   from the definitions in `tests/components.test.js`, and the journey's
-  covers in `tests/journey.test.js`.
+  covers and stories in `tests/journey.test.js`.
 - **Each prototype screen matches the library's example of it.** `npm run
   compare` screenshots both, in light and dark, with the glass turned off,
   and writes the two beside where they differ to `.compare/`. It needs the

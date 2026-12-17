@@ -47,10 +47,34 @@ test('only the library\'s components may be used', () => {
 // The engine draws a screen, a sheet (history: present) and a full-screen
 // cover (history: cover) itself, directly in <govuk-app>, as the library
 // says, so none is a component on a screen, where it would draw nothing.
-test('a screen, a sheet and a full-screen cover aren\'t components', () => {
-  for (const type of ['screen', 'sheet', 'full-screen-cover']) {
+test('a screen, a sheet, a full-screen cover and a story aren\'t components', () => {
+  for (const type of ['screen', 'sheet', 'full-screen-cover', 'story']) {
     assert.deepEqual(errors([{ type, children: [{ type: 'text', text: 'Inside' }] }]), ['/screens/one/components/0/type enum'], type)
   }
+})
+
+// A story is a screen with `story`, whose components are its story screens,
+// which go nowhere else. The screen it comes up over is the engine's to put
+// behind it, so a screen can't go in one.
+const story = (components, attributes = {}) => validate(PROTOTYPE, { version: '0', id: 't', title: 'T', start: 'one', screens: { one: { story: attributes, components } } })
+  .map(error => `${error.at} ${error.keyword}`)
+const storyScreen = { type: 'story-screen', attributes: { background: 'green' }, children: [{ type: 'heading', attributes: { level: '1' }, text: 'Turning 16' }] }
+
+test('a story\'s components are its story screens, and a story screen goes nowhere else', () => {
+  assert.deepEqual(story([storyScreen, { type: 'group', children: [storyScreen] }], { label: 'Turning 16', autoplay: true, duration: '6' }), [])
+  assert.deepEqual(story([{ type: 'text', text: 'Not a story screen' }]), ['/screens/one/components/0/type enum'])
+  assert.deepEqual(story([{ type: 'screen', slot: 'behind', children: [] }]), ['/screens/one/components/0/type enum'])
+  assert.deepEqual(errors([storyScreen]), ['/screens/one/components/0/type enum'])
+})
+
+test('a story takes only the attributes that aren\'t the engine\'s', () => {
+  for (const attribute of ['open', 'present', 'once', 'close-href']) {
+    assert.deepEqual(story([storyScreen], { [attribute]: attribute === 'close-href' ? '/' : true }), ['/screens/one/story additionalProperties'], attribute)
+  }
+})
+
+test('a story card opens its story with an action', () => {
+  assert.deepEqual(errors([{ type: 'story-card', attributes: { href: '#turning-16', title: 'Turning 16', dismissible: true }, name: 'turning-16', action: { go: 'one' } }]), [])
 })
 
 test('a part goes only inside the component it belongs to', () => {

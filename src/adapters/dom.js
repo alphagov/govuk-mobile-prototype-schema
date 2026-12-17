@@ -24,7 +24,9 @@
  * <govuk-app-full-screen-cover> the same way, covering the screen behind once
  * it's up. Each goes directly in <govuk-app>, in place of a screen, as the
  * library says. Either comes up from the bottom when it opens, and is
- * already there for the screens after its first.
+ * already there for the screens after its first. A story is drawn in a
+ * <govuk-app-story> the same way, with its story screens in it, and moves
+ * between them itself: once it has closed itself, the journey closes it too.
  *
  * Anything the prototype makes pressable is marked `works`: a component with
  * an action, and a navigation bar with a back button. Inside a
@@ -80,6 +82,10 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     const component = nearestComponent(pressed)
     // A button with the name and value of the component that drew it.
     const ownValue = pressed.matches('button[name][value]') && component?.getAttribute('name') === pressed.name && component.getAttribute('value') === pressed.value
+    // The close button of a component that can be closed, such as a banner
+    // or a story card, closes it, which the library does, and never presses
+    // the component's action.
+    if (pressed.matches('button[name="dismiss"]') && component?.hasAttribute('dismissible')) return
     if (actions.has(component)) {
       event.preventDefault()
       // It gives its value before it's pressed, as a form's submit button
@@ -131,9 +137,19 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
   // The screen on show, so showing it again keeps its place.
   let showing
 
+  // Watches the story on show, if there is one, to close it in the journey
+  // once it has closed itself.
+  let watching
+
   return function show(view) {
     const again = view.screen === showing
     showing = view.screen
+    watching?.disconnect()
+    watching = undefined
+    if (view.story) {
+      showStory(view, again)
+      return
+    }
     const place = again ? whereAt(root) : undefined
     actions = new WeakMap()
     links = new Map()
@@ -165,6 +181,48 @@ export function createDisplay(root, { journey, leave, frame, notes = () => {}, s
     if (place) place.restore()
     else if (view.scroll === 'end') toEnd(screen)
     if (presented.behind.scroll === 'end') toEnd(behind)
+  }
+
+  /**
+   * A story: the library's <govuk-app-story>, in place of a screen, with the
+   * screen it came up over behind it, and its story screens in it. It comes
+   * up from the bottom when it opens. Drawn again, it stays on the story
+   * screen it was on, which it keeps in itself, not in its attributes.
+   */
+  function showStory(view, again) {
+    const document = root.ownerDocument
+    actions = new WeakMap()
+    links = new Map()
+    const noted = []
+    const story = document.createElement('govuk-app-story')
+    setAttributes(story, Object.entries(view.story.attributes), links)
+    const was = again ? [...root.querySelectorAll('govuk-app-story-screen')].findIndex(screen => screen.dataset.state === 'current') : -1
+    if (was >= 0) story.setAttribute('current', String(was + 1))
+    const which = `story ${view.screen}`
+    story.setAttribute(which !== over && view.story.behind ? 'present' : 'open', '')
+    over = which
+    if (view.story.behind) {
+      // Its actions are kept apart, as nothing behind it can be pressed.
+      const behind = drawScreen(document, view.story.behind, new WeakMap(), links, [], sandboxed)
+      behind.setAttribute('slot', 'behind')
+      story.append(behind)
+    }
+    story.append(...view.components.flatMap(component => draw(document, component, actions, links, noted, sandboxed)))
+    notes({ screen: view.note, items: noted })
+    if (view.statusBar) frame?.setAttribute('status-bar', view.statusBar)
+    else frame?.removeAttribute('status-bar')
+    root.replaceChildren(story)
+    // Closed, by its close button, a button on a story screen or the escape
+    // key, it goes down off the screen behind, then is no longer open: the
+    // journey goes back to that screen.
+    const closing = new MutationObserver(() => {
+      const body = story.querySelector('.govuk-app-story__body')
+      if (!body || body.hasAttribute('data-open') || !root.contains(story)) return
+      closing.disconnect()
+      journey.press('dismiss')
+    })
+    closing.observe(story, { attributes: true, attributeFilter: ['data-open'], subtree: true })
+    watching = closing
   }
 }
 
