@@ -75,7 +75,7 @@ Its HTML and CSS refer to one by its name, as if it were a file beside them, and
 - `background: url(plane.svg)`
 - `plane.src = component.images['plane.svg']`, to draw it on a canvas, as Sky hopper draws its plane
 
-A name can be a PNG, JPEG, GIF, WebP or SVG, and must say which: `plane.png` must be a PNG. Each can be up to about 1MB. An agent can write the data for you from the picture’s file.
+A name can be a PNG, JPEG, GIF, WebP or SVG, and must say which: `plane.png` must be a PNG. It can have up to 100 characters. Each can be up to about 1MB. An agent can write the data for you from the picture’s file.
 
 ## Using one
 

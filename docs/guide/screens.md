@@ -8,7 +8,7 @@ order: 1
 
 ## A screen
 
-Each screen has a name, and its `components`, top to bottom:
+Each screen has a name, and its `components`, top to bottom. A name, of a screen or anything else in a prototype, is lower case letters, digits and hyphens, starting with a letter, and can have up to 100 characters:
 
 ```json
 "sign-out": {

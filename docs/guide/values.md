@@ -123,4 +123,4 @@ A button with a `name` and a `value` of its own gives that value when it’s pre
 
 ## Paths
 
-A path names a value, with a dot to step inside it: `council.parent.name`. It looks among values kept by `set`, what the person typed and chose, and [derived values](/guide/lists/). A path never computes anything: there’s no arithmetic, no function and no default.
+A path names a value, with a dot to step inside it: `council.parent.name`. It looks among values kept by `set`, what the person typed and chose, and [derived values](/guide/lists/). A path never computes anything: there’s no arithmetic, no function and no default. It can have up to 100 characters, with its dots.

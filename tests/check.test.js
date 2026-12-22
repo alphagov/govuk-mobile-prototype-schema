@@ -154,6 +154,7 @@ test('5MB of anything is checked, never thrown at, and answered in a few lines',
     'depth where a title goes': { ...small({}), title: deep() },
     'a very long title': { ...small({}), title: 'a'.repeat(size) },
     'a very long name': { ...small({}), id: 'a'.repeat(size) },
+    'a very long path': small({ components: [{ type: 'text', text: 'One', when: { present: `${'a.'.repeat(size / 2)}a` } }] }),
     'very long text': small({ components: [{ type: 'text', text: '{{ a '.repeat(size / 5) }] }),
   }
   for (const [what, prototype] of Object.entries(hostile)) {
@@ -161,4 +162,122 @@ test('5MB of anything is checked, never thrown at, and answered in a few lines',
     assert.ok(errors.length <= 101, what)
     assert.ok(errors.join('\n').length < 100_000, what)
   }
+})
+
+// The longest a name may be, in schema/0/common.schema.json and
+// prototype.schema.json.
+const LONGEST = 100
+const text = { type: 'text', text: 'One' }
+const using = extra => ({ ...small({ components: [{ type: 'custom', component: 'a', ...extra }] }), 'custom-components': { a: { html: 'x' } } })
+const png = 'data:image/png;base64,AAAA'
+
+// Every kind of name, and anything else an error repeats or says where by,
+// each in a prototype with nothing else wrong.
+const named = {
+  'a prototype\'s id': name => ({ ...small({}), id: name }),
+  'a screen': name => ({ ...small({}), start: name, screens: { [name]: { components: [text] } } }),
+  'a screen gone to': name => ({ ...small({ components: [button({ go: name })] }), screens: { one: { components: [button({ go: name })] }, [name]: { components: [text] } } }),
+  'a persona': name => ({ ...small({}), personas: [name] }),
+  'a derived value': name => ({ ...small({}), derived: { [name]: { condition: { present: 'a' } } } }),
+  'a custom component': name => ({ ...small({ components: [{ type: 'custom', component: name }] }), 'custom-components': { [name]: { html: 'x' } } }),
+  'a custom component\'s attribute': name => using({ attributes: { [name]: 'x' } }),
+  'a custom component\'s value\'s key': name => using({ values: { [name]: 'x' } }),
+  'what a custom component\'s value is kept as': name => using({ values: { x: name } }),
+  'an image\'s file': name => ({ ...small({}), 'custom-components': { a: { html: 'x', images: { [`${name.slice(4)}.png`]: png } } } }),
+  'a field': name => small({ components: [{ type: 'text-field', attributes: { label: 'A' }, name }] }),
+  'a slot': name => small({ components: [{ ...text, slot: name }] }),
+  'a value set by an action': name => small({ components: [button({ set: { [name]: true } })] }),
+  'a value set by next': name => small({ next: [{ set: { [name]: 'a' }, go: 'two' }] }),
+  'the field an error is for': name => small({ next: [{ error: { field: name, message: 'x' } }] }),
+  'a path': name => small({ components: [{ ...text, when: { present: name } }] }),
+  'a path with a dot in it': name => small({ components: [{ type: 'group', each: `a.${name.slice(2)}`, children: [text] }] }),
+  'a path that\'s a key': name => small({ components: [{ ...text, when: { is: { [name]: 'x' } } }] }),
+}
+
+/** Every check that failed: an error in one of several options, such as an action's, is among its causes. */
+const reasons = errors => errors.flatMap(({ keyword, causes = [] }) => [keyword, ...reasons(causes)])
+
+for (const [what, prototype] of Object.entries(named)) {
+  test(`${what} can have 100 characters, and no more`, () => {
+    assert.deepEqual(check(prototype('a'.repeat(LONGEST))), [])
+    assert.ok(reasons(validate(prototype('a'.repeat(LONGEST + 1)))).includes('maxLength'), 'one more was allowed')
+  })
+}
+
+test('a table\'s name, and its version, can have 100 characters, and no more', () => {
+  // Against the schema only, as the bank has no table so named, or at that version.
+  for (const uses of [length => ({ ['a'.repeat(length)]: '0' }), length => ({ councils: '1'.repeat(length) })]) {
+    assert.deepEqual(validate({ ...small({}), uses: uses(LONGEST) }), [])
+    assert.deepEqual(validate({ ...small({}), uses: uses(LONGEST + 1) }).map(error => error.keyword), ['maxLength'])
+  }
+})
+
+test('a name that\'s far too long is said to be, without all of it', () => {
+  const name = 'a'.repeat(1_000_000)
+  const errors = check({ ...small({}), screens: { one: { components: [text] }, [name]: { components: Array(3000).fill(7) } } })
+  assert.equal(errors.length, 101)
+  assert.equal(errors[0], `/screens: property name "${'a'.repeat(LONGEST)}…" is longer than 100 characters`)
+  assert.equal(errors[1], `/screens/${'a'.repeat(LONGEST)}…/components/0: expected object, got number`)
+  assert.ok(errors.join('\n').length < 30_000)
+  for (const [what, prototype] of Object.entries(named)) assert.ok(check(prototype(name)).join('\n').length < 1000, what)
+})
+
+// The checks after the schema's, each with `count` things wrong.
+const image = index => [`i${index}.png`, 'data:image/gif;base64,AAAA']
+const wrong = {
+  'screens it hasn\'t got': {
+    prototype: count => small({ components: Array(count).fill(button({ go: 'nowhere' })) }),
+    error: index => `/screens/one/components/${index}/action/go: the prototype has no screen called "nowhere"`,
+  },
+  'custom components it hasn\'t got': {
+    prototype: count => small({ components: Array(count).fill({ type: 'custom', component: 'none' }) }),
+    error: index => `/screens/one/components/${index}/component: the prototype has no custom component called "none"`,
+  },
+  'images that aren\'t what their names say': {
+    prototype: count => ({ ...small({}), 'custom-components': { a: { html: 'x', images: Object.fromEntries(Array.from({ length: count }, (_, index) => image(index))) } } }),
+    error: index => `/custom-components/a/images/i${index}.png: isn't the kind of image its name says`,
+  },
+}
+
+for (const [what, { prototype, error }] of Object.entries(wrong)) {
+  test(`lists the first hundred ${what}, and says there are more`, () => {
+    const first = Array.from({ length: 100 }, (_, index) => error(index))
+    assert.deepEqual(check(prototype(100)), first)
+    assert.deepEqual(check(prototype(101)), [...first, '/: has more than 100 errors: these are the first 100'])
+    assert.deepEqual(check(prototype(3000)), check(prototype(101)))
+  })
+}
+
+test('a table lists the first hundred things wrong too', () => {
+  const entries = Object.fromEntries(Array.from({ length: 3000 }, (_, index) => [`SW${index % 10}A ${index}`, 7]))
+  const errors = checkTables({ uses: { councils: '0' } }, { councils: { version: '0', entries } }, validateTable)
+  assert.equal(errors.length, 101)
+  assert.equal(errors[100], 'bank/councils.json/: has more than 100 errors: these are the first 100')
+})
+
+test('each check after the schema\'s stops looking once it has more errors than it returns', () => {
+  // Counted, not timed, as in tests/validate.test.js. Each component, or
+  // image, says when it's asked for what's wrong with it.
+  let asked = 0
+  const watched = (value, key) => Object.defineProperty({ ...value }, key, { enumerable: true, get() { asked++; return value[key] } })
+  const looking = prototype => {
+    asked = 0
+    assert.equal(checkPrototype(prototype, () => []).length, 101)
+    return asked
+  }
+  assert.ok(looking(small({ components: Array.from({ length: 3000 }, () => watched(button({ go: 'nowhere' }), 'action')) })) <= 101)
+  // Read a few times each, by this check and the one before it, which finds nothing.
+  assert.ok(looking(small({ components: Array.from({ length: 3000 }, () => watched({ type: 'custom', component: 'none' }, 'component')) })) <= 202)
+})
+
+test('a long name and many components are no slower than their size', () => {
+  // The limit is many times what this takes, so a slow machine passes, and a
+  // small part of what it takes if the name is written out for each component.
+  const name = 'a'.repeat(1_600_000)
+  const prototype = { ...small({}), start: name, screens: { [name]: { components: Array(1600).fill({ type: 'button', text: 'x', action: 'back' }) } } }
+  const start = performance.now()
+  const errors = check(prototype)
+  const took = performance.now() - start
+  assert.ok(took < 3000, `took ${Math.round(took)}ms`)
+  assert.equal(errors.length, 2)
 })

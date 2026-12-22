@@ -281,10 +281,21 @@ that needs one is a decision for the owner, like any dependency.
 - **The checks finish, whatever they're given,** and never throw: the
   server makes them on its one thread, on up to 5MB from anyone with a
   token. They list the first 100 errors, say there are more, and stop
-  looking. Nothing compares every item of a list with every other, and
+  looking: `limited`, in `src/domain/validate.js`, is that rule, for the
+  schema's errors and for every check after them, so a new check yields its
+  errors one at a time and goes through it. Nothing compares every item of a list with every other, and
   something that isn't a component is told so once, not once for each kind
   of component. `tests/validate.test.js` holds each by counting the work
   done, not by a clock.
+- **A name has at most 100 characters,** as `identifier` in
+  `common.schema.json` says, and so does anything else an error repeats or
+  says where by: a path, an image's file name and a table's version. Give a
+  new one the same `maxLength`. It's generous, as the longest in the
+  prototypes is under 30. An error shows only the first 100 characters of a
+  longer key, `MAX_KEY_SHOWN` in `src/domain/validate.js`, so errors stay
+  short, and checking a prototype takes time in proportion to its size,
+  even before a name is refused. `tests/check.test.js` tests each kind of
+  name at the limit and one over: add a new kind there.
 - **A custom component is `{ "type": "custom", "component": name }`,** one
   of the prototype's `custom-components`, each `{ html, css, js }`. Opening
   a prototype checks that every one a screen uses is there. It takes

@@ -36,7 +36,7 @@
       "description": "The data bank datasets this prototype depends on, each with the version of its shape it was written against: `{ \"personas\": \"0\", \"councils\": \"0\" }`.",
       "type": "object",
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
-      "additionalProperties": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" }
+      "additionalProperties": { "type": "string", "maxLength": 100, "pattern": "^(0|[1-9][0-9]*)$" }
     },
     "personas": {
       "description": "The personas this prototype was written to be tried with. Each should take a different path through it.",
@@ -61,9 +61,9 @@
           "css": { "description": "Its styles, which can use the app's tokens, such as `var(--app-surface-list)`.", "type": "string" },
           "js": { "description": "Its script, run as a module once its HTML is drawn. It talks to the prototype through `component`.", "type": "string" },
           "images": {
-            "description": "Its pictures, by file name, each as a data URL, so the prototype stays one file. Its HTML and CSS refer to one by its name, as `<img src=\"plane.svg\">` or `url(plane.svg)`, and its JavaScript as `component.images['plane.svg']`.",
+            "description": "Its pictures, by file name, of up to 100 characters, each as a data URL, so the prototype stays one file. Its HTML and CSS refer to one by its name, as `<img src=\"plane.svg\">` or `url(plane.svg)`, and its JavaScript as `component.images['plane.svg']`.",
             "type": "object",
-            "propertyNames": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.(png|jpg|jpeg|gif|webp|svg)$" },
+            "propertyNames": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9][a-z0-9-]*\\.(png|jpg|jpeg|gif|webp|svg)$" },
             "additionalProperties": {
               "type": "string",
               "pattern": "^data:image/(png|jpeg|gif|webp|svg\\+xml);base64,[A-Za-z0-9+/]+={0,2}$",
