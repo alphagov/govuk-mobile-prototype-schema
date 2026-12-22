@@ -5,13 +5,15 @@
   "description": "Small pieces shared by every other schema: how things are named, how one value points at another, and how text may include values.",
   "$defs": {
     "identifier": {
-      "description": "A name for a screen, an input, a persona or a dataset. Lower case letters, digits and hyphens, starting with a letter: `choose-council`.",
+      "description": "A name for a screen, an input, a persona or a dataset. Lower case letters, digits and hyphens, starting with a letter: `choose-council`. Up to 100 characters.",
       "type": "string",
+      "maxLength": 100,
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "path": {
-      "description": "Points at a value by name, with a dot to step inside it: `council.parent.name`. A path names a value; it never computes one. There is no arithmetic, no function call and no default.",
+      "description": "Points at a value by name, with a dot to step inside it: `council.parent.name`. A path names a value; it never computes one. There is no arithmetic, no function call and no default. Up to 100 characters, with its dots.",
       "type": "string",
+      "maxLength": 100,
       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"
     },
     "text": {

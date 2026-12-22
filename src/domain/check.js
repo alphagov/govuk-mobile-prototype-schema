@@ -10,7 +10,7 @@
  *
  * Each error is a line saying where and what is wrong.
  */
-import { createValidator } from './validate.js'
+import { createValidator, limited } from './validate.js'
 
 /**
  * The schema's files, each `schema/0/<name>.schema.json`: a prototype's, and
@@ -42,17 +42,53 @@ export function createChecker(documents) {
  * What's wrong with a prototype itself: against the schema, then that each
  * screen it names is one it has, that each custom component it uses is one
  * it has, and that each image is the kind its name says. Stops at the first
- * of those that finds anything.
+ * of those that finds anything, and lists no more of what it finds than the
+ * validator would, saying if there's more.
  */
 export function checkPrototype(prototype, validate) {
   const errors = validate(prototype)
-  if (errors.length > 0) return errors.map(error => `${error.at || '/'}: ${error.message}`)
-  const missing = screensNamed(prototype).filter(({ screen }) => !Object.hasOwn(prototype.screens, screen))
-  if (missing.length > 0) return missing.map(({ at, screen }) => `${at}: the prototype has no screen called "${screen}"`)
-  const unknown = customUses(prototype).filter(({ component }) => !Object.hasOwn(prototype['custom-components'] ?? {}, component))
-  if (unknown.length > 0) return unknown.map(({ at, component }) => `${at}/component: the prototype has no custom component called "${component}"`)
-  return Object.entries(prototype['custom-components'] ?? {}).flatMap(([name, { images = {} }]) =>
-    Object.entries(images).filter(([file, data]) => !data.startsWith(`data:${imageType(file)};`)).map(([file]) => `/custom-components/${name}/images/${file}: isn't the kind of image its name says`))
+  if (errors.length > 0) return lines(errors)
+  for (const wrong of [missingScreens(prototype), missingCustomComponents(prototype), mistakenImages(prototype)]) {
+    const errors = limited(wrong)
+    if (errors.length > 0) return lines(errors)
+  }
+  return []
+}
+
+/** Errors as lines, each saying where, in `file` if it's given, and what is wrong. */
+function lines(errors, file = '') {
+  return errors.map(({ at, message }) => `${file}${at || '/'}: ${message}`)
+}
+
+// Each of these finds errors as `{ at, message }`, as the validator does, one
+// at a time, so no more are looked for than are listed.
+
+/** Each screen a prototype names that it hasn't got. */
+function* missingScreens(prototype) {
+  for (const { at, screen } of screensNamed(prototype)) {
+    if (!Object.hasOwn(prototype.screens, screen)) yield { at, message: `the prototype has no screen called "${screen}"` }
+  }
+}
+
+/** Each custom component a prototype uses that it hasn't got. */
+function* missingCustomComponents(prototype) {
+  const has = prototype['custom-components'] ?? {}
+  for (const { at, component: { type, component } } of components(prototype)) {
+    if (type === 'custom' && !Object.hasOwn(has, component)) {
+      yield { at: `${at}/component`, message: `the prototype has no custom component called "${component}"` }
+    }
+  }
+}
+
+/** Each image that isn't the kind its name says. */
+function* mistakenImages(prototype) {
+  for (const [name, { images = {} }] of Object.entries(prototype['custom-components'] ?? {})) {
+    for (const [file, data] of Object.entries(images)) {
+      if (!data.startsWith(`data:${imageType(file)};`)) {
+        yield { at: `/custom-components/${name}/images/${file}`, message: 'isn\'t the kind of image its name says' }
+      }
+    }
+  }
 }
 
 /**
@@ -67,7 +103,7 @@ export function checkTables(prototype, tables, validateTable) {
     const table = tables[name]
     if (table === undefined) return [`There's no table called "${name}" in the bank`]
     const errors = validateTable(name, table)
-    if (errors.length > 0) return errors.map(error => `${file}${error.at || '/'}: ${error.message}`)
+    if (errors.length > 0) return lines(errors, file)
     if (table.version !== version) return [`${file}: the prototype uses version ${version}, but the bank has version ${table.version}`]
   }
   return []
@@ -84,42 +120,36 @@ function imageType(file) {
  * wherever a screen's `next` or `after`, or a component's action, goes to
  * one or shows its tab.
  */
-function screensNamed(prototype) {
-  const named = [{ at: '/start', screen: prototype.start }]
+function* screensNamed(prototype) {
+  yield { at: '/start', screen: prototype.start }
   for (const [name, screen] of Object.entries(prototype.screens)) {
     const at = `/screens/${name}`
-    ;(screen.next ?? []).forEach((next, index) => {
-      if (next.go !== undefined) named.push({ at: `${at}/next/${index}/go`, screen: next.go })
-    })
-    if (screen.after) named.push({ at: `${at}/after/go`, screen: screen.after.go })
+    for (const [index, next] of (screen.next ?? []).entries()) {
+      if (next.go !== undefined) yield { at: `${at}/next/${index}/go`, screen: next.go }
+    }
+    if (screen.after) yield { at: `${at}/after/go`, screen: screen.after.go }
   }
   for (const { at, component: { action } } of components(prototype)) {
     for (const key of ['go', 'tab']) {
-      if (typeof action?.[key] === 'string') named.push({ at: `${at}/action/${key}`, screen: action[key] })
+      if (typeof action?.[key] === 'string') yield { at: `${at}/action/${key}`, screen: action[key] }
     }
   }
-  return named
-}
-
-/** Where each custom component is used, and which. */
-function customUses(prototype) {
-  return components(prototype).filter(({ component }) => component.type === 'custom')
-    .map(({ at, component }) => ({ at, component: component.component }))
 }
 
 /**
  * Every component, with where it is: on any screen, however deep, among
  * another's children or in its text, which can hold components too.
  */
-function components(prototype) {
-  const found = []
-  const visit = (list, at) => list.forEach((component, index) => {
-    if (typeof component !== 'object') return
-    found.push({ at: `${at}/${index}`, component })
+function* components(prototype) {
+  for (const [name, screen] of Object.entries(prototype.screens)) yield* componentsIn(screen.components, `/screens/${name}/components`)
+}
+
+function* componentsIn(list, at) {
+  for (const [index, component] of list.entries()) {
+    if (typeof component !== 'object') continue
+    yield { at: `${at}/${index}`, component }
     for (const key of ['children', 'text']) {
-      if (Array.isArray(component[key])) visit(component[key], `${at}/${index}/${key}`)
+      if (Array.isArray(component[key])) yield* componentsIn(component[key], `${at}/${index}/${key}`)
     }
-  })
-  for (const [name, screen] of Object.entries(prototype.screens)) visit(screen.components, `/screens/${name}/components`)
-  return found
+  }
 }

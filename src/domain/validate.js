@@ -32,6 +32,13 @@ const MAX_DEPTH = 64
  */
 const MAX_ERRORS = 100
 
+/**
+ * How many characters of a key an error shows. As many as the longest name
+ * the schema allows, so a name that's right is always shown whole, while one
+ * that's far too long isn't written out again for everything inside it.
+ */
+const MAX_KEY_SHOWN = 100
+
 /** Keywords that describe or organise a schema, and check nothing. */
 const ANNOTATIONS = new Set(['$schema', '$id', '$defs', 'title', 'description', 'default'])
 
@@ -82,7 +89,8 @@ export function createValidator(documents) {
    * means valid. No more than the first MAX_ERRORS are returned, with one more
    * after them to say so.
    *
-   * `at` is a JSON Pointer into the value, so '' is the value itself.
+   * `at` is a JSON Pointer into the value, so '' is the value itself. A key
+   * in it longer than MAX_KEY_SHOWN is cut short, ending in "…".
    * `keyword` is the check that failed. An error from `oneOf` carries the
    * errors of each option as `causes`.
    */
@@ -90,10 +98,25 @@ export function createValidator(documents) {
     const found = resolve(registry, id, id)
     if (found === undefined) throw new Error(`no schema at ${id}`)
     const place = { at: '', depth: 0, base: found.base, registry, refs: new Set() }
-    const errors = evaluate(found.schema, value, place)
-    if (errors.length <= MAX_ERRORS) return errors
-    return [...errors.slice(0, MAX_ERRORS), error(place, 'errors', `has more than ${MAX_ERRORS} errors: these are the first ${MAX_ERRORS}`)]
+    return limited(evaluate(found.schema, value, place))
   }
+}
+
+/**
+ * The first MAX_ERRORS of `errors`, with one more after them to say so if
+ * there are more. The one place that rule is, for the validator and for the
+ * checks that aren't the schema's. `errors` can be a generator, which is
+ * asked for no more than it takes to know.
+ */
+export function limited(errors) {
+  const first = []
+  for (const each of errors) {
+    if (first.length === MAX_ERRORS) {
+      return [...first, { at: '', keyword: 'errors', message: `has more than ${MAX_ERRORS} errors: these are the first ${MAX_ERRORS}` }]
+    }
+    first.push(each)
+  }
+  return first
 }
 
 /**
@@ -177,7 +200,7 @@ function gather(items, find) {
 
 /** The place one level into the value, under `key`. */
 function inside(place, key) {
-  return { ...place, at: `${place.at}/${escape(String(key))}`, depth: place.depth + 1 }
+  return { ...place, at: `${place.at}/${escape(shown(String(key)))}`, depth: place.depth + 1 }
 }
 
 /** An error at `place`. */
@@ -223,7 +246,7 @@ const CHECKS = {
     if (rule === false) {
       // Reported at the object, by name, rather than as `false` at each key:
       // "unexpected property" says what to do about it.
-      return gather(extra, key => [error(place, 'additionalProperties', `unexpected property "${key}"`)])
+      return gather(extra, key => [error(place, 'additionalProperties', `unexpected property "${shown(key)}"`)])
     }
     return gather(extra, key => evaluate(rule, value[key], inside(place, key)))
   },
@@ -233,7 +256,7 @@ const CHECKS = {
     // A key has no location of its own in JSON Pointer, so its errors are
     // reported at the object, and the message says which key.
     return gather(Object.keys(value), key => evaluate(rule, key, place)
-      .map(each => ({ ...each, message: `property name "${key}" ${each.message}` })))
+      .map(each => ({ ...each, message: `property name "${shown(key)}" ${each.message}` })))
   },
 
   required(names, value, schema, place) {
@@ -299,14 +322,18 @@ const CHECKS = {
   },
 
   maxLength(maximum, value, schema, place) {
-    if (typeof value !== 'string' || characters(value) <= maximum) return []
+    if (typeof value !== 'string' || !isLonger(value, maximum)) return []
     return [error(place, 'maxLength', `is longer than ${maximum} characters`)]
   },
 
   pattern(source, value, schema, place) {
     // These patterns are the schema's own, never a prototype's, so running
     // them here cannot be used to hang the validator.
-    if (typeof value !== 'string' || compiled(source).test(value)) return []
+    if (typeof value !== 'string') return []
+    // One that's too long is refused for that alone: its pattern would say
+    // nothing more useful, and is only written for text of a sensible length.
+    if (Object.hasOwn(schema, 'maxLength') && isLonger(value, schema.maxLength)) return []
+    if (compiled(source).test(value)) return []
     return [error(place, 'pattern', `does not match the pattern ${source}`)]
   },
 
@@ -465,6 +492,20 @@ function written(value, depth) {
  */
 function characters(string) {
   return [...string].length
+}
+
+/**
+ * Whether a string has more than `maximum` characters. A character is one or
+ * two of `.length`, so most are told by that, and few are counted.
+ */
+function isLonger(string, maximum) {
+  return string.length > maximum && (string.length > 2 * maximum || characters(string) > maximum)
+}
+
+/** A key as an error shows it: its first MAX_KEY_SHOWN characters, and "…" if it has more. */
+function shown(key) {
+  if (!isLonger(key, MAX_KEY_SHOWN)) return key
+  return `${[...key.slice(0, 2 * MAX_KEY_SHOWN)].slice(0, MAX_KEY_SHOWN).join('')}…`
 }
 
 /** A key escaped for use in a JSON Pointer: `~` and `/` are special there. */

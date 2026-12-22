@@ -253,6 +253,18 @@ describe('strings', () => {
     assert.deepEqual(check({ pattern: '^.$' }, '💩'), [])
   })
 
+  test('one that\'s too long is only said to be, its pattern not tried', () => {
+    const schema = { maxLength: 3, pattern: '^(a\\.)*a$' }
+    const long = [{ at: '', keyword: 'maxLength', message: 'is longer than 3 characters' }]
+    assert.deepEqual(check(schema, 'a.a'), [])
+    assert.deepEqual(check(schema, 'a.b').map(error => error.keyword), ['pattern'])
+    assert.deepEqual(check(schema, 'a.bb'), long)
+    // However long it is, it's an answer, not a crash.
+    assert.deepEqual(check(schema, `${'a.'.repeat(2_500_000)}a`), long)
+    // Counted in characters, as maxLength does.
+    assert.deepEqual(check(schema, '💩💩💩').map(error => error.keyword), ['pattern'])
+  })
+
   test('string keywords ignore values that are not strings', () => {
     assert.deepEqual(check({ minLength: 5, pattern: '^a$', format: 'date' }, 1), [])
   })
@@ -474,6 +486,24 @@ describe('size', () => {
     assert.equal(check({ additionalProperties: false }, keys).length, 101)
     assert.equal(check({ additionalProperties: { type: 'string' } }, keys).length, 101)
     assert.equal(check({ propertyNames: { maxLength: 1 } }, keys).length, 101)
+  })
+
+  test('a key longer than 100 characters is cut short wherever an error shows it', () => {
+    const long = 'k'.repeat(100_000)
+    const cut = `${'k'.repeat(100)}…`
+    assert.deepEqual(check({ additionalProperties: { type: 'string' } }, { [long]: 1 }), [
+      { at: `/${cut}`, keyword: 'type', message: 'expected string, got number' },
+    ])
+    assert.deepEqual(check({ additionalProperties: false }, { [long]: 1 }), [
+      { at: '', keyword: 'additionalProperties', message: `unexpected property "${cut}"` },
+    ])
+    assert.deepEqual(check({ propertyNames: { maxLength: 5 } }, { [long]: 1 }), [
+      { at: '', keyword: 'maxLength', message: `property name "${cut}" is longer than 5 characters` },
+    ])
+    // One of 100 is shown whole, counted in characters, never half of one.
+    const at = key => check({ additionalProperties: false }, { [key]: 1 })[0].message
+    assert.equal(at('💩'.repeat(100)), `unexpected property "${'💩'.repeat(100)}"`)
+    assert.equal(at('💩'.repeat(101)), `unexpected property "${'💩'.repeat(100)}…"`)
   })
 
   test('it stops looking once it has more errors than it returns', () => {
