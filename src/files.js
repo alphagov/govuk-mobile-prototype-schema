@@ -10,6 +10,7 @@
 // it starts from.
 export const ENGINE_FILES = [
   'bank/councils.json',
+  'bank/dates.json',
   'components/chat-remembered/chat-remembered.css',
   'components/chat-remembered/chat-remembered.html',
   'components/chat-remembered/chat-remembered.js',
@@ -155,6 +156,7 @@ export const ENGINE_FILES = [
   'schema/0/common.schema.json',
   'schema/0/components.schema.json',
   'schema/0/councils.schema.json',
+  'schema/0/dates.schema.json',
   'schema/0/prototype.schema.json',
   'src/adapters/components.js',
   'src/adapters/dom.js',

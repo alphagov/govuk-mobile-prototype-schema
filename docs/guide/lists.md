@@ -8,7 +8,7 @@ order: 4
 
 ## The data bank
 
-A prototype carries no data of its own. It takes facts from the data bank, in `bank/`, which is made up, so a journey behaves like the real thing without anyone’s details. Each table is checked against its own schema in `schema/0/`.
+A prototype carries no data of its own. It takes facts from the data bank, in `bank/`, whose people and places are made up, so a journey behaves like the real thing without anyone’s details. Each table is checked against its own schema in `schema/0/`.
 
 A prototype names the tables it uses, with the version of each table’s shape it was written to:
 
@@ -17,6 +17,8 @@ A prototype names the tables it uses, with the version of each table’s shape i
 ```
 
 The councils table finds the councils, or the addresses, for a postcode. Try `RV1 2AB`, `NM3 5QT` or `WE7 9LP`: `bank/README.md` says what each finds.
+
+The dates table finds how GOV.UK writes a day or a month from what was typed for it: see [showing a date someone typed](/guide/values/#showing-a-date-someone-typed).
 
 ## Derived values
 

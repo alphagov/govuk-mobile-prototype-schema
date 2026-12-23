@@ -31,7 +31,7 @@
         {"type": "text", "text": "High score: {{ high-score }}"},
         {"type": "text", "text": "The scores came out of the sandbox as values, like a field's, so any screen can show them or test them."},
         {"type": "button-stack", "slot": "footer", "children": [
-          {"type": "button", "text": "Play again", "action": {"go": "play"}}
+          {"type": "button", "text": "Play again", "action": {"go": "play", "history": "return"}}
         ]}
       ]
     }

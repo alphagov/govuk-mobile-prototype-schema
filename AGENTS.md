@@ -75,7 +75,7 @@ examples.
 | `schema/0/` | The prototype schema. `components.schema.json` is **generated** by `npm run build` from `schema/components.base.json` (what every component may have: `when`, actions, validation, groups) and the component library's own definitions. Edit those, never the generated file |
 | `prototypes/` | Prototypes, as JSON, each loaded by its id: `?prototype=app` |
 | `components/` | Components proposed for the library, which prototypes can use before they join it, such as Chat's saved details. Written as the library's are, with the library's foundation, and a definition marked `proposed`, so the schema includes them and they could join it as they are |
-| `bank/` | Synthetic data that prototypes take, such as which council serves a postcode, each table checked against its schema in `schema/0/` |
+| `bank/` | Data that prototypes take, such as which council serves a postcode, or how a month that was typed is written, with every person and place made up. Each table is checked against its schema in `schema/0/` |
 | `viewer/` | A bare page that only draws a prototype, `?prototype=` and `?screen=`: no notes, looks, service worker or manifest. `main.js` is its composition root, where adapters are made and handed to the use cases, as the system's viewer does with more |
 | `viewer/sandbox/` | Kept at this path, as the system's viewer serves it from here and its page's policy has its hash. The runtime each custom component's frame runs first, written into its page inline: it draws the component's code and gives it the `component` object |
 | `tools/serve.js` | A static file server for local use and the tests, from node's built-ins |
@@ -187,13 +187,27 @@ that needs one is a decision for the owner, like any dependency.
   `background`, checked against its definition like any component's.
 - **How a screen is reached is the engine's:** `history` on a button's
   action pushes it, presents it in a sheet, covers the whole screen with
-  it, replaces the current one or resets everything behind it. A cover
+  it, replaces the current one, resets everything behind it, or returns to
+  it where it already is. A cover
   works as a sheet does: later screens, back and `dismiss`. `{ "tab": … }`
   shows the tab that starts on that screen, each tab with its own history.
   A screen's `status-bar` is given to the library's frame. The adapter draws
   a sheet as the library's `<govuk-app-sheet>`, and a cover as its
   `<govuk-app-full-screen-cover>`, in place of a screen, with the screen it
   was presented from behind it.
+- **`return` is pressing back until that screen is on show,** and nothing
+  else: the nearest one, in the tab on show, closing any sheet or cover on
+  the way, and drawn as going back draws it. If it isn't there, it's
+  `replace`, or `push` from a tab's first screen, so it never leaves a tab
+  without the screen it starts on. `tests/random-journeys.test.js` holds
+  both, on random prototypes. The checks don't warn of a `go` that should
+  have been one: whether a screen is behind another depends on how the
+  person got there, and going on to one again can be right, such as from
+  one topic to a related one.
+- **A date in words is a lookup,** of the day and the month apart, in the
+  bank's `dates` table, not a kind of value or a format. The table can't
+  refuse 31 February. That would take a derived value made from all three
+  fields, missing when they aren't a real date.
 - **A screen, a sheet and a full-screen cover aren't components,** as the
   library puts each directly in its `<govuk-app>`, where only the engine
   draws. `DRAWN_BY_THE_ENGINE`, in `tools/build.js`, keeps them out of the
@@ -377,18 +391,19 @@ inside it.
   mocking library.
 - **The adapters stay thin,** so there's little in them a node test can't reach
   through the use cases.
-- **In the browser,** there are three tests: in `tests/links.test.js`, no
+- **In the browser,** there are four tests: in `tests/links.test.js`, no
   link the app prototype draws goes anywhere; in
   `tests/components.test.js`, every element the schema allows is defined;
-  and in `tests/cover.test.js`, a full-screen cover fills the phone and can
-  be left.
+  in `tests/cover.test.js`, a full-screen cover fills the phone and can
+  be left; and in `tests/return.test.js`, returning to a screen draws it
+  with what's changed, a date in words, and closes a sheet over it.
   `tools/chrome.js` drives the
   installed Chrome over its DevTools protocol, with node's own `WebSocket`,
   rather than a package. They're skipped where Chrome isn't installed, as it
   isn't where pull requests are tested, so each has tests beside it that
   hold the same rules everywhere: with a fake page in `tests/links.test.js`,
   from the definitions in `tests/components.test.js`, and the journey's
-  covers in `tests/journey.test.js`.
+  covers, and returning, in `tests/journey.test.js`.
 - **Each prototype screen matches the library's example of it.** `npm run
   compare` screenshots both, in light and dark, with the glass turned off,
   and writes the two beside where they differ to `.compare/`. It needs the

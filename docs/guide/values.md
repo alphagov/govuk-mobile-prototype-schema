@@ -113,6 +113,55 @@ What a field holds changes as the person types. To keep what they sent, such as 
 
 Chat shows `{{ asked }}`. Shown as `{{ question }}`, the question on screen would change as the person typed the next one.
 
+## Showing a date someone typed
+
+GOV.UK asks for a date in three fields, Day, Month and Year, and takes the month as a number or a word. To show it back as GOV.UK writes dates, such as “19 November 2027”, look up the day and the month in the [data bank](/guide/lists/#the-data-bank)’s `dates` table:
+
+```json
+"uses": { "dates": "0" },
+"derived": {
+  "typed-day": { "lookup": { "table": "dates", "key": "mot-day", "normalise": ["uppercase", "remove-spaces"] } },
+  "typed-month": { "lookup": { "table": "dates", "key": "mot-month", "normalise": ["uppercase", "remove-spaces"] } }
+}
+```
+
+`mot-day`, `mot-month` and `mot-year` are the fields. A derived value needs a name of its own, never its field’s. Then show the day found, the month found, and the year as it was typed:
+
+```json
+{ "type": "grouped-list-row", "attributes": { "type": "detail", "detail": "{{ typed-day.day }} {{ typed-month.month }} {{ mot-year }}" }, "text": "MOT due" }
+```
+
+| Typed | Shown |
+|---|---|
+| `19`, `11`, `2027` | 19 November 2027 |
+| `03`, `03`, `2027` | 3 March 2027 |
+| `3`, `NOVEMBER`, `nov` or `Nov` for the month, `2027` | 3 November 2027 |
+| `19`, `13`, `2027` | 19 2027, as there’s no month to show |
+| `31`, `2`, `2027` | 31 February 2027 |
+
+A day or month that isn’t one is missing, as is one that hasn’t been typed. So refuse it on the screen that asks, with an [error](/guide/moving/#where-submitting-leads) against its field:
+
+```json
+"next": [
+  { "when": { "missing": "typed-day.day" }, "error": { "field": "mot-day", "message": "MOT date must be a real date" } },
+  { "when": { "missing": "typed-month.month" }, "error": { "field": "mot-month", "message": "MOT date must be a real date" } },
+  { "go": "vehicle", "history": "return" }
+]
+```
+
+The year is shown as it was typed, so check it with a `pattern`, such as `^[0-9]{4}$`. The day and the month are looked up apart, so nothing here refuses 31 February.
+
+To show another date until the person has changed it, [keep what was sent](#keeping-what-was-sent), and show each with a `when`. `set` takes a path into what was found:
+
+```json
+"next": [{ "set": { "new-day": "typed-day.day", "new-month": "typed-month.month", "new-year": "mot-year" }, "go": "vehicle", "history": "return" }]
+```
+
+```json
+{ "type": "text", "when": { "missing": "new-day" }, "text": "MOT due 14 June 2026" },
+{ "type": "text", "when": { "present": "new-day" }, "text": "MOT due {{ new-day }} {{ new-month }} {{ new-year }}" }
+```
+
 ## A button that gives a value
 
 A button with a `name` and a `value` of its own gives that value when it’s pressed, before its `action`, as a form’s submit button sends its own. Chat’s questions to try ask themselves this way:

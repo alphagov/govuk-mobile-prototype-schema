@@ -1,7 +1,7 @@
 ---
 layout: sub-navigation
 title: Moving between screens
-description: Buttons, the back button, sheets, full-screen covers and tabs.
+description: Buttons, the back button, returning to a screen, sheets, full-screen covers and tabs.
 sectionKey: Guide
 order: 2
 ---
@@ -31,6 +31,7 @@ A navigation bar with `"back": true` has a back button of its own, which goes ba
 - `cover` shows the screen in a full-screen cover, as the app does for a journey that takes it over until it’s finished or closed, such as adding a driver and vehicles account. It works as `present` does, but covers the whole screen, and can’t be pulled down to close, so give its first screen a way out, such as a close button that does `dismiss`.
 - `replace` swaps the current screen out, so they can’t go back to it. Inside a sheet or cover, the screen it goes to is too.
 - `reset` leaves nothing to go back to, in any tab, and closes any sheet or cover, as signing out does.
+- `return` goes back to the screen where it already is, as finishing a task does. See [returning to a screen](#returning-to-a-screen).
 
 ```json
 { "type": "section-heading", "attributes": { "action": "Edit" }, "text": "Your local services", "action": { "go": "local-services", "history": "present" } }
@@ -52,6 +53,27 @@ A sheet or cover is the screen it shows, written like any other: never a compone
   ]
 }
 ```
+
+## Returning to a screen
+
+Going back goes to the screen before. So when a task ends where it began, say so with `return`. Someone goes from Home to their vehicle, then to a screen to change its MOT date. Saving returns to the vehicle:
+
+```json
+"next": [{ "go": "vehicle", "history": "return" }]
+```
+
+The screen they changed it on is left behind, so going back from the vehicle goes to Home. Without `return`, there would be a second vehicle on top of the first, and going back would go to the change screen, then the first vehicle, then Home. `replace` would still leave two vehicles.
+
+It’s the same as pressing back until that screen is on show:
+
+- Every screen after it is left behind, and any sheet or cover over it closes.
+- If it’s there more than once, it’s the last one.
+- If it’s already the screen on show, the person stays on it.
+- What the person typed, and any values `set`, are kept.
+
+It looks only in the tab on show. If the screen isn’t there to return to, it takes the place of the one the person is on, as `replace` does. If they’re on the tab’s first screen, that’s kept to go back to, so no one is left with no way back. That happens when a prototype is opened partway through, on the change screen.
+
+`return` works wherever `history` does: a button’s `go`, a screen’s `next`, and an [`after`](/guide/timing/), such as a screen that says “Saving” for a moment. It’s for going back to a screen the person has been on. To go on to one they may have seen before, such as from one topic to a related one, leave it out, so they can go back the way they came.
 
 ## Tabs
 
@@ -81,7 +103,7 @@ A screen’s `next` says where `submit` leads, once its fields are valid. Each i
 
 ## Changing an answer
 
-A “Check your answers” screen lists each answer, and pressing one goes to its question to change it. Submitting that question should come back, not carry on to the questions after it. No new part of the language is needed: a row says an answer is being changed, and each question’s `next` tests for it.
+A “Check your answers” screen lists each answer, and pressing one goes to its question to change it. Submitting that question should [return](#returning-to-a-screen) to the answers, not carry on to the questions after it. So a row says an answer is being changed, and each question’s `next` tests for it.
 
 Each answer’s row is [a button that gives a value](/guide/values/#a-button-that-gives-a-value): pressing it sets `changing` to `yes`, then goes to its question:
 
@@ -93,7 +115,7 @@ Each question’s `next` tries that first, and otherwise carries on as it did:
 
 ```json
 "next": [
-  { "when": { "is": { "changing": "yes" } }, "go": "check" },
+  { "when": { "is": { "changing": "yes" } }, "go": "check", "history": "return" },
   { "when": { "is": { "kind": "Hedge" } }, "go": "hedge-length" },
   { "go": "postcode" }
 ]
@@ -104,7 +126,7 @@ An answer that others depend on asks for what’s now missing before it comes ba
 ```json
 "next": [
   { "when": { "all": [{ "is": { "changing": "yes" } }, { "is": { "kind": "Hedge" } }, { "missing": "length" }] }, "go": "hedge-length" },
-  { "when": { "is": { "changing": "yes" } }, "go": "check" },
+  { "when": { "is": { "changing": "yes" } }, "go": "check", "history": "return" },
   { "go": "height" }
 ]
 ```
@@ -115,4 +137,4 @@ The button that starts the journey sets `changing` to `no`, so someone who start
 { "type": "button", "name": "changing", "attributes": { "value": "no" }, "text": "Start", "action": { "go": "kind" } }
 ```
 
-Going back from “Check your answers” after a change goes to the question that was changed, as a browser’s back button does on GOV.UK.
+The last question goes to “Check your answers” the first time without `return`, so the person can go back to it. After a change, going back from “Check your answers” still goes to the last question, not to the one that was changed. Someone who goes back to a question that way, and submits it, comes to “Check your answers” in its place.

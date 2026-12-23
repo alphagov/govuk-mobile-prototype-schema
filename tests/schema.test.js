@@ -101,12 +101,13 @@ test('a screen\'s own attributes are those the library defines for its screen', 
   assert.deepEqual(screen({ colour: 'red' }), ['/screens/one/attributes additionalProperties'])
 })
 
-test('a button can present a screen in a sheet or a full-screen cover, go back, close either, leave nothing behind, or choose a tab', () => {
+test('a button can present a screen in a sheet or a full-screen cover, go back, return to a screen, close either, leave nothing behind, or choose a tab', () => {
   const pressing = action => errors([{ type: 'button', text: 'Go', action }])
   assert.deepEqual(pressing('back'), [])
   assert.deepEqual(pressing({ go: 'one', history: 'present' }), [])
   assert.deepEqual(pressing({ go: 'one', history: 'cover' }), [])
   assert.deepEqual(pressing({ go: 'one', history: 'reset' }), [])
+  assert.deepEqual(pressing({ go: 'one', history: 'return' }), [])
   assert.deepEqual(pressing({ tab: 'one' }), [])
   assert.notDeepEqual(pressing({ tab: 'one', go: 'one' }), [])
   assert.deepEqual(pressing('dismiss'), [])
@@ -207,6 +208,13 @@ test('a button can keep values and stay', () => {
 test('a screen can go on by itself after a while', () => {
   const after = value => validate(PROTOTYPE, { ...prototype([]), screens: { one: { after: value, components: [{ type: 'text', text: 'x' }] } } }).map(error => `${error.at} ${error.keyword}`)
   assert.deepEqual(after({ seconds: 2, go: 'one', history: 'replace' }), [])
+  assert.deepEqual(after({ seconds: 2, go: 'one', history: 'return' }), [])
   assert.notDeepEqual(after({ seconds: 0, go: 'one' }), [])
   assert.notDeepEqual(after({ go: 'one' }), [])
+})
+
+test('submitting can return to a screen, but an error has no history', () => {
+  const next = value => validate(PROTOTYPE, { ...prototype([]), screens: { one: { next: [value], components: [{ type: 'text', text: 'x' }] } } })
+  assert.deepEqual(next({ go: 'one', history: 'return' }), [])
+  assert.notDeepEqual(next({ error: { field: 'a', message: 'x' }, history: 'return' }), [])
 })

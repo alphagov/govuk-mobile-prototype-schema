@@ -150,3 +150,36 @@ test('a new version\'s `after` starts its time again on the screen on show', () 
   waits[1].then()
   assert.equal(journey.showing(), 'two')
 })
+
+test('after can return to a screen, whose own after starts its time again', () => {
+  const shown = []
+  const waits = []
+  const later = (milliseconds, then) => { const wait = { milliseconds, then, stopped: false }; waits.push(wait); return () => { wait.stopped = true } }
+  const text = [{ type: 'text', text: 'x' }]
+  const journey = runJourney({ prototype: prototype({
+    home: { components: text },
+    vehicle: { after: { seconds: 9, go: 'home', history: 'return' }, components: text },
+    edit: { components: text },
+    saving: { after: { seconds: 1, go: 'vehicle', history: 'return' }, components: text },
+  }) }, { show: screen => shown.push(screen.screen), later })
+  for (const go of ['vehicle', 'edit', 'saving']) journey.press({ go })
+  assert.equal(waits[0].stopped, true)
+  waits[1].then()
+  assert.equal(waits[2].milliseconds, 9000)
+  waits[2].then()
+  assert.deepEqual(shown, ['home', 'vehicle', 'edit', 'saving', 'vehicle', 'home'])
+  journey.back()
+  assert.equal(shown.length, 6, 'home is the first screen')
+})
+
+test('after that returns to its own screen stays there, and doesn\'t go round again', () => {
+  const waits = []
+  const shown = []
+  const journey = runJourney({ prototype: prototype({
+    one: { after: { seconds: 1, go: 'one', history: 'return' }, components: [{ type: 'text', text: 'x' }] },
+  }) }, { show: screen => shown.push(screen), later: (milliseconds, then) => { waits.push(then); return () => {} } })
+  waits[0]()
+  assert.equal(journey.showing(), 'one')
+  assert.equal(waits.length, 1)
+  assert.equal(shown.length, 1)
+})

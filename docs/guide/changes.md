@@ -6,6 +6,22 @@ sectionKey: Guide
 order: 9
 ---
 
+## v0.9.0
+
+### Returning to a screen
+
+An action’s `history` can be `return`, which goes back to a screen where it already is, as finishing a task does, and leaves behind the screens after it. Use it where a `go` leads to a screen the person has already been on, such as saving a change to a vehicle: with `push` or `replace`, there are two of that screen, and going back comes to it again. See [returning to a screen](/guide/moving/#returning-to-a-screen).
+
+```json
+"next": [{ "go": "vehicle", "history": "return" }]
+```
+
+The guide’s [changing an answer](/guide/moving/#changing-an-answer) had this mistake. If a prototype follows it, add `"history": "return"` wherever a question goes to “Check your answers” because an answer is being changed. A prototype that’s left as it is works as it did.
+
+### Dates in words
+
+The data bank has a new table, `dates`, which finds how GOV.UK writes the day and the month of a date from what was typed for each, so `19`, `11` and `2027` can be shown as “19 November 2027”. A prototype that uses it names it in `uses`. See [showing a date someone typed](/guide/values/#showing-a-date-someone-typed).
+
 ## v0.8.0
 
 ### Names can have up to 100 characters

@@ -33,7 +33,7 @@
       "additionalProperties": false
     },
     "uses": {
-      "description": "The data bank datasets this prototype depends on, each with the version of its shape it was written against: `{ \"personas\": \"0\", \"councils\": \"0\" }`.",
+      "description": "The data bank datasets this prototype depends on, each with the version of its shape it was written against: `{ \"councils\": \"0\", \"dates\": \"0\" }`.",
       "type": "object",
       "propertyNames": { "$ref": "common.schema.json#/$defs/identifier" },
       "additionalProperties": { "type": "string", "maxLength": 100, "pattern": "^(0|[1-9][0-9]*)$" }
@@ -140,7 +140,7 @@
     },
 
     "lookup": {
-      "description": "Finds the entry in a data bank dataset whose key is the value at `key`. Missing if there is no such entry, which a `missing` condition can test for.",
+      "description": "Finds the entry in a data bank dataset whose key is the value at `key`, such as the council for a postcode in `councils`, or how a day or month that was typed is written in `dates`. Missing if there is no such entry, which a `missing` condition can test for.",
       "type": "object",
       "properties": {
         "table": {

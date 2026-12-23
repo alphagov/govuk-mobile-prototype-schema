@@ -16,10 +16,10 @@ import { createValidator, limited } from './validate.js'
  * The schema's files, each `schema/0/<name>.schema.json`: a prototype's, and
  * one for each of the bank's tables, named after it.
  */
-export const SCHEMA_FILES = ['common', 'components', 'prototype', 'councils']
+export const SCHEMA_FILES = ['common', 'components', 'prototype', 'councils', 'dates']
 
 /** The bank's tables, each `bank/<name>.json`, which have a schema of their own. */
-export const TABLES = ['councils']
+export const TABLES = ['councils', 'dates']
 
 const SCHEMAS = 'https://prototype-kit.invalid/schema/0/'
 
