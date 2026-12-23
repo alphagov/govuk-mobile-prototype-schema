@@ -19,7 +19,7 @@ A screen’s `after` goes on to another screen after a while, unless the person 
 }
 ```
 
-`replace` keeps each step out of the history, so going back skips them.
+`replace` keeps each step out of the history, so going back skips them. One that goes back to a screen the person has been on, such as after saying “Saving”, takes [`return`](/guide/moving/#returning-to-a-screen) instead.
 
 ## Opening at the end
 

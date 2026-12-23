@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prototype-kit.invalid/schema/0/dates.schema.json",
+  "title": "Dates",
+  "description": "How GOV.UK writes the day and the month of a date, from what a person typed for each.",
+  "type": "object",
+  "properties": {
+    "version": { "const": "0" },
+    "description": { "type": "string" },
+    "entries": {
+      "description": "Keyed by what was typed, in upper case with no spaces, which is how a lookup normalises it: a number from 1 to 31, with or without a 0 in front, or a month's name, whole or shortened.",
+      "type": "object",
+      "propertyNames": { "pattern": "^(0?[1-9]|[12][0-9]|3[01]|[A-Z]{3,9})$" },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "required": ["version", "entries"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "entry": {
+      "description": "What was typed, as a day, a month or, for a number up to 12, either.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "description": "The day of the month, with no 0 in front.",
+          "type": "string",
+          "pattern": "^([1-9]|[12][0-9]|3[01])$"
+        },
+        "month": {
+          "description": "The month, as a word.",
+          "enum": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    }
+  }
+}

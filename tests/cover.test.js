@@ -5,9 +5,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { createServer } from 'node:http'
 import { CHROME, launch } from '../tools/chrome.js'
-import { viewerServer } from '../tools/serve.js'
+import { serving } from './serving.js'
 
 // Served for this test only, beside the prototypes the bare page is served.
 const PROTOTYPE = {
@@ -39,18 +38,6 @@ const PROTOTYPE = {
   },
 }
 
-/** The viewer's server, which also serves PROTOTYPE as cover-test. */
-function server() {
-  const viewer = viewerServer()
-  return createServer((request, response) => {
-    if (new URL(request.url, 'http://localhost').pathname === '/prototypes/cover-test.json') {
-      response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' }).end(JSON.stringify(PROTOTYPE))
-      return
-    }
-    viewer.emit('request', request, response)
-  })
-}
-
 // Where the cover is, against the phone's app, once it's come up, and what's
 // on top in its middle.
 const MEASURE = `(() => {
@@ -74,11 +61,10 @@ const MEASURE = `(() => {
 const risen = page => page.evaluate('new Promise(resolve => setTimeout(resolve, 700))')
 
 test('in a browser, a full-screen cover fills the phone, and dismissing it or going back leaves it', { skip: !existsSync(CHROME) && 'Chrome isn\'t installed' }, async () => {
-  const served = server()
-  await new Promise(resolve => served.listen(0, '127.0.0.1', resolve))
+  const served = await serving(PROTOTYPE)
   const { page, close } = await launch()
   try {
-    await page.open(`http://127.0.0.1:${served.address().port}/viewer/?prototype=cover-test`)
+    await page.open(served.url)
     await page.settle()
 
     await page.tap('Add account')
@@ -126,6 +112,6 @@ test('in a browser, a full-screen cover fills the phone, and dismissing it or go
     assert.match(seen.text, /Add account/)
   } finally {
     await close()
-    await new Promise(resolve => { served.close(resolve); served.closeAllConnections() })
+    await served.close()
   }
 })

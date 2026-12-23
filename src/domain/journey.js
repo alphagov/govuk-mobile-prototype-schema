@@ -345,12 +345,22 @@ function fails(rule, value) {
  *   sheet, it's still in the sheet
  * - reset: nothing, in any tab, as after signing out. `screen` starts the
  *   only tab there is, until another is chosen
+ * - return: what was behind `screen` when it was last on show in this tab, as
+ *   if the person had pressed back until they came to it, closing any sheet
+ *   or cover on the way. On show already, it stays. If it isn't there, it
+ *   takes the place of the screen it came from, as `replace` does, unless
+ *   that's the tab's first, which is kept, so there's a way back
  */
 function go(journey, state, screen, history = 'push') {
   mustExist(journey, screen)
   const entry = { screen, presented: history === 'present' || history === 'cover', ...(history === 'cover' && { cover: true }) }
   if (history === 'reset') return { ...state, tabs: { [screen]: [{ screen, presented: false }] }, tab: screen, errors: {} }
   const stack = stackOf(state)
+  if (history === 'return') {
+    const at = stack.findLastIndex(entry => entry.screen === screen)
+    if (at === -1) return go(journey, state, screen, stack.length > 1 ? 'replace' : 'push')
+    return { ...withStack(state, stack.slice(0, at + 1)), errors: {} }
+  }
   // Replaced, it's still in the sheet or cover the screen it replaces began.
   const { presented, cover } = stack.at(-1)
   const next = history === 'replace'

@@ -643,6 +643,145 @@ describe('full-screen covers', () => {
   })
 })
 
+describe('returning to a screen', () => {
+  const j = journey(Object.fromEntries(['home', 'vehicle', 'edit', 'sure', 'other'].map(name => [name, { components: [{ type: 'text', text: name }] }])))
+  /** The state after going to each screen in turn, with `history` if it's given: `['edit', 'present']`. */
+  const been = (...steps) => steps.reduce((state, [go, history]) => press(j, state, { go, ...(history && { history }) }), start(j.prototype))
+  const returned = (state, go) => press(j, state, { go, history: 'return' })
+  /** The screen on show, then each one that going back shows, to the first. */
+  const goingBack = state => {
+    const screens = [showing(state)]
+    while (view(j, state).canGoBack) screens.push(showing(state = back(state)))
+    return screens
+  }
+
+  test('goes back to it where it is, and leaves nothing after it to go back to', () => {
+    const state = returned(been(['vehicle'], ['edit'], ['sure']), 'vehicle')
+    assert.deepEqual(goingBack(state), ['vehicle', 'home'])
+    assert.deepEqual(state, been(['vehicle']), 'as if it had never been left')
+  })
+
+  test('push and replace each leave a second one, as they always have', () => {
+    assert.deepEqual(goingBack(been(['vehicle'], ['edit'], ['vehicle'])), ['vehicle', 'edit', 'vehicle', 'home'])
+    assert.deepEqual(goingBack(been(['vehicle'], ['edit'], ['vehicle', 'replace'])), ['vehicle', 'vehicle', 'home'])
+  })
+
+  test('to the last one, if it\'s there more than once, as pressing back would come to it first', () => {
+    assert.deepEqual(goingBack(returned(been(['vehicle'], ['other'], ['vehicle'], ['edit']), 'vehicle')), ['vehicle', 'other', 'vehicle', 'home'])
+  })
+
+  test('to the screen on show, stays on it', () => {
+    const state = been(['vehicle'], ['other'], ['vehicle'])
+    assert.deepEqual(returned(state, 'vehicle'), state)
+    assert.deepEqual(returned(start(j.prototype), 'home'), start(j.prototype))
+  })
+
+  test('to one that isn\'t there, takes the place of the screen on show, as replace does', () => {
+    const state = returned(been(['edit']), 'vehicle')
+    assert.deepEqual(goingBack(state), ['vehicle', 'home'])
+    assert.deepEqual(state, been(['edit'], ['vehicle', 'replace']))
+  })
+
+  test('to one that isn\'t there, from a tab\'s first screen, keeps that to go back to', () => {
+    // Such as a prototype opened on its form, with ?screen=. In its place,
+    // there'd be nothing to go back to, and the tab would have lost its start.
+    assert.deepEqual(goingBack(returned(start(j.prototype, 'edit'), 'vehicle')), ['vehicle', 'edit'])
+  })
+
+  test('closes a sheet or a cover it\'s below, and any inside it', () => {
+    for (const how of ['present', 'cover']) {
+      const state = returned(been(['vehicle'], ['edit', how], ['sure'], ['other', 'present']), 'vehicle')
+      assert.deepEqual(state, been(['vehicle']))
+      assert.equal('sheet' in view(j, state) || 'cover' in view(j, state), false)
+    }
+  })
+
+  test('stays in the sheet or cover it\'s in', () => {
+    for (const [how, drawn] of [['present', 'sheet'], ['cover', 'cover']]) {
+      const state = returned(been(['vehicle'], ['edit', how], ['sure']), 'edit')
+      assert.equal(view(j, state)[drawn].behind.screen, 'vehicle')
+      assert.deepEqual(goingBack(state), ['edit', 'vehicle', 'home'])
+    }
+  })
+
+  test('to one that isn\'t there, from a sheet\'s first screen, is still in the sheet', () => {
+    const state = returned(been(['edit', 'present']), 'vehicle')
+    assert.equal(view(j, state).sheet.behind.screen, 'home')
+    assert.deepEqual(goingBack(state), ['vehicle', 'home'])
+  })
+
+  test('looks only in the tab on show', () => {
+    let state = press(j, been(['vehicle']), { tab: 'other' })
+    state = returned(press(j, state, { go: 'edit' }), 'vehicle')
+    assert.deepEqual(goingBack(state), ['vehicle', 'other'])
+    assert.deepEqual(goingBack(press(j, state, { tab: 'home' })), ['vehicle', 'home'])
+  })
+
+  test('a screen that does not exist is a broken prototype', () => {
+    assert.throws(() => returned(been(['edit']), 'nowhere'), { message: 'no screen called "nowhere"' })
+  })
+
+  test('submitting can, keeping what was typed and set, with no error left', () => {
+    const form = journey({
+      vehicle: { components: [{ type: 'text', text: '{{ colour }}, was {{ before }}' }] },
+      edit: {
+        components: [{ type: 'text-field', name: 'colour', validation: [{ rule: 'required', message: 'Enter a colour' }] }, SUBMIT],
+        next: [{ set: { before: 'colour' }, go: 'vehicle', history: 'return' }],
+      },
+    })
+    let state = press(form, press(form, start(form.prototype), { go: 'edit' }), 'submit')
+    assert.equal(shown(form, state)[0].error, 'Enter a colour')
+    state = press(form, change(state, 'colour', 'Blue'), 'submit')
+    assert.equal(shown(form, state)[0].text, 'Blue, was Blue')
+    assert.equal(view(form, state).canGoBack, false)
+  })
+})
+
+describe('changing an answer, as the guide does', () => {
+  const question = (name, ...next) => ({ components: [{ type: 'text-field', name }, SUBMIT], next })
+  const changing = { is: { changing: 'yes' } }
+  const j = journey({
+    start: { components: [{ type: 'text', text: 'Start' }] },
+    kind: question('kind',
+      { when: { all: [changing, { is: { kind: 'Hedge' } }, { missing: 'length' }] }, go: 'length' },
+      { when: changing, go: 'check', history: 'return' },
+      { when: { is: { kind: 'Hedge' } }, go: 'length' },
+      { go: 'height' }),
+    length: question('length', { when: changing, go: 'check', history: 'return' }, { go: 'height' }),
+    height: question('height', { when: changing, go: 'check', history: 'return' }, { go: 'check' }),
+    check: { components: [{ type: 'text', text: 'Check your answers' }] },
+  })
+  const answer = (state, name, value) => press(j, change(state, name, value), 'submit')
+  /** At "Check your answers", having answered every question. */
+  const checking = () => {
+    let state = press(j, change(start(j.prototype), 'changing', 'no'), { go: 'kind' })
+    return answer(answer(state, 'kind', 'Topiary'), 'height', '2')
+  }
+  const changed = (state, question) => press(j, change(state, 'changing', 'yes'), { go: question })
+  const stack = state => state.tabs.start.map(entry => entry.screen)
+
+  test('comes back to the answers, with the questions behind them as they were', () => {
+    const before = checking()
+    assert.deepEqual(stack(before), ['start', 'kind', 'height', 'check'])
+    const after = answer(changed(before, 'height'), 'height', '3')
+    assert.deepEqual(stack(after), stack(before))
+    assert.equal(after.inputs.height, '3')
+    assert.deepEqual(stack(answer(changed(after, 'kind'), 'kind', 'Bush')), stack(before), 'however many are changed')
+  })
+
+  test('so does one that asks for another answer first', () => {
+    const asked = answer(changed(checking(), 'kind'), 'kind', 'Hedge')
+    assert.equal(showing(asked), 'length')
+    assert.deepEqual(stack(answer(asked, 'length', '12')), stack(checking()))
+  })
+
+  test('going back from the answers to a question, and submitting it, has the answers in its place', () => {
+    const after = answer(changed(checking(), 'kind'), 'kind', 'Bush')
+    assert.equal(showing(back(after)), 'height')
+    assert.deepEqual(stack(press(j, back(after), 'submit')), ['start', 'kind', 'check'])
+  })
+})
+
 describe('tabs', () => {
   const j = journey({
     home: { components: [{ type: 'text', text: 'Home' }] },

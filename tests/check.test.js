@@ -155,6 +155,9 @@ test('5MB of anything is checked, never thrown at, and answered in a few lines',
     'a very long title': { ...small({}), title: 'a'.repeat(size) },
     'a very long name': { ...small({}), id: 'a'.repeat(size) },
     'a very long path': small({ components: [{ type: 'text', text: 'One', when: { present: `${'a.'.repeat(size / 2)}a` } }] }),
+    'actions with a history there isn\'t': small({ components: fill(button({ go: 'one', history: 'returned' })) }),
+    'returns to a screen it hasn\'t got': small({ components: fill(button({ go: 'nowhere', history: 'return' })) }),
+    'lookups that aren\'t': { ...small({}), derived: many(index => `d${index}`, { lookup: { table: 'dates' } }) },
     'very long text': small({ components: [{ type: 'text', text: '{{ a '.repeat(size / 5) }] }),
   }
   for (const [what, prototype] of Object.entries(hostile)) {
@@ -249,10 +252,12 @@ for (const [what, { prototype, error }] of Object.entries(wrong)) {
 }
 
 test('a table lists the first hundred things wrong too', () => {
-  const entries = Object.fromEntries(Array.from({ length: 3000 }, (_, index) => [`SW${index % 10}A ${index}`, 7]))
-  const errors = checkTables({ uses: { councils: '0' } }, { councils: { version: '0', entries } }, validateTable)
-  assert.equal(errors.length, 101)
-  assert.equal(errors[100], 'bank/councils.json/: has more than 100 errors: these are the first 100')
+  for (const [name, key] of Object.entries({ councils: index => `SW${index % 10}A ${index}`, dates: index => `${index + 32}` })) {
+    const entries = Object.fromEntries(Array.from({ length: 3000 }, (_, index) => [key(index), 7]))
+    const errors = checkTables({ uses: { [name]: '0' } }, { [name]: { version: '0', entries } }, validateTable)
+    assert.equal(errors.length, 101)
+    assert.equal(errors[100], `bank/${name}.json/: has more than 100 errors: these are the first 100`)
+  }
 })
 
 test('each check after the schema\'s stops looking once it has more errors than it returns', () => {
